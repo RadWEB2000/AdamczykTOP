@@ -1,0 +1,53 @@
+---
+/**
+ * Podstrona projektu – kolejność sekcji:
+ * nagłówek (fakty: rok startu, NDA, filtry) → wyniki + artykuł ze spisem treści → zrealizowane usługi (siatka)
+ * → powiązane wpisy → karuzela innych projektów → kontakt. Treść artykułu: kolekcja `caseStudies` (Markdown).
+ */
+import { getEntry, render } from 'astro:content';
+import type { Locale } from '@configs/i18n';
+import { caseStudy } from '@static/case-studies';
+import { caseStudiesPage } from '@static/pages/case-studies';
+import { servicesCopy } from '@static/pages/services';
+import { megaItem } from '@funcs/nav-context';
+import { ACTION_PAGES } from '@funcs/site-pages';
+import CaseHero from './CaseHero.astro';
+import CaseStory from './CaseStory.astro';
+import CaseCarousel from './CaseCarousel.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import LinkTiles, { type Tile } from '@views/landing-page/LinkTiles.astro';
+import RelatedPosts from '@views/landing-page/RelatedPosts.astro';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const { item } = caseStudy(locale, slug);
+const t = caseStudiesPage[locale].detail;
+const sc = servicesCopy[locale];
+const entry = await getEntry('caseStudies', `${locale}/${slug}`);
+const article = entry ? await render(entry) : null;
+const Content = article?.Content;
+
+/* działania projektu → strony usług (bez powtórzeń) */
+const services = megaItem(locale, 'services').columns;
+const serviceTiles: Tile[] = [...new Set(item.actionKeys.map((a) => ACTION_PAGES[a]))].flatMap((key) => {
+  const [, hub, sub] = key.split(':').map((x) => (x === undefined ? undefined : Number(x)));
+  const col = services[hub!];
+  if (!col) return [];
+  if (sub === undefined || Number.isNaN(sub)) return col.href ? [{ label: col.title, href: col.href, description: col.description, tag: col.title }] : [];
+  const link = col.links[sub];
+  return link ? [{ label: link.label, href: link.href, description: sc.hubs[hub!]?.subs[sub], tag: col.title }] : [];
+});
+---
+
+<CaseHero locale={locale} item={item} lede={entry?.data.lede} />
+<CaseStory locale={locale} item={item} hasArticle={!!Content} headings={article?.headings}>
+  {Content && <Content />}
+</CaseStory>
+<LinkTiles id="cs-services" eyebrow={item.name} title={t.services} lede={t.servicesLede} items={serviceTiles} tone="lavender" />
+<RelatedPosts locale={locale} title={t.posts} services={item.actionKeys} topics={[...item.platforms.map((p) => `platform:${p}`), ...item.filters.country.map((c) => `country:${c}`)]} />
+<CaseCarousel locale={locale} slug={slug} />
+<FinalCta locale={locale} />

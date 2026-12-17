@@ -1,0 +1,45 @@
+@function --alpha(--color type(<color>),--alpha type(<number>)) returns type(<color>) {
+    result: oklch(from var(--color) l c h / var(--alpha));
+}
+
+@function --lighter(--color <color>,--adjust <number>: 0.2) 
+returns <color> {
+  result: oklch(from var(--color) clamp(0, calc(l + var(--adjust)), 1) c h);
+}
+
+@function --darker(--color <color>,--adjust <number>: 0.2) 
+returns <color> {
+  result: oklch(from var(--color) clamp(0, calc(l - var(--adjust)), 1) c h
+  );
+}
+
+@function --fluid-font(--min <length>,--max <length>,--from <length>: 280px,--to <length>:1920px) 
+returns  <length> {
+  result: calc(var(--min) + (var(--max) - var(--min)) * progress(100vw, var(--from),var(--to)) );
+}
+
+@function --space(--step <number>,--unit <length>: 0.4rem) 
+returns <length> {
+  result: calc(var(--step) * var(--unit));
+}
+
+@function --fluid-container (--min <length>,--max <length>,--from <length>: 280px,--to <length>:900px)
+returns  <length> {
+  result: calc(var(--min) + (var(--max) - var(--min)) * progress(100cqi, var(--from), var(--to)));
+}
+
+@function --motion(--duration <time>: 250ms, --easing:ease-out){
+  result: var(--duration) var(--easing);
+  @media (prefers-reduced-motion:reduce){
+    result: 0ms linear;
+  }
+}
+
+@function --shadow(--color <color>: #000, --x <length>: 0, --y <length>: 0, --blur <length>:0, --spread <length>:0 , --alphaVal <number>:1) {
+  result: var(--x) var(--y) var(--blur) var(--spread) --alpha(var(--color),var(--alphaVal));
+}
+
+@function --blend(--base <color>,--accent <color>, --amount <percentage>:20%) 
+returns <color> {
+  result: color-mix(in oklab, var(--base) var(--amount), var(--accent));
+}

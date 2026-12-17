@@ -1,0 +1,147 @@
+---
+/**
+ * Główny przycisk akcji: „toczony” napis + kafelek ze strzałką, która obraca się w górę.
+ *
+ * variant: dark (granat, domyślny) · accent (electric) · light (na ciemnym tle)
+ * size:    md (44px, pasek) · lg (56px, sekcje)
+ * block:   na całą szerokość kontenera
+ */
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'dark' | 'accent' | 'light';
+  size?: 'md' | 'lg';
+  block?: boolean;
+  current?: boolean;
+  class?: string;
+  /** Dodatkowe atrybuty (np. data-*) przekazywane na <a>. */
+  [attr: `data-${string}`]: string | boolean | undefined;
+}
+
+const { href, label, variant = 'dark', size = 'md', block = false, current = false, class: className, ...rest } = Astro.props;
+---
+
+<a
+  class:list={['cta', `cta--${variant}`, `cta--${size}`, { 'cta--block': block }, className]}
+  href={href}
+  aria-current={current ? 'page' : undefined}
+  {...rest}
+>
+  <span class="cta__label"><span>{label}</span></span>
+  <span class="cta__icon" aria-hidden="true">
+    <svg viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+  </span>
+</a>
+
+<style>
+  .cta {
+    --cta-bg: var(--color-midnight-1100);
+    --cta-bg-hover: var(--color-midnight-1000);
+    --cta-fg: var(--color-paper-100);
+    --cta-icon-bg: var(--color-electric-700);
+    --cta-icon-fg: #fff;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    block-size: 44px;
+    padding-inline: 18px 6px;
+    border-radius: 12px;
+    background: var(--cta-bg);
+    color: var(--cta-fg);
+    font: 600 1.5rem/1 var(--font-heading);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: var(--cta-bg-hover);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: 3px;
+    }
+  }
+
+  .cta--accent {
+    --cta-bg: var(--color-electric-700);
+    --cta-bg-hover: var(--color-electric-800);
+    --cta-icon-bg: var(--color-paper-100);
+    --cta-icon-fg: var(--color-electric-800);
+  }
+
+  .cta--light {
+    --cta-bg: var(--color-paper-100);
+    --cta-bg-hover: #fff;
+    --cta-fg: var(--color-midnight-1100);
+  }
+
+  .cta__label {
+    display: block;
+    block-size: 1.2em;
+    overflow: hidden;
+
+    > span {
+      display: block;
+      line-height: 1.2em;
+      text-shadow: 0 1.2em 0 currentColor;
+      transition: translate 0.5s var(--ease-smooth);
+    }
+
+    .cta:hover & > span {
+      translate: 0 -1.2em;
+    }
+  }
+
+  .cta__icon {
+    display: grid;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 9px;
+    background: var(--cta-icon-bg);
+    color: var(--cta-icon-fg);
+
+    svg {
+      inline-size: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: rotate 0.5s var(--ease-smooth);
+    }
+
+    .cta:hover & svg {
+      rotate: -45deg;
+    }
+  }
+
+  .cta--lg {
+    block-size: 56px;
+    padding-inline: 22px 8px;
+    gap: 18px;
+    border-radius: 14px;
+    font-size: 1.6rem;
+
+    .cta__icon {
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: 10px;
+    }
+  }
+
+  .cta--block {
+    display: flex;
+    justify-content: space-between;
+    inline-size: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cta__label > span,
+    .cta__icon svg {
+      transition: none;
+    }
+  }
+</style>

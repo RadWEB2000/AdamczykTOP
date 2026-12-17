@@ -1,0 +1,86 @@
+---
+import type { NavItem } from '@static/navigation';
+import { ariaCurrent } from '@funcs/nav-context';
+import DropdownPanel from './DropdownPanel.astro';
+
+interface Props {
+  item: Extract<NavItem, { type: 'dropdown' }>;
+}
+
+const { item } = Astro.props;
+const { pathname } = Astro.url;
+---
+
+<DropdownPanel itemId={item.id}>
+  <ul class="links" role="list">
+    {
+      item.links.map((link) => (
+        <li>
+          <a class="link" href={link.href} aria-current={ariaCurrent(pathname, link.href)}>
+            <span class="link__label">{link.label}</span>
+            {link.description && <span class="link__desc">{link.description}</span>}
+            <svg class="link__arrow" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</DropdownPanel>
+
+<style>
+  .links {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 16px;
+    row-gap: 4px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background 0.2s ease;
+
+    &:hover,
+    &[aria-current='page'] {
+      background: var(--tint);
+    }
+  }
+
+  .link__label {
+    font: 600 1.5rem/1.2 var(--font-heading);
+  }
+
+  .link__desc {
+    grid-column: 1;
+    color: var(--muted);
+    font-size: 1.3rem;
+    line-height: 1.4;
+  }
+
+  .link__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    inline-size: 16px;
+    color: var(--accent);
+    opacity: 0;
+    translate: -6px 0;
+    transition:
+      opacity 0.25s ease,
+      translate 0.35s var(--ease);
+
+    .link:hover & {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+</style>

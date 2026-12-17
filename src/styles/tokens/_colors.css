@@ -1,0 +1,85 @@
+@layer colors {
+    :root {
+        /* Electric Blue · Primary / Brand · baza 600 */
+        --color-electric-100: #eef0ff;
+        --color-electric-200: #e0e4ff;
+        --color-electric-300: #c3cbff;
+        --color-electric-400: #a1aaff;
+        --color-electric-500: #7784fa;
+        --color-electric-600: #5262f3;
+        --color-electric-700: #3848ed;
+        --color-electric-800: #2937cf;
+        --color-electric-900: #242fa6;
+        --color-electric-1000: #232d81;
+        --color-electric-1100: #171c50;
+        --color-electric: var(--color-electric-700);
+
+        /* Lavender · Secondary / Accent · baza 200 */
+        --color-lavender-100: #f6f6ff;
+        --color-lavender-200: #eaecff;
+        --color-lavender-300: #d2d7ff;
+        --color-lavender-400: #b6bdf5;
+        --color-lavender-500: #9ca4e5;
+        --color-lavender-600: #808ad0;
+        --color-lavender-700: #656fba;
+        --color-lavender-800: #50599a;
+        --color-lavender-900: #41497d;
+        --color-lavender-1000: #353b61;
+        --color-lavender-1100: #22263f;
+        --color-lavender: var(--color-lavender-300);
+
+        /* Midnight · Dark / Slate · baza 950 */
+        --color-midnight-100: #f4f5f8;
+        --color-midnight-200: #e7e9f0;
+        --color-midnight-300: #cdd1de;
+        --color-midnight-400: #a8afc3;
+        --color-midnight-500: #818ba7;
+        --color-midnight-600: #626d8c;
+        --color-midnight-700: #4c5672;
+        --color-midnight-800: #39415b;
+        --color-midnight-900: #2b3148;
+        --color-midnight-1000: #1d2237;
+        --color-midnight-1100: #121527;
+        --color-midnight: var(--color-midnight-1100);
+
+        /* Paper · Light / Neutral · baza 100 */
+        --color-paper-100:#fcfbf8;
+        --color-paper-200: #f5f4ef;
+        --color-paper-300: #efede6;
+        --color-paper-400: #e9e6de;
+        --color-paper-500: #e1ded4;
+        --color-paper-600: #dad6cb;
+        --color-paper-700: #ccc8be;
+        --color-paper-800: #bebab1;
+        --color-paper-900: #aca9a1;
+        --color-paper-1000: #9a9892;
+        --color-paper-1100: #797773;
+        --color-paper-1200: #5c5b58;
+        --color-paper-1300: #404144;
+        --color-paper-1400: #34363a;
+        --color-paper-1500: #292b30;
+        --color-paper-1600: #1f2126;
+        --color-paper-1700: #15171d;
+        --color-paper: var(--color-paper-200);
+
+        /* success */
+        --color-success-light: #e6f4ec;
+        --color-success: #1f9d6b;
+        --color-success-dark: #065f3e;
+
+        /* info */
+        --color-info-light: #eef0ff;
+        --color-info: #3848ed;
+        --color-info-dark: #2937cf;
+
+        /* warning */
+        --color-warning-light: #faeee0;
+        --color-warning: #e89b1c;
+        --color-warning-dark: #875805;
+
+        /* error */
+        --color-error-light: #ffebeb;
+        --color-error: #d6364f;
+        --color-error-dark: #94102d;
+    }
+}

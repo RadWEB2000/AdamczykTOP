@@ -1,0 +1,473 @@
+---
+/**
+ * Strona państwa: mapa regionów z miastami + lista miast z filtrami (region, jednostka 2. rzędu, wyszukiwarka)
+ * i sortowaniem (liczba mieszkańców / alfabet). Alpine: @funcs/location-explorer.
+ * Dane: @static/locations (Wikidata + granice regionów).
+ */
+import type { Locale } from '@configs/i18n';
+import type { FlagCode } from '@static/navigation';
+import { citiesOf, countryMap } from '@static/locations';
+import { locationsText } from '@static/pages/locations';
+import { fillTemplate } from '@static/pages/landing';
+import { normalizePath } from '@funcs/nav-context';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+  country: FlagCode;
+  /** Adres strony państwa – miasta leżą pod nim. */
+  base: string;
+}
+
+const { locale, country, base } = Astro.props;
+const t = locationsText[locale];
+const lv = t.levels[country];
+const map = countryMap(country);
+const cities = citiesOf(country, locale);
+const numberLocale = { pl: 'pl-PL', en: 'en-US', es: 'es-ES' }[locale];
+const fmt = new Intl.NumberFormat(numberLocale);
+const maxPop = Math.max(...cities.map((c) => c.pop));
+const radius = (pop: number) => (3 + 13 * Math.sqrt(pop / maxPop)) * (map.width / 1000);
+const unitOf = (c: (typeof cities)[number]) => c.unit?.[locale] ?? lv.noUnit;
+const href = (slug: string) => `${normalizePath(base)}/${slug}`;
+
+const regions = [...new Set(cities.map((c) => c.region))].sort((a, b) => a.localeCompare(b, numberLocale));
+const options = JSON.stringify({
+  locale: numberLocale,
+  cities: cities.map((c) => ({ id: c.id, label: c.label, region: c.region, unit: unitOf(c), pop: c.pop })),
+});
+
+/* podpisy na mapie: największe miasta, bez nachodzenia na siebie */
+const labelled: typeof cities = [];
+for (const c of cities) {
+  if (labelled.length >= 7) break;
+  if (labelled.every((l) => Math.hypot(l.x - c.x, l.y - c.y) > map.width * 0.12)) labelled.push(c);
+}
+---
+
+<section class="explorer" aria-labelledby="explorer-title" x-data={`locationExplorer(${options})`}>
+  <div class="container">
+    <SectionHeading id="explorer-title" eyebrow={t.countryName[country]} title={t.explorer.title} lede={t.explorer.lede} />
+
+    <div class="explorer__grid">
+      <figure class="explorer__map">
+        <svg viewBox={`-10 -10 ${map.width + 20} ${map.height + 20}`} role="img" aria-label={fillTemplate(t.explorer.mapLabel, { country: t.countryName[country] })}>
+          {
+            map.inset && (
+              <rect class="map__inset" x={map.inset.x - 8} y={map.inset.y - 8} width={map.inset.w + 16} height={map.inset.h + 16} rx="8" />
+            )
+          }
+          <g class="map__regions">
+            {
+              map.regions.map((r) => (
+                <path
+                  d={r.d}
+                  data-region={r.name}
+                  x-on:click={`pickRegion(${JSON.stringify(r.name).replace(/"/g, "'")})`}
+                  x-bind:class={`{ 'is-active': region === ${JSON.stringify(r.name).replace(/"/g, "'")}, 'is-dim': region && region !== ${JSON.stringify(r.name).replace(/"/g, "'")} }`}
+                >
+                  <title>{r.name}</title>
+                </path>
+              ))
+            }
+          </g>
+          <g class="map__dots">
+            {
+              cities.map((c) => (
+                <a
+                  href={href(c.slug)}
+                  x-bind:class={`{ 'is-hidden': !onMap('${c.id}'), 'is-active': active === '${c.id}' }`}
+                  x-on:mouseenter={`active = '${c.id}'`}
+                  x-on:mouseleave="active = ''"
+                  x-on:focus={`active = '${c.id}'`}
+                  x-on:blur="active = ''"
+                  aria-label={c.label}
+                >
+                  <circle cx={c.x} cy={c.y} r={radius(c.pop)} />
+                </a>
+              ))
+            }
+          </g>
+          <g class="map__labels" aria-hidden="true">
+            {
+              labelled.map((c) => (
+                <text x={c.x + radius(c.pop) + 6} y={c.y + 5} x-bind:class={`{ 'is-hidden': !onMap('${c.id}') }`}>
+                  {c.label}
+                </text>
+              ))
+            }
+          </g>
+          <g class="map__hover" aria-hidden="true">
+            {
+              cities.map((c) => (
+                <g x-show={`active === '${c.id}'`} x-cloak>
+                  <circle class="map__ring" cx={c.x} cy={c.y} r={radius(c.pop) + 7} />
+                  <text x={c.x} y={c.y - radius(c.pop) - 14} text-anchor="middle">
+                    {c.label}
+                  </text>
+                </g>
+              ))
+            }
+          </g>
+        </svg>
+      </figure>
+
+      <div class="explorer__panel">
+        <div class="filters">
+          <label class="filter">
+            <span>{lv.region}</span>
+            <select x-model="region">
+              <option value="">{t.explorer.all}</option>
+              {regions.map((r) => <option value={r}>{r}</option>)}
+            </select>
+          </label>
+          <label class="filter">
+            <span>{lv.unit}</span>
+            <select x-model="unit">
+              <option value="">{t.explorer.all}</option>
+              <template x-for="u in units" x-bind:key="u">
+                <option x-bind:value="u" x-text="u" x-bind:selected="u === unit"></option>
+              </template>
+            </select>
+          </label>
+          <label class="filter filter--search">
+            <span>{t.explorer.search}</span>
+            <input type="search" x-model.debounce.150ms="query" autocomplete="off" />
+          </label>
+          <fieldset class="filter filter--sort">
+            <legend>{t.explorer.sort}</legend>
+            <div class="sort">
+              <label><input type="radio" name={`sort-${country}`} value="pop" x-model="sort" checked /><span>{t.explorer.sortPop}</span></label>
+              <label><input type="radio" name={`sort-${country}`} value="alpha" x-model="sort" /><span>{t.explorer.sortAlpha}</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="explorer__status">
+          <p aria-live="polite" x-text={`'${t.explorer.count.replace('{n}', "' + visible.length + '")}'`}>
+            {fillTemplate(t.explorer.count, { n: String(cities.length) })}
+          </p>
+          <button type="button" class="explorer__reset" x-show="region || unit || query" x-cloak x-on:click="reset()">{t.explorer.reset}</button>
+        </div>
+
+        <ol class="cities" role="list">
+          {
+            cities.map((c, i) => (
+              <li
+                x-show={`shown('${c.id}')`}
+                x-bind:style={`{ order: order('${c.id}') }`}
+                style={i >= 24 ? 'display: none' : undefined}
+                x-on:mouseenter={`active = '${c.id}'`}
+                x-on:mouseleave="active = ''"
+              >
+                <a class="city" href={href(c.slug)} x-bind:class={`{ 'is-active': active === '${c.id}' }`}>
+                  <span class="city__name">{c.label}</span>
+                  <span class="city__meta">
+                    {c.region} · {unitOf(c)}
+                  </span>
+                  <span class="city__pop">{fmt.format(c.pop)}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="explorer__empty" x-show="visible.length === 0" x-cloak>{t.explorer.empty}</p>
+        <button type="button" class="explorer__more" x-show="!expanded && visible.length > limit" x-on:click="expanded = true">
+          <span x-text={`'+ ' + (visible.length - limit)`}></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .explorer {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+    background: var(--color-paper-100);
+  }
+
+  .explorer__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4rem clamp(3.2rem, 4vw, 6.4rem);
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+    align-items: start;
+  }
+
+  /* ── Mapa ── */
+  .explorer__map {
+    position: sticky;
+    top: 10rem;
+    padding: clamp(1.6rem, 2vw, 3.2rem);
+    border-radius: 2.4rem;
+    background:
+      radial-gradient(circle at 1px 1px, var(--color-paper-600) 1px, transparent 0) 0 0 / 2.4rem 2.4rem,
+      color-mix(in srgb, var(--color-lavender-200) 60%, var(--color-paper-100));
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: calc(100dvh - 16rem);
+      overflow: visible;
+    }
+  }
+
+  .map__regions path {
+    fill: var(--color-paper-100);
+    stroke: var(--color-lavender-500);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    cursor: pointer;
+    transition:
+      fill 0.3s ease,
+      opacity 0.3s ease;
+
+    &:hover {
+      fill: var(--color-lavender-300);
+    }
+
+    &.is-active {
+      fill: var(--color-lavender-400);
+    }
+
+    &.is-dim {
+      opacity: 0.45;
+    }
+  }
+
+  .map__inset {
+    fill: none;
+    stroke: var(--color-lavender-500);
+    stroke-dasharray: 6 6;
+  }
+
+  .map__dots {
+    a {
+      outline: none;
+      transition: opacity 0.3s ease;
+    }
+
+    circle {
+      fill: var(--color-electric-700);
+      fill-opacity: 0.85;
+      stroke: var(--color-paper-100);
+      stroke-width: 1.5;
+      transition: fill 0.3s ease;
+    }
+
+    a:is(:hover, :focus-visible, .is-active) circle {
+      fill: var(--color-midnight-1100);
+      fill-opacity: 1;
+    }
+
+    .is-hidden {
+      opacity: 0.12;
+      pointer-events: none;
+    }
+  }
+
+  .map__labels text,
+  .map__hover text {
+    fill: var(--color-midnight-1100);
+    font: 600 18px var(--font-heading);
+    paint-order: stroke;
+    stroke: var(--color-paper-100);
+    stroke-width: 5px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .map__labels .is-hidden {
+    opacity: 0;
+  }
+
+  .map__hover text {
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .map__ring {
+    fill: none;
+    stroke: var(--color-electric-700);
+    stroke-width: 2.5;
+  }
+
+  /* ── Panel ── */
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+  }
+
+  .filter {
+    display: grid;
+    gap: 0.8rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > span,
+    legend {
+      padding: 0;
+      color: var(--color-paper-1200);
+      font: 600 1.2rem/1 var(--font-heading);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    legend {
+      margin-block-end: 0.8rem;
+    }
+
+    select,
+    input {
+      inline-size: 100%;
+      block-size: 4.8rem;
+      padding-inline: 1.6rem;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 1.2rem;
+      background: var(--color-paper-100);
+      color: var(--color-midnight-1100);
+      font: 500 1.6rem/1 var(--font-regular);
+
+      &:focus-visible {
+        outline: 2px solid var(--color-electric-700);
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  .filter--search,
+  .filter--sort {
+    grid-column: 1 / -1;
+  }
+
+  .sort {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 999px;
+    inline-size: fit-content;
+
+    label {
+      position: relative;
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      block-size: auto;
+    }
+
+    span {
+      display: block;
+      padding: 0.9rem 1.6rem;
+      border-radius: 999px;
+      font: 500 1.4rem/1 var(--font-heading);
+      cursor: pointer;
+      transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    }
+
+    input:checked + span {
+      background: var(--color-midnight-1100);
+      color: var(--color-paper-100);
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--color-electric-700);
+    }
+  }
+
+  .explorer__status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.6rem;
+    margin-block: 2.4rem 0.8rem;
+    color: var(--color-paper-1200);
+    font: 500 1.4rem/1 var(--font-heading);
+  }
+
+  .explorer__reset,
+  .explorer__more {
+    color: var(--color-electric-700);
+    font: 600 1.4rem/1 var(--font-heading);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  .cities {
+    display: flex;
+    flex-direction: column;
+    border-block-start: 1px solid var(--color-paper-700);
+  }
+
+  .city {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 1.6rem;
+    padding: 1.4rem 0.8rem;
+    border-block-end: 1px solid var(--color-paper-700);
+    color: var(--color-midnight-1100);
+    text-decoration: none;
+    transition:
+      background-color 0.25s ease,
+      padding 0.35s var(--ease-smooth);
+
+    &:is(:hover, :focus-visible, .is-active) {
+      padding-inline: 1.6rem;
+      background: var(--color-lavender-200);
+    }
+  }
+
+  .city__name {
+    font: 700 1.9rem/1.2 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .city__meta {
+    grid-column: 1;
+    color: var(--color-paper-1200);
+    font-size: 1.35rem;
+  }
+
+  .city__pop {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    color: var(--color-paper-1200);
+    font: 500 1.4rem/1 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .explorer__empty {
+    padding-block: 2.4rem;
+    color: var(--color-paper-1200);
+  }
+
+  .explorer__more {
+    margin-block-start: 2rem;
+    padding: 1.2rem 2rem;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  @media (max-width: 1000px) {
+    .explorer__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .explorer__map {
+      position: static;
+    }
+  }
+</style>

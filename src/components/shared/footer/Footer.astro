@@ -1,0 +1,457 @@
+---
+/**
+ * Stopka serwisu.
+ * Górą: znak, tagline, kontakt + kolumny linków (usługi, specjalizacje, na skróty, rynki z zegarami).
+ * Środek: ogromny wordmark, który „wyrasta” przy przewijaniu (scroll-driven animation).
+ * Dół: ©, przełącznik języka, polityka prywatności, „do góry”.
+ * Linki pochodzą z danych nawigacji – stopka nie wymaga osobnej konfiguracji.
+ */
+import type { Locale } from '@configs/i18n';
+import { translations } from '@static/translations';
+import { navigation, type NavLink } from '@static/navigation';
+import { languageLinks, megaItem } from '@funcs/nav-context';
+import { MARKET_TIME_ZONES } from '@funcs/market-clocks';
+import Logo from '@ui/Logo.astro';
+import Flag from '@ui/Flag.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import FooterColumn from '@footer/FooterColumn.astro';
+
+interface Props {
+  locale: Locale;
+  alternates?: Partial<Record<Locale, string>>;
+}
+
+const { locale, alternates = {} } = Astro.props;
+const t = translations[locale].footer;
+const nav = navigation[locale];
+
+const services = megaItem(locale, 'services');
+const expertise = megaItem(locale, 'expertise');
+
+const serviceLinks: NavLink[] = services.columns.flatMap((c) => (c.href ? [{ label: c.title, href: c.href }] : []));
+
+/** Huby specjalizacji: kolumny + podgrupy z własnym adresem (Branże, Typy biznesu, Lokalizacje, Technologie). */
+const expertiseLinks: NavLink[] = expertise.columns.flatMap((c) => [
+  ...(c.href ? [{ label: c.title, href: c.href }] : []),
+  ...(c.groups ?? []).flatMap((g) => (g.href && g.title ? [{ label: g.title, href: g.href }] : [])),
+]);
+
+const siteLinks: NavLink[] = [
+  ...nav.items.flatMap((i) => (i.type !== 'mega' && i.id !== 'home' ? [{ label: i.label, href: i.href }] : [])),
+  { label: translations[locale].nav.cta, href: nav.contact },
+];
+
+const TIME_ZONES = MARKET_TIME_ZONES;
+const markets = expertise.columns.flatMap((c) => c.groups ?? []).find((g) => g.display === 'flags')?.links ?? [];
+
+const languages = languageLinks(locale, alternates);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer" aria-label={t.label}>
+  <div class="container">
+    <div class="footer__top">
+      <div class="footer__intro">
+        <Logo href={nav.home} label={translations[locale].nav.home} tone="light" />
+        <p class="footer__tagline">{t.tagline}</p>
+        <CTAButton href={nav.contact} label={t.contact} variant="accent" />
+      </div>
+
+      <nav class="footer__nav" aria-label={t.label}>
+        <FooterColumn title={services.label} href={services.href} links={serviceLinks} />
+        <FooterColumn title={expertise.label} href={expertise.href} links={expertiseLinks} />
+        <FooterColumn title={t.site} links={siteLinks} />
+
+        <div class="footer__markets">
+          <p class="footer__heading">{t.markets}</p>
+          <ul role="list">
+            {
+              markets.map((m) => (
+                <li>
+                  <a class="market" href={m.href}>
+                    {m.flag && <Flag code={m.flag} />}
+                    <span class="market__name">{m.label}</span>
+                    {m.flag && (
+                      <time class="market__time" data-clock={TIME_ZONES[m.flag]} title={t.localTime} />
+                    )}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer__brand" aria-hidden="true">
+      <div class="footer__mark">
+        <svg viewBox="0 0 32 26">
+          <path d="M0 26 15 0h8L8 26z"></path>
+          <path d="M10 26 25 0h7L17 26z"></path>
+          <path d="M20 26 32 6v20z"></path>
+        </svg>
+        <span class="footer__word">Adamczyk<span>.TOP</span></span>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <p class="footer__copy">© {year} Adamczyk.TOP. {t.rights}</p>
+
+      <ul class="footer__langs" role="list" aria-label={t.language}>
+        {
+          languages.map((lang) => (
+            <li>
+              <a
+                href={lang.href}
+                hreflang={lang.code}
+                lang={lang.code}
+                aria-current={lang.current ? 'true' : undefined}
+                title={lang.label}
+              >
+                {lang.code.toUpperCase()}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+
+      <a class="footer__privacy" href={t.privacy.href}>{t.privacy.label}</a>
+
+      <button class="footer__top-btn" type="button" data-scroll-top>
+        {t.top}
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { initMarketClocks } from '@funcs/market-clocks';
+  import { initStickyFooter } from '@funcs/sticky-footer';
+
+  const footer = document.querySelector<HTMLElement>('.footer');
+  if (footer) {
+    initMarketClocks(footer);
+    initStickyFooter(footer);
+    footer.querySelector('[data-scroll-top]')?.addEventListener('click', () => {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      document.querySelector<HTMLElement>('a, button')?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .footer {
+    --muted: var(--color-midnight-400);
+    --line: rgb(255 255 255 / 0.1);
+
+    overflow: hidden;
+    padding-block: clamp(6.4rem, 8vw, 11.2rem) 3.2rem;
+    border-radius: clamp(2.4rem, 3vw, 4rem) clamp(2.4rem, 3vw, 4rem) 0 0;
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+  }
+
+  /*
+   * Tryb „odsłaniany” (@funcs/sticky-footer, gdy stopka mieści się w oknie):
+   * stopka przyklejona do dołu pod treścią, treść (<main>) z zaokrąglonym dołem i cieniem ją zakrywa.
+   */
+  .footer[data-sticky] {
+    position: sticky;
+    bottom: 0;
+    z-index: 0;
+    border-radius: 0;
+  }
+
+  :global(html:has(.footer[data-sticky]) main) {
+    position: relative;
+    z-index: 1;
+    border-radius: 0 0 clamp(2.4rem, 3vw, 4rem) clamp(2.4rem, 3vw, 4rem);
+    background: color-mix(in srgb, var(--color-paper-100) 45%, var(--color-paper-200));
+    box-shadow: 0 48px 80px -48px rgb(18 21 39 / 0.45);
+  }
+
+  /* ── Góra: intro + kolumny ── */
+  .footer__top {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 6.4rem;
+  }
+
+  .footer__intro {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: 2.4rem;
+  }
+
+  .footer__tagline {
+    max-inline-size: 30ch;
+    color: var(--muted);
+    font-size: 1.7rem;
+    line-height: 1.6;
+  }
+
+  .footer__nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3.2rem;
+  }
+
+  /* nagłówek kolumny – wspólny z FooterColumn */
+  .footer__heading,
+  .footer :global(.fcol__heading) {
+    margin-block-end: 2rem;
+    color: var(--color-electric-400);
+    font: 600 1.2rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .footer__markets ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .market {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 1.2rem;
+    padding-block: 0.6rem;
+
+    :global(.flag) {
+      grid-row: span 2;
+      inline-size: 2.8rem;
+      block-size: 1.867rem;
+      transition: scale 0.4s var(--ease-smooth);
+    }
+
+    &:hover :global(.flag) {
+      scale: 1.12;
+    }
+  }
+
+  .market__name {
+    font: 500 1.5rem/1.3 var(--font-heading);
+  }
+
+  .market__time {
+    color: var(--muted);
+    font: 500 1.3rem/1.3 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* ── Wordmark ── */
+  .footer__brand {
+    container-type: inline-size;
+    margin-block: clamp(6.4rem, 9vw, 12rem) clamp(2.4rem, 3vw, 4rem);
+    overflow: clip;
+  }
+
+  .footer__mark {
+    display: flex;
+    align-items: center;
+    gap: 0.14em;
+    /* napis „Adamczyk.TOP” + znak wypełniają całą szerokość kontenera */
+    font: 700 14.6cqi/0.9 var(--font-display);
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+
+    svg {
+      flex: none;
+      inline-size: 0.78em;
+      overflow: visible;
+    }
+
+    path:nth-child(1) {
+      fill: var(--color-paper-100);
+    }
+    path:nth-child(2) {
+      fill: var(--color-electric-600);
+    }
+    path:nth-child(3) {
+      fill: var(--color-lavender-400);
+    }
+  }
+
+  .footer__word span {
+    color: var(--color-lavender-400);
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .footer__word {
+        /* osobne właściwości – skrót `animation` minifikator łączy z timeline w zapis odrzucany przez Chrome */
+        animation-name: footer-rise;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        /* koniec, gdy napis cały wjedzie – stopka jest na dole strony, dalej nie da się przewinąć */
+        animation-range: entry 0% entry 100%;
+      }
+
+      .footer__mark path {
+        transform-box: fill-box;
+        transform-origin: bottom left;
+        /* osobne właściwości – skrót `animation` minifikator łączy z timeline w zapis odrzucany przez Chrome */
+        animation-name: footer-bar;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 100%;
+      }
+
+      .footer__mark path:nth-child(2) {
+        animation-range: entry 15% entry 100%;
+      }
+
+      .footer__mark path:nth-child(3) {
+        animation-range: entry 30% entry 100%;
+      }
+
+      /*
+       * Stopka przyklejona nie przesuwa się w oknie – postęp liczony od przewinięcia strony:
+       * animacja trwa, gdy treść odsłania dolną część stopki (ostatnie ~55% jej wysokości przewijania).
+       */
+      .footer[data-sticky] {
+        .footer__word,
+        .footer__mark path {
+          animation-timeline: scroll(root);
+          animation-range: calc(100% - var(--footer-h) * 0.55) calc(100% - var(--footer-h) * 0.05);
+        }
+
+        .footer__mark path:nth-child(2) {
+          animation-range: calc(100% - var(--footer-h) * 0.5) calc(100% - var(--footer-h) * 0.03);
+        }
+
+        .footer__mark path:nth-child(3) {
+          animation-range: calc(100% - var(--footer-h) * 0.45) 100%;
+        }
+      }
+    }
+  }
+
+  @keyframes footer-rise {
+    from {
+      translate: 0 70%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes footer-bar {
+    from {
+      translate: -20% 60%;
+      opacity: 0;
+    }
+  }
+
+  /* ── Dół ── */
+  .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.6rem 3.2rem;
+    padding-block-start: 2.4rem;
+    border-block-start: 1px solid var(--line);
+    color: var(--muted);
+    font: 500 1.4rem/1.4 var(--font-heading);
+
+    a,
+    button {
+      transition: color 0.3s ease;
+
+      &:is(:hover, :focus-visible) {
+        color: var(--color-paper-100);
+      }
+    }
+  }
+
+  .footer__copy {
+    margin-inline-end: auto;
+  }
+
+  .footer__langs {
+    display: flex;
+    gap: 0.4rem;
+
+    a {
+      display: block;
+      padding: 0.6rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      letter-spacing: 0.06em;
+
+      &[aria-current] {
+        border-color: var(--line);
+        color: var(--color-paper-100);
+      }
+    }
+  }
+
+  .footer__top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: inherit;
+
+    svg {
+      inline-size: 3.2rem;
+      block-size: 3.2rem;
+      padding: 0.8rem;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition:
+        translate 0.5s var(--ease-smooth),
+        background 0.3s ease,
+        border-color 0.3s ease;
+    }
+
+    &:is(:hover, :focus-visible) svg {
+      translate: 0 -0.4rem;
+      border-color: var(--color-electric-700);
+      background: var(--color-electric-700);
+    }
+  }
+
+  .footer :focus-visible {
+    outline: 2px solid var(--color-electric-500);
+    outline-offset: 3px;
+    border-radius: 0.4rem;
+  }
+
+  /* ── Responsywność ── */
+  @media (max-width: 1100px) {
+    .footer__top {
+      grid-template-columns: 1fr;
+      gap: 4.8rem;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .footer__nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4rem 2.4rem;
+    }
+
+    .footer__copy {
+      flex-basis: 100%;
+    }
+
+    /* małe rozmiary fontu renderują się szerzej – lekka korekta, by wordmark się mieścił */
+    .footer__mark {
+      font-size: 13.8cqi;
+    }
+  }
+</style>

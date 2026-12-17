@@ -1,0 +1,221 @@
+---
+/**
+ * Wpis bloga: pasek postępu czytania (CSS scroll(root)), nagłówek z metadanymi,
+ * spis treści z nagłówków H2 (przyklejony po lewej, aktywna sekcja podświetlona),
+ * treść (.prose), powiązane wpisy i dane strukturalne BlogPosting.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
+import type { Locale } from '@configs/i18n';
+import { blogPage } from '@static/pages/blog';
+import { blogPosts } from '@funcs/site-pages';
+import { blogNav, formatDate, postCard, readingMinutes } from '@funcs/blog';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import PostCard from '@cards/PostCard.astro';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import Article from '@common/article/Article.astro';
+import { relatedPosts } from '@funcs/blog';
+
+interface Props {
+  locale: Locale;
+  entry: CollectionEntry<'blog'>;
+}
+
+const { locale, entry } = Astro.props;
+const t = blogPage[locale];
+const nav = blogNav(locale);
+const { Content, headings } = await render(entry);
+const card = postCard(locale, entry);
+const { data } = entry;
+
+/* powiązane: najpierw po usługach i specjalizacjach, potem ta sama kategoria, potem najnowsze */
+const all = await blogPosts(locale);
+const others = all.filter((e) => e.id !== entry.id);
+const byTopic = relatedPosts(all, { services: data.services, topics: data.topics, exclude: entry.id });
+const related = [...new Set([...byTopic, ...others.filter((e) => e.data.category === data.category), ...others])]
+  .slice(0, 3)
+  .map((e) => postCard(locale, e));
+
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.date.toISOString(),
+  dateModified: (data.updated ?? data.date).toISOString(),
+  author: { '@type': 'Person', name: data.author },
+  inLanguage: locale,
+  mainEntityOfPage: new URL(card.href, Astro.site).href,
+});
+---
+
+<div class="progress" aria-hidden="true"></div>
+
+<article class="article">
+  <header class="article__head container">
+    <ArrowLink class="article__back" href={nav.href} label={t.back} />
+    <p class="article__meta">
+      <a href={card.categoryHref}>{card.categoryLabel}</a>
+      <span aria-hidden="true">·</span>
+      <span>{t.published} <time datetime={data.date.toISOString()}>{card.dateLabel}</time></span>
+      {
+        data.updated && (
+          <>
+            <span aria-hidden="true">·</span>
+            <span>
+              {t.updated} <time datetime={data.updated.toISOString()}>{formatDate(locale, data.updated)}</time>
+            </span>
+          </>
+        )
+      }
+      <span aria-hidden="true">·</span>
+      <span>{t.readingTime.replace('{n}', String(readingMinutes(entry.body)))}</span>
+    </p>
+    <h1 class="article__title">{data.title}</h1>
+    <p class="article__lede">{data.description}</p>
+    {
+      data.cover && (
+        <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />
+      )
+    }
+  </header>
+
+  <div class="article__layout container">
+    <Article headings={headings} tocLabel={t.toc}>
+      <Content />
+    </Article>
+  </div>
+  <script type="application/ld+json" set:html={ld} />
+</article>
+
+{
+  related.length > 0 && (
+    <section class="more" aria-labelledby="more-title">
+      <div class="container">
+        <SectionHeading id="more-title" eyebrow={nav.label} title={t.related}>
+          <ArrowLink slot="action" href={nav.href} label={t.back} />
+        </SectionHeading>
+        <ul class="more__grid">
+          {related.map((post) => (
+            <li>
+              <PostCard post={post} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<FinalCta locale={locale} />
+
+
+<style>
+  /* Pasek postępu czytania – CSS scroll(root); osobne właściwości (minifikator!) */
+  .progress {
+    position: fixed;
+    z-index: 200;
+    inset: 0 0 auto;
+    block-size: 3px;
+    background: var(--color-electric-700);
+    transform-origin: 0 50%;
+    scale: 0 1;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      animation-name: read-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-duration: auto;
+      animation-timeline: scroll(root);
+    }
+  }
+
+  @keyframes read-progress {
+    to {
+      scale: 1 1;
+    }
+  }
+
+  .article__head {
+    display: grid;
+    justify-items: start;
+    gap: 2.4rem;
+    padding-block: clamp(4.8rem, 8vh, 8rem) clamp(4.8rem, 6vw, 8rem);
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    margin-block-start: 1.6rem;
+    color: var(--color-paper-1200);
+    font-size: 1.5rem;
+
+    a {
+      color: var(--color-electric-700);
+      font-weight: 600;
+      text-decoration: none;
+    }
+  }
+
+  .article__title {
+    max-inline-size: 22ch;
+    color: var(--color-midnight-1100);
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 1.8rem + 4.4vw, 8.8rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+    animation: article-in 1s var(--ease-smooth) both;
+  }
+
+  .article__lede {
+    max-inline-size: 60ch;
+    color: var(--color-paper-1200);
+    font-size: clamp(1.8rem, 1.6rem + 0.4vw, 2.2rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+    animation: article-in 1s var(--ease-smooth) 0.15s both;
+  }
+
+  .article__cover {
+    inline-size: 100%;
+    block-size: auto;
+    margin-block-start: 2.4rem;
+    border-radius: 2.4rem;
+  }
+
+  .article__layout {
+    padding-block-end: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .more {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+    background: var(--color-lavender-200);
+  }
+
+  .more__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: 4.8rem clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+  }
+
+  @keyframes article-in {
+    from {
+      opacity: 0;
+      translate: 0 2.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article__title,
+    .article__lede {
+      animation: none;
+    }
+  }
+</style>

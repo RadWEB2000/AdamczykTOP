@@ -1,0 +1,45 @@
+---
+/**
+ * Opcjonalny artykuł strony z kolekcji `pages`: src/content/pages/<język>/<adres bez prefiksu języka>.md
+ * np. strona /en/services/seo-audit → pages/en/services/seo-audit.md. Brak pliku = nic się nie renderuje.
+ * Artykuł ma spis treści z nagłówków H2 (wspólny komponent Article).
+ */
+import { render } from 'astro:content';
+import type { Locale } from '@configs/i18n';
+import { pageEntry } from '@funcs/site-pages';
+import { servicesCopy } from '@static/pages/services';
+import Article from '@common/article/Article.astro';
+
+interface Props {
+  locale: Locale;
+  path: string;
+  tone?: 'paper' | 'white';
+}
+
+const { locale, path, tone = 'paper' } = Astro.props;
+const entry = await pageEntry(locale, path);
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+---
+
+{
+  Content && (
+    <section class:list={['body', `body--${tone}`]}>
+      <div class="container">
+        <Article headings={rendered.headings} tocLabel={servicesCopy[locale].toc}>
+          <Content />
+        </Article>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .body {
+    padding-block: clamp(6.4rem, 8vw, 11.2rem);
+  }
+
+  .body--white {
+    background: var(--color-paper-100);
+  }
+</style>

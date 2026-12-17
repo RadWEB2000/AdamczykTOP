@@ -1,0 +1,89 @@
+---
+/**
+ * Przycisk menu (dwie kreski → krzyżyk).
+ * Stan i akcja są wyrażeniami Alpine, więc przycisk nie zna komponentu, w którym siedzi.
+ */
+interface Props {
+  /** id panelu, który otwiera przycisk */
+  controls: string;
+  openLabel: string;
+  closeLabel: string;
+  /** wyrażenie Alpine: czy panel jest otwarty */
+  state?: string;
+  /** wyrażenie Alpine wykonywane po kliknięciu */
+  toggle?: string;
+  /** x-ref, np. by oddać fokus po zamknięciu panelu */
+  ref?: string;
+  class?: string;
+}
+
+const {
+  controls,
+  openLabel,
+  closeLabel,
+  state = 'mobileOpen',
+  toggle = 'toggleMobile()',
+  ref,
+  class: className,
+} = Astro.props;
+
+const label = `${state} ? ${JSON.stringify(closeLabel)} : ${JSON.stringify(openLabel)}`;
+---
+
+<button
+  class:list={['menu-btn', className]}
+  type="button"
+  aria-expanded="false"
+  aria-controls={controls}
+  aria-label={openLabel}
+  x-ref={ref}
+  x-bind:aria-expanded={state}
+  x-bind:aria-label={label}
+  x-on:click={toggle}
+>
+  <span></span><span></span>
+</button>
+
+<style>
+  .menu-btn {
+    position: relative;
+    inline-size: 44px;
+    block-size: 44px;
+    border: 1px solid var(--color-paper-500);
+    border-radius: 12px;
+    background: var(--color-paper-200);
+    cursor: pointer;
+
+    span {
+      position: absolute;
+      inset-inline: 13px;
+      top: 50%;
+      block-size: 1.5px;
+      border-radius: 2px;
+      background: var(--color-paper-1700);
+      transition:
+        translate 0.4s var(--ease-smooth),
+        rotate 0.4s var(--ease-smooth);
+    }
+
+    span:first-child {
+      translate: 0 -4px;
+    }
+
+    span:last-child {
+      translate: 0 4px;
+    }
+
+    &[aria-expanded='true'] {
+      span:first-child {
+        translate: 0 0;
+        rotate: 45deg;
+      }
+
+      span:last-child {
+        translate: 0 0;
+        rotate: -45deg;
+      }
+    }
+  }
+</style>

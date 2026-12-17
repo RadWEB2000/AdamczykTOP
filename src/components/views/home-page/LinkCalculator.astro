@@ -1,0 +1,229 @@
+---
+/**
+ * Mini kalkulator link buildingu: budżet na publikacje + 15% prowizji.
+ * Logika: @funcs/link-calculator (komponent Alpine `linkCalculator`).
+ */
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { LINK_FEE } from '@funcs/link-calculator';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import { calculatorPage } from '@static/pages/calculator';
+
+interface Props {
+  locale: Locale;
+  /** false – bez linku do pełnego kalkulatora (na stronie kalkulatora). */
+  link?: boolean;
+  id?: string;
+  /** Przycisk „Zapytaj o tę wycenę” – wynik trafia do formularza #zapytanie (strona kalkulatora). */
+  quote?: boolean;
+}
+
+const { locale, link = true, id, quote = false } = Astro.props;
+const { calculator: c } = home[locale];
+const { min, max, step, value } = c.range;
+
+const options = JSON.stringify({ value, min, max, currency: c.currency, locale: c.numberLocale });
+const money = new Intl.NumberFormat(c.numberLocale, { style: 'currency', currency: c.currency, maximumFractionDigits: 0 });
+const fee = Math.round(value * LINK_FEE);
+---
+
+<section class="calc" id={id} aria-labelledby="calc-title">
+  <div class="calc__inner container">
+    <div class="calc__intro">
+      <SectionHeading id="calc-title" eyebrow={c.eyebrow} title={c.title} lede={c.text} />
+      {link && <ArrowLink href={c.link.href} label={c.link.label} />}
+    </div>
+
+    <div class="calc__panel" x-data={`linkCalculator(${options})`} data-reveal data-quote={quote || undefined} data-quote-title={quote ? c.eyebrow : undefined}>
+      <label class="calc__label" for="calc-budget">{c.budget}</label>
+      <output class="calc__budget" for="calc-budget" x-text="format(budget)" data-quote-line={c.budget}>{money.format(value)}</output>
+
+      <input
+        class="calc__range"
+        id="calc-budget"
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        x-model.number="budget"
+        x-bind:style="`--fill: ${fill}`"
+      />
+      <div class="calc__scale" aria-hidden="true">
+        <span>{money.format(min)}</span>
+        <span>{money.format(max)}</span>
+      </div>
+
+      <dl class="calc__result" aria-live="polite">
+        <div>
+          <dt>{c.fee}</dt>
+          <dd x-text="format(fee)" data-quote-line={c.fee}>{money.format(fee)}</dd>
+        </div>
+        <div class="calc__total">
+          <dt>{c.total}</dt>
+          <dd x-text="format(total)" data-quote-result>{money.format(value + fee)}</dd>
+        </div>
+      </dl>
+      {quote && <CTAButton class="calc__quote" href="#zapytanie" label={calculatorPage[locale].quote.ask} variant="dark" size="lg" block data-quote-button />}
+    </div>
+  </div>
+</section>
+
+<style>
+  .calc__panel :global(.calc__quote) {
+    margin-block-start: 2.4rem;
+  }
+
+  .calc {
+    scroll-margin-top: 4rem;
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+    background: var(--color-lavender-200);
+  }
+
+  .calc__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(4.8rem, 7vw, 11.2rem);
+  }
+
+  .calc__intro {
+    display: grid;
+    justify-items: start;
+    gap: 4rem;
+    color: var(--color-midnight-1100);
+  }
+
+  .calc__panel {
+    display: grid;
+    gap: 1.6rem;
+    padding: clamp(2.8rem, 3.5vw, 4.8rem);
+    border-radius: 2.8rem;
+    background: var(--color-paper-100);
+    box-shadow: 0 48px 96px -56px rgb(41 55 207 / 0.5);
+  }
+
+  .calc__label {
+    color: var(--color-paper-1100);
+    font: 600 1.2rem/1 var(--font-heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .calc__budget {
+    color: var(--color-midnight-1100);
+    font: 700 clamp(4.4rem, 3rem + 3vw, 7.2rem) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Suwak ── */
+  .calc__range {
+    --fill: 14%;
+    appearance: none;
+    inline-size: 100%;
+    block-size: 2.8rem;
+    margin-block-start: 1.6rem;
+    background: transparent;
+    cursor: pointer;
+
+    &::-webkit-slider-runnable-track {
+      block-size: 0.6rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-electric-700) var(--fill), var(--color-paper-500) var(--fill));
+    }
+
+    &::-moz-range-track {
+      block-size: 0.6rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-electric-700) var(--fill), var(--color-paper-500) var(--fill));
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: 2.8rem;
+      block-size: 2.8rem;
+      margin-block-start: -1.1rem;
+      border: 6px solid var(--color-electric-700);
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 6px 16px -4px rgb(41 55 207 / 0.5);
+      transition: scale 0.2s ease;
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 1.6rem;
+      block-size: 1.6rem;
+      border: 6px solid var(--color-electric-700);
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    &:active::-webkit-slider-thumb {
+      scale: 1.15;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: 4px;
+      border-radius: 999px;
+    }
+  }
+
+  .calc__scale {
+    display: flex;
+    justify-content: space-between;
+    color: var(--color-paper-1100);
+    font: 500 1.3rem/1 var(--font-regular);
+  }
+
+  /* ── Wynik ── */
+  .calc__result {
+    display: grid;
+    gap: 0;
+    margin-block-start: 2.4rem;
+    border-block-start: 1px solid var(--color-paper-500);
+
+    div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-block: 1.8rem;
+      border-block-end: 1px solid var(--color-paper-500);
+    }
+
+    dt {
+      color: var(--color-paper-1200);
+      font: 500 1.6rem/1.2 var(--font-heading);
+    }
+
+    dd {
+      color: var(--color-midnight-1100);
+      font: 600 2rem/1 var(--font-heading);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .calc__total {
+    border-block-end: 0 !important;
+
+    dt {
+      color: var(--color-midnight-1100) !important;
+      font-weight: 600 !important;
+    }
+
+    dd {
+      color: var(--color-electric-700) !important;
+      font: 700 3.2rem/1 var(--font-display) !important;
+      letter-spacing: -0.03em;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .calc__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

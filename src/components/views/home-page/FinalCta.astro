@@ -1,0 +1,138 @@
+---
+/** Zamknięcie strony: duży ciemny blok z wezwaniem do kontaktu i motywem trzech belek. */
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { navigation } from '@static/navigation';
+import CTAButton from '@buttons/CTAButton.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { final } = home[locale];
+const contact = navigation[locale].contact;
+---
+
+<section class="final" aria-labelledby="final-title">
+  <div class="container">
+    <div class="final__card" data-reveal>
+      <svg class="final__bars" viewBox="0 0 32 26" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+        <path d="M0 26 15 0h8L8 26z"></path>
+        <path d="M10 26 25 0h7L17 26z"></path>
+        <path d="M20 26 32 6v20z"></path>
+      </svg>
+
+      <div class="final__copy">
+        <p class="final__eyebrow">{final.eyebrow}</p>
+        <h2 class="final__title" id="final-title">{final.title}</h2>
+        <p class="final__text">{final.text}</p>
+        <CTAButton href={contact} label={final.cta} variant="accent" size="lg" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .final {
+    padding-block: 0 clamp(4.8rem, 6vw, 8rem);
+  }
+
+  .final__card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: clamp(4.8rem, 8vw, 12rem) clamp(2.4rem, 6vw, 9.6rem);
+    border-radius: clamp(2.4rem, 3vw, 4rem);
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+  }
+
+  .final__bars {
+    position: absolute;
+    right: -4%;
+    bottom: -6%;
+    z-index: -1;
+    inline-size: min(64%, 72rem);
+
+    path {
+      transform-box: fill-box;
+      transform-origin: bottom left;
+    }
+
+    path:nth-child(1) {
+      fill: var(--color-midnight-900);
+    }
+    path:nth-child(2) {
+      fill: var(--color-electric-700);
+    }
+    path:nth-child(3) {
+      fill: var(--color-lavender-500);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .final__bars path {
+        /* osobne właściwości – skrót `animation` minifikator łączy z timeline w zapis odrzucany przez Chrome */
+        animation-name: final-bar;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+
+      .final__bars path:nth-child(2) {
+        animation-range: entry 20% cover 50%;
+      }
+
+      .final__bars path:nth-child(3) {
+        animation-range: entry 30% cover 55%;
+      }
+    }
+  }
+
+  @keyframes final-bar {
+    from {
+      translate: -6% 40%;
+      opacity: 0;
+    }
+  }
+
+  .final__copy {
+    display: grid;
+    justify-items: start;
+    gap: 2.8rem;
+    max-inline-size: 72rem;
+  }
+
+  .final__eyebrow {
+    color: var(--color-electric-400);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .final__title {
+    font-family: var(--font-display);
+    font-size: clamp(3.8rem, 2rem + 4.4vw, 8rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+  }
+
+  .final__text {
+    max-inline-size: 48ch;
+    color: var(--color-midnight-400);
+    font-size: 1.8rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 720px) {
+    .final__bars {
+      inline-size: 90%;
+      opacity: 0.35;
+    }
+  }
+</style>

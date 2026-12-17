@@ -1,0 +1,64 @@
+---
+/**
+ * Tło „świec” – rosnący pas wykresu (motyw wzrostu widoczności).
+ * Kształty: @static/wave-paths · animacja: @funcs/waves-animation (GSAP).
+ */
+import { wavePaths } from '@static/wave-paths';
+
+interface Props {
+  color?: string;
+  opacity?: number;
+  /** wychylenie kolumny w px */
+  amplitude?: number;
+  speed?: number;
+  /** przesunięcie fazy między kolumnami */
+  frequency?: number;
+  animated?: boolean;
+  class?: string;
+}
+
+const {
+  color = 'var(--color-lavender-300)',
+  opacity = 0.5,
+  amplitude = 16,
+  speed = 2,
+  frequency = 0.035,
+  animated = true,
+  class: className,
+} = Astro.props;
+---
+
+<svg
+  class:list={['waves', className]}
+  viewBox="0 0 1440 810"
+  preserveAspectRatio="xMidYMid slice"
+  data-amplitude={amplitude}
+  data-speed={speed}
+  data-frequency={frequency}
+  data-animated={String(animated)}
+  style={{ '--wave-color': color, '--wave-opacity': opacity }}
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    wavePaths.map((d) => (
+      <g>
+        <path d={d} />
+      </g>
+    ))
+  }
+</svg>
+
+<script>
+  import { initWaves } from '@funcs/waves-animation';
+
+  initWaves();
+</script>
+
+<style>
+  .waves {
+    fill: var(--wave-color);
+    fill-opacity: var(--wave-opacity);
+    pointer-events: none;
+  }
+</style>

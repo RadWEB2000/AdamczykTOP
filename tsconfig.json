@@ -1,5 +1,37 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"]
+  "exclude": ["dist"],
+  "compilerOptions":{
+    "paths":{
+      "@assets/*":["./src/assets/*"],
+      "@fonts/*":["./src/assets/fonts/*"],
+      "@icons/*":["./src/assets/icons/*"],
+      "@img/*":["./src/assets/images/*"],
+      "@videos/*":["./src/assets/videos/*"],
+      "@components/*":["./src/components/*"],
+      "@common/*":["./src/components/common/*"],
+      "@buttons/*":["./src/components/common/buttons/*"],
+      "@cards/*":["./src/components/common/cards/*"],
+      "@utils/*":["./src/components/common/utils/*"],
+      "@shared/*":["./src/components/shared/*"],
+      "@nav/*":["./src/components/shared/navigation/*"],
+      "@layouts/*":["./src/components/shared/layouts/*"],
+      "@seo/*":["./src/components/shared/seo/*"],
+      "@footer/*":["./src/components/shared/footer/*"],
+      "@ui/*":["./src/components/shared/ui/*"],
+      "@views/*":["./src/components/views/*"],
+      "@data/*":["./src/data/*"],
+      "@queries/*":["./src/data/queries/*"],
+      "@static/*":["./src/data/static/*"],
+      "@store/*":["./src/data/store/*"],
+      "@lib/*":["./src/lib/*"],
+      "@configs/*":["./src/lib/configs/*"],
+      "@funcs/*":["./src/lib/functions/*"],
+      "@hooks/*":["./src/lib/hooks/*"],
+      "@pages/*":["./src/pages/*"],
+      "@css/*":["./src/styles/*"],
+      "@ts/*":["./src/types/*"]
+    }
+  }
 }

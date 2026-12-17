@@ -1,0 +1,76 @@
+---
+/**
+ * Skorupa małego panelu rozwijanego (Kalkulator, Blog, język).
+ * Treść przekazuje rodzic przez <slot />.
+ */
+interface Props {
+  /** id pozycji w stanie Alpine (`open`). */
+  itemId: string;
+  /** Wyrównanie względem przycisku: środek albo prawa krawędź. */
+  align?: 'center' | 'end';
+}
+
+const { itemId, align = 'center' } = Astro.props;
+---
+
+<div
+  class:list={['dropdown', `dropdown--${align}`]}
+  id={`nav-panel-${itemId}`}
+  x-bind:class={`{ 'is-open': open === '${itemId}' }`}
+  x-on:mouseenter="cancelClose()"
+>
+  <slot />
+</div>
+
+<style>
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 20px);
+    min-inline-size: 300px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 30px 60px -30px rgb(18 21 39 / 0.45);
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.25s ease,
+      translate 0.45s var(--ease),
+      visibility 0s linear 0.45s;
+
+    &.is-open {
+      visibility: visible;
+      opacity: 1;
+      transition-delay: 0s;
+    }
+
+    /* mostek, żeby kursor nie „gubił” panelu w szczelinie */
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: 100%;
+      block-size: 22px;
+    }
+  }
+
+  .dropdown--center {
+    left: 50%;
+    translate: -50% -6px;
+
+    &.is-open {
+      translate: -50% 0;
+    }
+  }
+
+  .dropdown--end {
+    right: 0;
+    min-inline-size: 220px;
+    translate: 0 -6px;
+
+    &.is-open {
+      translate: 0 0;
+    }
+  }
+</style>

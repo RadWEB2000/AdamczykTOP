@@ -1,0 +1,385 @@
+---
+/**
+ * Kalkulator budżetu SEO (Alpine `seoCalculator`): wielkość strony, rynek, konkurencja, dodatki
+ * → orientacyjny przedział miesięczny. DUMMY: stawki i mnożniki w @funcs/seo-calculator.
+ * Bez JS: kontrolki działają, wynik pokazuje wartość dla ustawień domyślnych.
+ */
+import type { Locale } from '@configs/i18n';
+import { calculatorPage } from '@static/pages/calculator';
+import { megaItem } from '@funcs/nav-context';
+import { SEO_SIZES, seoEstimate } from '@funcs/seo-calculator';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import Flag from '@ui/Flag.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const c = calculatorPage[locale].seo;
+const market = ({ pl: 'pl', en: 'us', es: 'es' } as const)[locale];
+const markets = megaItem(locale, 'expertise').columns.flatMap((col) => col.groups ?? []).find((g) => g.display === 'flags')?.links ?? [];
+const options = JSON.stringify({ base: c.base, currency: c.currency, locale: c.numberLocale, market });
+
+const money = new Intl.NumberFormat(c.numberLocale, { style: 'currency', currency: c.currency, maximumFractionDigits: 0 });
+const initial = seoEstimate(c.base, 1, market, 1, true, false);
+const round = (v: number) => Math.round(v / 50) * 50;
+---
+
+<section class="seo" id="seo" aria-labelledby="seo-title" x-data={`seoCalculator(${options})`} data-quote data-quote-title={c.eyebrow} data-quote-suffix={c.perMonth}>
+  <div class="seo__inner container">
+    <div class="seo__controls">
+      <SectionHeading id="seo-title" eyebrow={c.eyebrow} title={c.title} lede={c.lede} />
+
+      <fieldset class="group">
+        <legend>{c.pages} <small>({c.pagesHint})</small></legend>
+        <div class="seg seg--4">
+          {
+            SEO_SIZES.map((s, i) => (
+              <label>
+                <input type="radio" name="seo-size" value={i} checked={i === 1} x-model.number="size" />
+                <span>{s.label}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>{c.market}</legend>
+        <div class="seg seg--3">
+          {
+            markets.map((m) => (
+              <label>
+                <input type="radio" name="seo-market" value={m.flag} checked={m.flag === market} x-model="market" />
+                <span>
+                  {m.flag && <Flag code={m.flag} />}
+                  {m.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>{c.competition}</legend>
+        <div class="seg seg--3">
+          {
+            c.competitionLevels.map((level, i) => (
+              <label>
+                <input type="radio" name="seo-competition" value={i} checked={i === 1} x-model.number="competition" />
+                <span>
+                  <i class="bars" data-lvl={i + 1} aria-hidden="true"><b /><b /><b /></i>
+                  {level}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="toggles">
+        <label class="toggle">
+          <input type="checkbox" role="switch" checked x-model="content" />
+          <span class="toggle__track" aria-hidden="true"></span>
+          {c.content}
+        </label>
+        <label class="toggle">
+          <input type="checkbox" role="switch" x-model="links" />
+          <span class="toggle__track" aria-hidden="true"></span>
+          {c.links}
+        </label>
+      </div>
+    </div>
+
+    <div class="seo__result" aria-live="polite">
+      <p class="result__label">{c.result}</p>
+      <p class="result__value" data-quote-result>
+        <span x-text="format(low)">{money.format(round(initial * 0.85))}</span>
+        <span class="result__dash">–</span>
+        <span x-text="format(high)">{money.format(round(initial * 1.15))}</span>
+      </p>
+      <p class="result__per">{c.perMonth}</p>
+
+      <svg class="result__bars" viewBox="0 0 32 26" aria-hidden="true">
+        <path d="M0 26 15 0h8L8 26z"></path>
+        <path d="M10 26 25 0h7L17 26z"></path>
+        <path d="M20 26 32 6v20z"></path>
+      </svg>
+
+      <p class="result__note">{c.note}</p>
+      <CTAButton href="#zapytanie" label={calculatorPage[locale].quote.ask} variant="accent" size="lg" block data-quote-button />
+    </div>
+  </div>
+</section>
+
+<style>
+  .seo {
+    scroll-margin-top: 4rem;
+    padding-block: clamp(4.8rem, 6vw, 8rem) clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .seo__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(4rem, 6vw, 9.6rem);
+    align-items: start;
+  }
+
+  .seo__controls {
+    display: grid;
+    gap: 3.6rem;
+  }
+
+  .group {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-block-end: 1.2rem;
+      padding: 0;
+      color: var(--color-midnight-1100);
+      font: 600 1.5rem/1.2 var(--font-heading);
+
+      small {
+        color: var(--color-paper-1100);
+        font-weight: 500;
+      }
+    }
+  }
+
+  .seg {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border-radius: 1.6rem;
+    background: var(--color-paper-300);
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    label {
+      cursor: pointer;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      min-block-size: 5.2rem;
+      padding: 0.8rem;
+      border-radius: 1.2rem;
+      color: var(--color-midnight-1100);
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-align: center;
+      transition:
+        background-color var(--dur-fast) var(--ease-smooth),
+        color var(--dur-fast) var(--ease-smooth);
+    }
+
+    label:hover span {
+      background: color-mix(in srgb, var(--color-paper-100) 60%, transparent);
+    }
+
+    input:checked + span {
+      background: var(--color-midnight-1100);
+      color: var(--color-paper-100);
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--color-electric-700);
+      outline-offset: 2px;
+    }
+
+    :global(.flag) {
+      inline-size: 2rem;
+      border-radius: 0.2rem;
+    }
+  }
+
+  .seg--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .seg--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* poziom konkurencji: trzy słupki */
+  .bars {
+    display: inline-flex;
+    align-items: end;
+    gap: 2px;
+    block-size: 1.4rem;
+
+    b {
+      inline-size: 3px;
+      border-radius: 1px;
+      background: currentColor;
+      opacity: 0.25;
+    }
+
+    b:nth-child(1) {
+      block-size: 40%;
+    }
+    b:nth-child(2) {
+      block-size: 70%;
+    }
+    b:nth-child(3) {
+      block-size: 100%;
+    }
+
+    b:nth-child(-n + 1),
+    &[data-lvl='2'] b:nth-child(-n + 2),
+    &[data-lvl='3'] b {
+      opacity: 1;
+    }
+  }
+
+  .toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.6rem 3.2rem;
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.2rem;
+    color: var(--color-midnight-1100);
+    font-size: 1.6rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+    }
+  }
+
+  .toggle__track {
+    position: relative;
+    inline-size: 4.8rem;
+    block-size: 2.8rem;
+    border-radius: 99rem;
+    background: var(--color-paper-700);
+    transition: background-color var(--dur-normal) var(--ease-smooth);
+
+    &::after {
+      position: absolute;
+      inset: 0.3rem auto auto 0.3rem;
+      inline-size: 2.2rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0.1rem 0.3rem rgb(0 0 0 / 0.2);
+      transition: translate 0.35s var(--ease-spring);
+      content: '';
+    }
+  }
+
+  .toggle input:checked + .toggle__track {
+    background: var(--color-electric-700);
+
+    &::after {
+      translate: 2rem 0;
+    }
+  }
+
+  .toggle input:focus-visible + .toggle__track {
+    outline: 2px solid var(--color-electric-700);
+    outline-offset: 2px;
+  }
+
+  /* ── Wynik ── */
+  .seo__result {
+    position: sticky;
+    top: 12rem;
+    display: grid;
+    gap: 0.8rem;
+    overflow: clip;
+    padding: clamp(3.2rem, 4vw, 4.8rem);
+    border-radius: 3.2rem;
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+    isolation: isolate;
+  }
+
+  .result__label {
+    color: var(--color-electric-500);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .result__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.2rem;
+    margin-block-start: 1.6rem;
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 2.4rem + 2vw, 5.6rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .result__dash {
+    color: var(--color-paper-1000);
+  }
+
+  .result__per {
+    color: var(--color-paper-900);
+    font-size: 1.6rem;
+  }
+
+  .result__bars {
+    position: absolute;
+    z-index: -1;
+    inset: auto -8% -18% auto;
+    inline-size: 70%;
+    fill: var(--color-electric-700);
+    opacity: 0.14;
+  }
+
+  .result__note {
+    margin-block: 4.8rem 2.4rem;
+    color: var(--color-paper-900);
+    font-size: 1.4rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1000px) {
+    .seo__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .seo__result {
+      position: relative;
+      top: auto;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .seg--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg--3 span {
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 1.3rem;
+    }
+  }
+</style>

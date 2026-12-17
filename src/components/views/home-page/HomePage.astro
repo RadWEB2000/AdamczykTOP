@@ -1,0 +1,33 @@
+---
+/** Strona główna – kolejność sekcji. Każda sekcja sama pobiera treści dla `locale`. */
+import type { Locale } from '@configs/i18n';
+import HomeHero from './hero/HomeHero.astro';
+import ClientLogos from './ClientLogos.astro';
+import ServicesList from './ServicesList.astro';
+import ApproachSteps from './ApproachSteps.astro';
+import AboutTeaser from './AboutTeaser.astro';
+import ExpertiseGrid from './ExpertiseGrid.astro';
+import CaseStudies from './CaseStudies.astro';
+import LinkCalculator from './LinkCalculator.astro';
+import Testimonials from './Testimonials.astro';
+import FinalCta from './FinalCta.astro';
+import LatestPosts from './LatestPosts.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<HomeHero locale={locale} />
+<ClientLogos locale={locale} />
+<ServicesList locale={locale} />
+<ApproachSteps locale={locale} />
+<AboutTeaser locale={locale} />
+<ExpertiseGrid locale={locale} />
+<CaseStudies locale={locale} />
+<LinkCalculator locale={locale} />
+<Testimonials locale={locale} />
+<LatestPosts locale={locale} />
+<FinalCta locale={locale} />

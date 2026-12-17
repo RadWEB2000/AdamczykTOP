@@ -1,0 +1,347 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { navigation } from '@static/navigation';
+import CTAButton from '@buttons/CTAButton.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import Flag from '@ui/Flag.astro';
+import Waves from '@ui/Waves.astro';
+import portrait from '@img/me/suit-05.webp';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { hero } = home[locale];
+const contact = navigation[locale].contact;
+// Najdłuższy wiersz nagłówka – rozmiar fontu dopasowuje się, by zmieścić go w kolumnie (każdy język).
+const longest = Math.max(...hero.title.map((line) => line.length));
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <Waves class="hero__waves" amplitude={22} frequency={0.305} speed={1.62} opacity={0.5} />
+
+  <div class="hero__inner container">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">
+        <span class="hero__dot" aria-hidden="true"></span>
+        {hero.eyebrow}
+      </p>
+
+      <h1 class="hero__title" id="hero-title" style={`--chars: ${longest}`}>
+        {
+          hero.title.map((line, i) => (
+            <span class:list={['hero__line', { 'hero__line--accent': i === hero.accent }]} style={`--i: ${i}`}>
+              <span>{line}</span>
+            </span>
+          ))
+        }
+      </h1>
+
+      <p class="hero__lede">{hero.lede}</p>
+
+      <div class="hero__actions">
+        <CTAButton href={contact} label={hero.primary} variant="light" size="lg" />
+        <ArrowLink href={hero.secondary.href} label={hero.secondary.label} />
+      </div>
+
+      <p class="hero__markets">
+        <span class="hero__markets-label">{hero.markets.label}</span>
+        {
+          hero.markets.items.map((m) => (
+            <span class="hero__market">
+              <Flag code={m.flag} />
+              {m.label}
+            </span>
+          ))
+        }
+      </p>
+    </div>
+
+    <div class="hero__visual">
+      <Image
+        class="hero__portrait"
+        src={portrait}
+        alt={hero.portraitAlt}
+        widths={[480, 720, 960, 1122]}
+        sizes="(min-width: 1024px) 40vw, 86vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    /* Wysokość 96vh (svh: bez skakania przy pasku adresu). Rośnie tylko, gdy treść się nie mieści. */
+    --hero-h: 96vh;
+    --hero-h: 96svh;
+    /* dół pływającego paska nawigacji (64px + margines) */
+    --nav-bottom: calc(64px + clamp(0.8rem, 1.2vw, 1.6rem));
+    --hero-pt: calc(64px + clamp(2.4rem, 4vh, 4.8rem));
+
+    min-block-size: var(--hero-h);
+    padding-block-start: var(--hero-pt);
+    background:
+      radial-gradient(90rem 60rem at 78% 18%, rgb(56 72 237 / 0.55), transparent 70%),
+      linear-gradient(180deg, var(--color-electric-900), var(--color-electric-1000));
+    color: #fff;
+  }
+
+  /* Świece – pod tekstem przygaszone, żeby nie walczyły z typografią. */
+  .hero :global(.hero__waves) {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    inline-size: 100%;
+    block-size: 100%;
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 0.22) 0%, rgb(0 0 0 / 0.28) 36%, #000 64%);
+  }
+
+  .hero__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    /* hero ma box-sizing: border-box – odejmujemy górny padding */
+    min-block-size: calc(var(--hero-h) - var(--hero-pt));
+  }
+
+  /* ── Tekst ── */
+  .hero__copy {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(2.4rem, 3.4vh, 3.2rem);
+    padding-block: clamp(1.6rem, 3vh, 3.2rem) clamp(2.4rem, 4vh, 4rem);
+    container-type: inline-size;
+  }
+
+  .hero__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    inline-size: max-content;
+    padding: 0.8rem 1.4rem 0.8rem 1.2rem;
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(8px);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: hero-fade 0.8s var(--ease-smooth) both;
+  }
+
+  .hero__dot {
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    border-radius: 50%;
+    background: var(--color-lavender-300);
+    box-shadow: 0 0 0 0.4rem rgb(210 215 255 / 0.25);
+    animation: hero-pulse 2.4s ease-in-out infinite;
+  }
+
+  .hero__title {
+    display: grid;
+    font-family: var(--font-display);
+    /* ~0.55em na znak przy tym kroju i trackingu */
+    font-size: min(clamp(4.4rem, 1.6rem + 7.4vw, 14.4rem), calc(100cqi / (var(--chars) * 0.55)), 13.5vh);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+  }
+
+  .hero__line {
+    display: block;
+    overflow: clip;
+    padding-block-end: 0.08em;
+    white-space: nowrap;
+
+    > span {
+      display: inline-block;
+      animation: hero-line 1.1s var(--ease-smooth) both;
+      animation-delay: calc(0.15s + var(--i) * 0.1s);
+    }
+  }
+
+  .hero__line--accent {
+    color: var(--color-lavender-300);
+  }
+
+  .hero__lede {
+    max-inline-size: 46ch;
+    color: var(--color-electric-100);
+    font-size: clamp(1.7rem, 1.5rem + 0.35vw, 2rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+    animation: hero-fade 0.9s var(--ease-smooth) 0.55s both;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.6rem 3.2rem;
+    animation: hero-fade 0.9s var(--ease-smooth) 0.7s both;
+  }
+
+  /*
+   * Zdjęcie na całą wysokość hero: od paska nawigacji do dolnej krawędzi.
+   * Szerokość zdjęcia rośnie z wysokością ekranu, a kontener ma stałą maks. szerokość –
+   * dlatego obszar zdjęcia zaczyna się przy prawej kolumnie (z lekkim zakładem na tekst)
+   * i sięga do krawędzi ekranu. Odstęp z prawej (.hero__visual::after) to margines kontenera:
+   * gdy zdjęcie się nie mieści, najpierw znika ten odstęp (zdjęcie wchodzi w pusty margines
+   * – ekrany 2K/4K), a dopiero potem zdjęcie się zmniejsza. Nigdy nie wjeżdża na tekst.
+   */
+  .hero__visual {
+    --overlap: 6rem;
+    --outer: max(0px, (100vw - 144rem - 2 * var(--gutter)) / 2);
+
+    position: absolute;
+    container-type: size;
+    grid-column: 2 / 3;
+    top: calc(var(--nav-bottom) - var(--hero-pt));
+    bottom: 0;
+    left: calc(-1 * var(--overlap));
+    right: calc(-1 * (var(--gutter) + var(--outer)));
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+
+    &::after {
+      content: '';
+      /* kurczy się dużo szybciej niż zdjęcie – zdjęcie maleje dopiero, gdy odstęp zniknie */
+      flex: 0 1000 calc(var(--gutter) + var(--outer));
+      min-inline-size: 0;
+    }
+  }
+
+  .hero__portrait {
+    display: block;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    /* szerokość z wysokości obszaru (proporcje pliku 1122 × 1402) */
+    inline-size: calc(100cqb * 1122 / 1402);
+    max-inline-size: none;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+    filter: drop-shadow(0 40px 60px rgb(10 14 70 / 0.35));
+    animation: hero-portrait 1.4s var(--ease-smooth) 0.2s both;
+  }
+
+  /* Rynki: dociśnięte do dołu kolumny tekstu – widoczne bez przewijania. */
+  .hero__markets {
+    align-self: stretch;
+    max-inline-size: 60rem;
+    margin-block-start: auto;
+    padding-block-start: 2.4rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.18);
+    animation: hero-fade 0.9s var(--ease-smooth) 0.9s both;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.2rem 2.4rem;
+    font: 500 1.5rem/1 var(--font-heading);
+  }
+
+  .hero__markets-label {
+    color: var(--color-electric-200);
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .hero__market {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  @keyframes hero-line {
+    from {
+      translate: 0 105%;
+    }
+  }
+
+  @keyframes hero-fade {
+    from {
+      opacity: 0;
+      translate: 0 1.6rem;
+    }
+  }
+
+  @keyframes hero-portrait {
+    from {
+      opacity: 0;
+      translate: 0 6rem;
+    }
+  }
+
+  @keyframes hero-pulse {
+    50% {
+      box-shadow: 0 0 0 0.7rem rgb(210 215 255 / 0.08);
+    }
+  }
+
+  /* ── Tablet i telefon ── */
+  @media (max-width: 1023.98px) {
+    .hero {
+      min-block-size: auto;
+    }
+
+    .hero__inner {
+      grid-template-columns: 1fr;
+      min-block-size: auto;
+    }
+
+    .hero__markets {
+      margin-block-start: 0.8rem;
+    }
+
+    .hero__copy {
+      padding-block: 2.4rem 4.8rem;
+    }
+
+    .hero__visual {
+      position: relative;
+      container-type: normal;
+      grid-column: auto;
+      inset: auto;
+      display: grid;
+
+      &::after {
+        display: none;
+      }
+    }
+
+    .hero__portrait {
+      justify-self: center;
+      inline-size: min(100%, 48rem);
+      block-size: auto;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hero__line {
+      white-space: normal;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero *,
+    .hero__line > span {
+      animation: none !important;
+    }
+  }
+</style>

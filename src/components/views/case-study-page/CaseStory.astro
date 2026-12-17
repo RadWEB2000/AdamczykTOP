@@ -1,0 +1,147 @@
+---
+/**
+ * Treść projektu: pasek wyników (gdy są w danych) + artykuł z pliku Markdown
+ * (src/content/case-studies/<język>/<slug>.md). Brak pliku – informacja „w przygotowaniu”.
+ * Etykieta sekcji przykleja się z lewej podczas czytania.
+ */
+import type { Locale } from '@configs/i18n';
+import { caseStudiesPage } from '@static/pages/case-studies';
+import type { CaseCardData } from '@static/case-studies';
+import type { MarkdownHeading } from 'astro';
+import { servicesCopy } from '@static/pages/services';
+import Article from '@common/article/Article.astro';
+
+interface Props {
+  locale: Locale;
+  item: CaseCardData;
+  /** Czy jest artykuł (slot z treścią Markdown). */
+  hasArticle: boolean;
+  headings?: MarkdownHeading[];
+}
+
+const { locale, item, hasArticle, headings = [] } = Astro.props;
+const t = caseStudiesPage[locale].detail;
+---
+
+{
+  item.results.length > 0 && (
+    <section class="cs-results" aria-labelledby="cs-results-title">
+      <div class="container">
+        <h2 class="cs-label" id="cs-results-title">
+          {t.results}
+        </h2>
+        <dl class="cs-results__list">
+          {item.results.map((r, i) => (
+            <div style={`--i: ${i}`} data-reveal>
+              <dt>{r.label}</dt>
+              <dd>{r.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  )
+}
+
+<section class="cs-story" aria-labelledby="cs-story-title">
+  <h2 class="visually-hidden" id="cs-story-title">{t.story}</h2>
+  {
+    hasArticle ? (
+      <div class="container">
+        <Article headings={headings} tocLabel={servicesCopy[locale].toc} label={t.story}>
+          <slot />
+        </Article>
+      </div>
+    ) : (
+      <div class="cs-story__inner container">
+        <p class="cs-label cs-story__label" aria-hidden="true">{t.story}</p>
+        <p class="cs-story__pending">{t.pending}</p>
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .cs-label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-electric-700);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      inline-size: 2.4rem;
+      block-size: 1px;
+      background: currentColor;
+    }
+  }
+
+  /* ── Wyniki ── */
+  .cs-results {
+    padding-block: 0 clamp(6.4rem, 8vw, 11.2rem);
+  }
+
+  .cs-results__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 3.2rem;
+    margin-block-start: 3.2rem;
+
+    div {
+      display: grid;
+      gap: 1.2rem;
+      padding-block-start: 2.4rem;
+      border-block-start: 1px solid var(--color-paper-700);
+    }
+
+    dd {
+      order: -1;
+      color: var(--color-midnight-1100);
+      font: 700 clamp(4.8rem, 3rem + 3vw, 8rem) / 0.95 var(--font-display);
+      letter-spacing: -0.05em;
+    }
+
+    dt {
+      color: var(--color-paper-1200);
+      font-size: 1.6rem;
+      line-height: 1.5;
+    }
+  }
+
+  /* ── Artykuł ── */
+  .cs-story {
+    padding-block: 0 clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .cs-story__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: 3.2rem 6.4rem;
+    align-items: start;
+  }
+
+  .cs-story__label {
+    position: sticky;
+    top: calc(64px + 4rem);
+  }
+
+  .cs-story__pending {
+    padding-block: 2.4rem;
+    border-block: 1px solid var(--color-paper-700);
+    color: var(--color-paper-1200);
+    font-size: 1.8rem;
+  }
+
+  @media (max-width: 900px) {
+    .cs-story__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .cs-story__label {
+      position: static;
+    }
+  }
+</style>

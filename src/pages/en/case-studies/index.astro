@@ -1,0 +1,13 @@
+---
+import { BaseLayout } from "@shared/layouts";
+import { CaseStudiesPage } from "@views/case-studies-page";
+import { caseStudiesPage } from "@static/pages/case-studies";
+import { casesHref } from "@static/case-studies";
+
+const { meta } = caseStudiesPage.en;
+const alternates = { pl: casesHref("pl"), en: casesHref("en"), es: casesHref("es") };
+---
+
+<BaseLayout title={meta.title} description={meta.description} alternates={alternates}>
+  <CaseStudiesPage locale="en" />
+</BaseLayout>

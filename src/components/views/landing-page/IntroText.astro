@@ -1,0 +1,124 @@
+---
+/**
+ * Wstęp redakcyjny: duży nagłówek po lewej, akapity po prawej, opcjonalnie liczby (fakty) pod spodem.
+ * Używany na /uslugi, hubach usług i stronach specjalizacji.
+ */
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  paragraphs: string[];
+  facts?: { value: string; label: string }[];
+}
+
+const { id, eyebrow, title, paragraphs, facts = [] } = Astro.props;
+---
+
+<section class="intro" aria-labelledby={id}>
+  <div class="intro__inner container">
+    <div class="intro__head">
+      <p class="intro__eyebrow">{eyebrow}</p>
+      <h2 class="intro__title" id={id}>{title}</h2>
+    </div>
+    <div class="intro__text">
+      {paragraphs.map((p) => <p set:html={p} />)}
+    </div>
+    {
+      facts.length > 0 && (
+        <dl class="intro__facts" data-reveal>
+          {facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .intro {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .intro__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem 6.4rem;
+  }
+
+  .intro__eyebrow {
+    margin-block-end: 2.4rem;
+    color: var(--color-electric-700);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .intro__title {
+    color: var(--color-midnight-1100);
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 2rem + 2.6vw, 6rem);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .intro__text {
+    display: grid;
+    gap: 2.4rem;
+    align-content: start;
+    padding-block-start: 0.6rem;
+    color: var(--color-paper-1400, var(--color-paper-1200));
+    font-size: clamp(1.7rem, 1.5rem + 0.3vw, 2rem);
+    line-height: 1.65;
+    text-wrap: pretty;
+
+    p:first-child {
+      color: var(--color-midnight-1100);
+      font-size: 1.12em;
+    }
+
+    :global(a) {
+      color: var(--color-electric-700);
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .intro__facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 3.2rem;
+    margin-block-start: 2.4rem;
+
+    div {
+      display: grid;
+      gap: 1.2rem;
+      padding-block-start: 2.4rem;
+      border-block-start: 1px solid var(--color-paper-700);
+    }
+
+    dd {
+      order: -1;
+      color: var(--color-midnight-1100);
+      font: 700 clamp(4.8rem, 3rem + 3vw, 8rem) / 0.9 var(--font-display);
+      letter-spacing: -0.05em;
+    }
+
+    dt {
+      color: var(--color-paper-1200);
+      font-size: 1.6rem;
+      line-height: 1.4;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .intro__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

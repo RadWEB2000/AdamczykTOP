@@ -1,0 +1,215 @@
+---
+/**
+ * Karta case study: zrzut strony w „oknie przeglądarki”, nazwa, branża · miejsce,
+ * opcjonalnie wyniki i tagi zrealizowanych działań (gdy są w danych).
+ * Hover: karta lekko się unosi, zrzut się przybliża, nazwa dostaje podkreślenie.
+ * Używana na stronie głównej i na liście /case-studies.
+ */
+import { Image } from 'astro:assets';
+import type { CaseCardData } from '@static/case-studies';
+
+interface Props {
+  item: CaseCardData;
+  level?: 2 | 3;
+  sizes?: string;
+  eager?: boolean;
+}
+
+const { item, level = 3, sizes = '(min-width: 900px) 46vw, 100vw', eager = false } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<a class="ccard" href={item.href}>
+  <div class="ccard__frame">
+    <span class="ccard__chrome" aria-hidden="true"><i></i><i></i><i></i></span>
+    <Image
+      class="ccard__shot"
+      src={item.image}
+      alt=""
+      widths={[640, 960, 1280]}
+      sizes={sizes}
+      loading={eager ? 'eager' : 'lazy'}
+    />
+  </div>
+
+  <div class="ccard__meta">
+    <Heading class="ccard__name"><span>{item.name}</span></Heading>
+    <p class="ccard__info">
+      <span>{item.activity}</span>
+      <span>{item.place}</span>
+    </p>
+  </div>
+
+  {
+    item.results.length > 0 && (
+      <dl class="ccard__results">
+        {item.results.map((r) => (
+          <div>
+            <dt>{r.label}</dt>
+            <dd>{r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )
+  }
+
+  {
+    item.actions.length > 0 && (
+      <ul class="ccard__tags" role="list">
+        {item.actions.map((tag) => (
+          <li>{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+</a>
+
+<style>
+  .ccard {
+    --ease: var(--ease-smooth);
+
+    /* typografia karty skaluje się od jej szerokości (1–4 karty w rzędzie) */
+    container-type: inline-size;
+    display: grid;
+    gap: 2rem;
+    color: var(--color-midnight-1100);
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: 6px;
+      border-radius: 2.4rem;
+    }
+  }
+
+  .ccard__frame {
+    position: relative;
+    overflow: hidden;
+    padding-block-start: 3.6rem;
+    border: 1px solid var(--color-paper-600);
+    border-radius: 2rem;
+    background: var(--color-paper-400);
+    box-shadow: 0 40px 80px -48px rgb(18 21 39 / 0.45);
+    transition:
+      box-shadow 0.6s var(--ease),
+      translate 0.6s var(--ease);
+
+    .ccard:hover & {
+      translate: 0 -0.6rem;
+      box-shadow: 0 56px 96px -48px rgb(18 21 39 / 0.55);
+    }
+  }
+
+  .ccard__chrome {
+    position: absolute;
+    top: 1.4rem;
+    left: 1.6rem;
+    display: flex;
+    gap: 0.6rem;
+
+    i {
+      inline-size: 0.9rem;
+      block-size: 0.9rem;
+      border-radius: 50%;
+      background: var(--color-paper-800);
+    }
+  }
+
+  .ccard__shot {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    filter: none;
+    transition: scale 0.9s var(--ease);
+
+    .ccard:hover & {
+      scale: 1.04;
+    }
+  }
+
+  .ccard__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem 2.4rem;
+  }
+
+  .ccard__name {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 6cqi, 3.6rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+
+    span {
+      background: linear-gradient(currentColor 0 0) left bottom / 0% 2px no-repeat;
+      transition: background-size 0.6s var(--ease);
+    }
+
+    .ccard:hover & span {
+      background-size: 100% 2px;
+    }
+  }
+
+  .ccard__info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    color: var(--color-paper-1200);
+    font: 500 1.4rem/1.3 var(--font-heading);
+
+    span + span::before {
+      content: '·';
+      margin-inline-end: 0.8rem;
+      color: var(--color-electric-700);
+    }
+  }
+
+  .ccard__results {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2.4rem 4rem;
+    padding-block-start: 2rem;
+    border-block-start: 1px solid var(--color-paper-600);
+
+    div {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    dd {
+      order: -1;
+      color: var(--color-electric-700);
+      font: 700 clamp(2.8rem, 2rem + 1.2vw, 4rem) / 1 var(--font-display);
+      letter-spacing: -0.04em;
+    }
+
+    dt {
+      color: var(--color-paper-1200);
+      font-size: 1.4rem;
+    }
+  }
+
+  .ccard__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+
+    li {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 999px;
+      color: var(--color-paper-1200);
+      font: 500 1.3rem/1 var(--font-heading);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ccard * {
+      transition-duration: 1ms !important;
+    }
+  }
+</style>

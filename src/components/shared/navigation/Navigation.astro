@@ -1,0 +1,224 @@
+---
+import type { Locale } from '@configs/i18n';
+import { navigation } from '@static/navigation';
+import { translations } from '@static/translations';
+import Logo from '@ui/Logo.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import MenuButton from '@buttons/MenuButton.astro';
+import LangSwitcher from './actions/LangSwitcher.astro';
+import PrimaryMenu from './desktop/PrimaryMenu.astro';
+import MobileMenu from './mobile/MobileMenu.astro';
+import { ariaCurrent, languageLinks } from '@funcs/nav-context';
+
+interface Props {
+  locale: Locale;
+  /** Adresy tej samej strony w innych językach (np. przetłumaczony artykuł). */
+  alternates?: Partial<Record<Locale, string>>;
+}
+
+const { locale, alternates = {} } = Astro.props;
+const nav = navigation[locale];
+const t = translations[locale].nav;
+const languages = languageLinks(locale, alternates);
+
+/* Tło pod menu pokazujemy tylko przy mega menu (nie przy małych dropdownach). */
+const megaIds = nav.items.filter((i) => i.type === 'mega').map((i) => i.id);
+---
+
+<header
+  class="site-header"
+  x-data="siteNav"
+  x-bind:class="{ 'is-hidden': hidden, 'is-scrolled': scrolled }"
+  x-on:keydown.escape.window="mobileOpen ? (toggleMobile(false), $refs.burger.focus()) : close(true)"
+  x-on:focusin="hidden = false"
+>
+  <a class="skip-link" href="#main">{t.skip}</a>
+
+  <div
+    class="backdrop"
+    aria-hidden="true"
+    x-bind:class={`{ 'is-visible': ${JSON.stringify(megaIds)}.includes(open) || mobileOpen }`}
+    x-on:click="close(); toggleMobile(false)"
+  >
+  </div>
+
+  <div class="bar" x-ref="bar" x-on:click.outside="close()">
+    <Logo href={nav.home} label={t.home} />
+    <PrimaryMenu locale={locale} />
+    <div class="actions">
+      <LangSwitcher locale={locale} languages={languages} />
+      <CTAButton class="actions__cta" href={nav.contact} label={t.cta} current={!!ariaCurrent(Astro.url.pathname, nav.contact)} />
+      <MenuButton class="actions__menu" controls="nav-mobile" ref="burger" openLabel={t.menuOpen} closeLabel={t.menuClose} />
+    </div>
+  </div>
+
+  <MobileMenu locale={locale} languages={languages} />
+</header>
+
+<style>
+  /* ═════════════ Tokeny nawigacji (dziedziczone przez wszystkie podkomponenty) ═════════════ */
+  .site-header {
+    --bar-h: 64px;
+    --edge: clamp(0.8rem, 1.2vw, 1.6rem);
+    --radius: 18px;
+    --ink: var(--color-paper-1700);
+    --ink-soft: var(--color-paper-1500);
+    --muted: var(--color-paper-1200);
+    --line: color-mix(in oklab, var(--color-paper-700) 55%, transparent);
+    --surface: var(--color-paper-100);
+    --tint: var(--color-paper-200);
+    --accent: var(--color-electric-700);
+    --ease: var(--ease-smooth);
+
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 100;
+    padding: var(--edge);
+    pointer-events: none;
+  }
+
+  /* ── Wspólne dla wszystkich linków, przycisków i ikon w nawigacji ── */
+  .site-header :global(:is(a, button)) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .site-header :global(:is(a, button):focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .site-header :global(svg:not(.flag, .logo__mark)) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :global(html.is-nav-locked) {
+    overflow: hidden;
+  }
+
+  /* ── Skip link ── */
+  .skip-link {
+    position: absolute;
+    top: var(--edge);
+    left: 50%;
+    z-index: 2;
+    translate: -50% -200%;
+    padding: 1.2rem 2rem;
+    border-radius: 999px;
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+    font: 600 1.4rem/1 var(--font-heading);
+    text-decoration: none;
+    pointer-events: auto;
+    transition: translate var(--tr-normal);
+
+    &:focus {
+      translate: -50% 0;
+    }
+  }
+
+  /* ── Przyciemnienie strony pod otwartym menu ── */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in oklab, var(--color-midnight-1100) 32%, transparent);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: auto;
+    transition:
+      opacity 0.35s ease,
+      visibility 0s linear 0.35s;
+
+    &.is-visible {
+      opacity: 1;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+  }
+
+  /* ── Pasek ── */
+  .bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.6rem;
+    max-inline-size: 1440px;
+    block-size: var(--bar-h);
+    margin-inline: auto;
+    padding-inline: 14px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 12px 32px -22px rgb(18 21 39 / 0.35);
+    pointer-events: auto;
+    transition:
+      translate 0.55s var(--ease),
+      box-shadow 0.3s ease;
+  }
+
+  .is-scrolled .bar {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 18px 40px -20px rgb(18 21 39 / 0.45);
+  }
+
+  .is-hidden .bar {
+    translate: 0 calc(-100% - var(--edge) - 12px);
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 8px;
+
+    /* Burger tylko poniżej desktopu; na telefonie CTA przechodzi do menu mobilnego. */
+    :global(.actions__menu) {
+      display: none;
+    }
+
+    @media (max-width: 1279.98px) {
+      :global(.actions__menu) {
+        display: block;
+      }
+    }
+
+    @media (max-width: 560px) {
+      :global(.actions__cta) {
+        display: none;
+      }
+    }
+  }
+
+  /* Wspólna animacja wejścia (kolumny mega menu, pozycje menu mobilnego). */
+  @keyframes nav-rise {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .site-header {
+      --bar-h: 58px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-header :global(*),
+    .site-header :global(*::before),
+    .site-header :global(*::after) {
+      animation: none !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>

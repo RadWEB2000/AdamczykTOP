@@ -1,0 +1,356 @@
+---
+/**
+ * Strony usług i specjalizacji – jeden widok, sekcje dobierane wg rodzaju strony:
+ *  services   – /uslugi: wstęp, obszary z opisami podusług, opinie, kalkulator, proces
+ *  service    – hub usługi: wstęp, zakres, artykuł, powiązane usługi (nadrzędna + pokrewne), case studies, wpisy
+ *  subservice – podusługa: artykuł ze spisem treści, powiązane usługi (nadrzędna, rodzeństwo, „w parze”), case studies, wpisy
+ *  expertise  – /specjalizacje: trzy obszary
+ *  group      – branże / typy biznesu / lokalizacje / technologie: indeks kafli
+ *  topic      – branża, typ biznesu, państwo (mapa + lista miast), miasto (CityPage), platforma, technologia
+ * Teksty: @static/pages/landing, services, locations, platforms + nawigacja (nazwy, adresy).
+ */
+import type { Locale } from '@configs/i18n';
+import type { SitePage } from '@funcs/site-pages';
+import { pageEntry, CROSS_SERVICES } from '@funcs/site-pages';
+import { megaItem, normalizePath } from '@funcs/nav-context';
+import { landing, fillTemplate } from '@static/pages/landing';
+import { servicesCopy } from '@static/pages/services';
+import { PLATFORM_INFO, platformSections } from '@static/pages/platforms';
+import { navigation, platformsFor } from '@static/navigation';
+import type { ClientType } from '@static/case-studies';
+import PageHero from '@common/headings/PageHero.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import Flag from '@ui/Flag.astro';
+import TechLogo from '@ui/TechLogo.astro';
+import ExpertiseGrid from '@views/home-page/ExpertiseGrid.astro';
+import ApproachSteps from '@views/home-page/ApproachSteps.astro';
+import Testimonials from '@views/home-page/Testimonials.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import LinkTiles, { type Tile } from './LinkTiles.astro';
+import FaqList from './FaqList.astro';
+import RelatedCases from './RelatedCases.astro';
+import RelatedPosts from './RelatedPosts.astro';
+import PageBody from './PageBody.astro';
+import IntroText from './IntroText.astro';
+import ServicesOverview from './ServicesOverview.astro';
+import CalculatorTeaser from './CalculatorTeaser.astro';
+import LocationExplorer from './LocationExplorer.astro';
+import PlatformInfo from './PlatformInfo.astro';
+import CityPage from './CityPage.astro';
+
+type LandingKind = Extract<SitePage, { kind: 'services' | 'service' | 'subservice' | 'expertise' | 'group' | 'topic' }>;
+
+interface Props {
+  locale: Locale;
+  page: LandingKind;
+}
+
+const { locale, page } = Astro.props;
+const t = landing[locale];
+const sc = servicesCopy[locale];
+const s = t.sections;
+const contact = navigation[locale].contact;
+const services = megaItem(locale, 'services');
+const expertise = megaItem(locale, 'expertise');
+const [industriesCol, locationsCol, techCol] = expertise.columns;
+const businessGroup = industriesCol.groups?.[0];
+const entry = await pageEntry(locale, page.path);
+const hasArticle = !!entry;
+
+/* ── Nagłówek strony ── */
+let eyebrow = '';
+let lede = '';
+switch (page.kind) {
+  case 'services':
+    eyebrow = t.servicesIndex.eyebrow;
+    lede = t.servicesIndex.lede;
+    break;
+  case 'expertise':
+    eyebrow = t.expertiseIndex.eyebrow;
+    lede = t.expertiseIndex.lede;
+    break;
+  case 'service':
+    eyebrow = t.service.eyebrow;
+    lede = page.column.description ?? '';
+    break;
+  case 'subservice':
+    eyebrow = page.column.title;
+    lede = sc.hubs[page.index]?.subs[page.sub] ?? fillTemplate(t.subservice.lede, { name: page.title, parent: page.column.title });
+    break;
+  case 'group':
+    eyebrow = t.groups[page.group].eyebrow;
+    lede = t.groups[page.group].lede;
+    break;
+  case 'topic':
+    eyebrow = t.topics[page.topic].eyebrow;
+    lede =
+      page.topic === 'country' && page.flag
+        ? t.countryLede[page.flag]
+        : fillTemplate(t.topics[page.topic].lede, { name: page.title });
+    break;
+}
+lede = entry?.data.lede ?? lede;
+
+/* ── Usługi: kafle ── */
+const hubTiles: Tile[] = services.columns
+  .filter((c) => c.href)
+  .map((c) => ({ label: c.title, href: c.href!, description: c.description }));
+
+const scopeTiles: Tile[] =
+  page.kind === 'service' ? page.column.links.map((l, i) => ({ ...l, description: sc.hubs[page.index]?.subs[i] })) : [];
+
+/** Strona usługi po kluczu `service:<hub>:<podusługa>` (do powiązań „w parze”). */
+const serviceByKey = (key: string): Tile | undefined => {
+  const [, hub, sub] = key.split(':').map(Number);
+  const link = services.columns[hub]?.links[sub];
+  return link ? { label: link.label, href: link.href, description: sc.hubs[hub]?.subs[sub] } : undefined;
+};
+
+const relatedServiceTiles: Tile[] = (() => {
+  if (page.kind === 'service') {
+    return [
+      { label: services.label, href: services.href, tag: sc.related.parent, description: t.servicesIndex.lede },
+      ...services.columns
+        .filter((c, i) => c.href && i !== page.index)
+        .map((c) => ({ label: c.title, href: c.href!, description: c.description, tag: sc.related.cross })),
+    ];
+  }
+  if (page.kind === 'subservice') {
+    const parent: Tile[] = page.column.href
+      ? [{ label: page.column.title, href: page.column.href, description: page.column.description, tag: sc.related.parent }]
+      : [];
+    const siblings = page.column.links
+      .map((l, i) => ({ label: l.label, href: l.href, description: sc.hubs[page.index]?.subs[i], tag: sc.related.sibling }))
+      .filter((l) => l.href !== page.link.href);
+    const cross = (CROSS_SERVICES[page.key] ?? [])
+      .map(serviceByKey)
+      .filter((x): x is Tile => !!x)
+      .map((x) => ({ ...x, tag: sc.related.cross }));
+    return [...parent, ...cross, ...siblings];
+  }
+  return [];
+})();
+
+/* ── Specjalizacje ── */
+const [countries, citiesGroup] = locationsCol.groups ?? [];
+const platforms = techCol.href
+  ? platformsFor(locale).map((p) => ({ ...p, href: `${techCol.href}/${p.slug}`, logo: p.slug }))
+  : [];
+
+const groupTiles = (() => {
+  if (page.kind !== 'group') return [];
+  switch (page.group) {
+    case 'industries':
+      return [{ id: 'g-industries', title: industriesCol.title, items: industriesCol.links, size: 'large' as const }];
+    case 'business':
+      return businessGroup ? [{ id: 'g-business', title: businessGroup.title, items: businessGroup.links, size: 'large' as const }] : [];
+    case 'locations':
+      return [
+        { id: 'g-countries', title: s.countries, items: countries?.links ?? [], size: 'large' as const },
+        { id: 'g-cities', title: s.cities, items: citiesGroup?.links ?? [], size: 'compact' as const },
+      ];
+    case 'technologies':
+      return [
+        { id: 'g-platforms', title: s.platforms, items: platforms.filter((p) => p.kind === 'platform'), size: 'compact' as const },
+        { id: 'g-tech', title: s.technologies, items: platforms.filter((p) => p.kind === 'tech'), size: 'compact' as const },
+      ];
+  }
+})();
+
+/* typy biznesu: kolejność linków w menu = kolejność typów klienta */
+const BUSINESS_TYPES: ClientType[] = ['ecommerce', 'local', 'b2b', 'personal'];
+const businessTile = (type: ClientType): Tile | undefined => {
+  const link = businessGroup?.links[BUSINESS_TYPES.indexOf(type)];
+  return link && { label: link.label, href: link.href };
+};
+
+const isPlatform = page.kind === 'topic' && (page.topic === 'platform' || page.topic === 'tech');
+const platformInfo = page.kind === 'topic' && isPlatform && page.slug ? PLATFORM_INFO[page.slug] : undefined;
+
+/* platforma → pasujące typy biznesu; typ biznesu → pasujące platformy */
+const fitTiles: Tile[] = platformInfo ? platformInfo.fits.map(businessTile).filter((x): x is Tile => !!x) : [];
+const businessType = page.kind === 'topic' && page.topic === 'business' && page.match?.by === 'client' ? page.match.value : undefined;
+const businessPlatforms: Tile[] = businessType ? platforms.filter((p) => PLATFORM_INFO[p.slug]?.fits.includes(businessType)) : [];
+
+/* sąsiednie strony tematu – linkowanie wewnętrzne (platformy: najpierw pokrewne) */
+const topicSiblings: Tile[] = (() => {
+  if (page.kind !== 'topic') return [];
+  if (platformInfo) {
+    const related = platformInfo.related.map((slug) => platforms.find((p) => p.slug === slug)).filter((p) => !!p);
+    return [...related, ...platforms.filter((p) => !platformInfo.related.includes(p.slug))].filter((p) => p.href !== page.path);
+  }
+  const pool: Tile[] =
+    page.topic === 'industry'
+      ? industriesCol.links
+      : page.topic === 'business'
+        ? (businessGroup?.links ?? [])
+        : page.topic === 'country'
+          ? (countries?.links ?? [])
+          : platforms.filter((p) => (page.topic === 'platform' ? p.kind === 'platform' : p.kind === 'tech'));
+  return pool.filter((l) => l.href !== page.path);
+})();
+
+const siblingsTitle =
+  page.kind === 'topic'
+    ? platformInfo
+      ? platformSections[locale].related
+      : ({ industry: industriesCol.title, business: businessGroup?.title ?? '', country: s.countries, city: s.cities, platform: s.platforms, tech: s.technologies } as const)[page.topic]
+    : '';
+
+/* ── Powiązane wpisy ── */
+const postRelation =
+  page.kind === 'service' || page.kind === 'subservice'
+    ? { services: page.actions }
+    : page.kind === 'topic'
+      ? {
+          topics: [page.key],
+          services: page.topic === 'country' ? ['local', 'international'] : isPlatform ? ['technical'] : page.topic === 'business' && businessType === 'ecommerce' ? ['ecommerce'] : [],
+        }
+      : undefined;
+
+/* ── FAQ ── */
+const faq =
+  entry?.data.faq ??
+  (page.kind === 'service'
+    ? t.service.faq
+    : page.kind === 'subservice'
+      ? t.subservice.faq
+      : page.kind === 'topic'
+        ? t.topicFaq.map((f) => ({ q: fillTemplate(f.q, { name: page.title }), a: fillTemplate(f.a, { name: page.title }) }))
+        : []);
+
+const match = page.kind === 'service' || page.kind === 'subservice' || page.kind === 'topic' ? page.match : undefined;
+const isCity = page.kind === 'topic' && page.topic === 'city';
+const countryCode = page.kind === 'topic' && page.topic === 'country' ? page.flag : undefined;
+const isServicePage = page.kind === 'services' || page.kind === 'service' || page.kind === 'subservice';
+---
+
+{
+  isCity && page.kind === 'topic' ? (
+    <CityPage locale={locale} page={page} faq={faq} />
+  ) : (
+    <>
+      <PageHero eyebrow={eyebrow} title={page.title} lede={lede}>
+        <CTAButton href={contact} label={t.cta} variant="accent" size="lg" />
+        {page.kind === 'topic' && page.flag && (
+          <div slot="aside" class="hero-card hero-card--flag">
+            <Flag code={page.flag} />
+          </div>
+        )}
+        {page.kind === 'topic' && isPlatform && page.slug && (
+          <div slot="aside" class="hero-card hero-card--logo">
+            <TechLogo slug={page.slug} label={page.title} />
+          </div>
+        )}
+      </PageHero>
+
+      {page.kind === 'services' && (
+        <>
+          <IntroText id="services-intro" eyebrow={sc.index.eyebrow} title={sc.index.title} paragraphs={sc.index.paragraphs} facts={sc.index.facts} />
+          <ServicesOverview locale={locale} />
+        </>
+      )}
+      {page.kind === 'expertise' && <ExpertiseGrid locale={locale} heading={false} />}
+
+      {page.kind === 'service' && (
+        <>
+          <IntroText id="service-intro" eyebrow={page.title} title={page.column.description ?? page.title} paragraphs={sc.hubs[page.index]?.intro ?? []} />
+          <LinkTiles id="scope-title" eyebrow={page.title} title={t.service.scope} items={scopeTiles} tone="lavender" />
+        </>
+      )}
+
+      {page.kind === 'subservice' && !hasArticle && (
+        <IntroText
+          id="sub-intro"
+          eyebrow={page.column.title}
+          title={page.title}
+          paragraphs={[sc.hubs[page.index]?.subs[page.sub] ?? '', ...(sc.hubs[page.index]?.intro ?? [])]}
+        />
+      )}
+
+      {countryCode && <LocationExplorer locale={locale} country={countryCode} base={normalizePath(page.path)} />}
+
+      {platformInfo && <PlatformInfo locale={locale} info={platformInfo} />}
+
+      {page.kind === 'group' &&
+        groupTiles.map((g, i) => <LinkTiles id={g.id} eyebrow={page.title} title={g.title} items={g.items} size={g.size} tone={i % 2 ? 'lavender' : 'paper'} />)}
+
+      <PageBody locale={locale} path={page.path} />
+
+      {relatedServiceTiles.length > 0 && (
+        <LinkTiles
+          id="related-services"
+          eyebrow={sc.related.eyebrow}
+          title={page.kind === 'subservice' ? sc.related.title : sc.related.crossTitle}
+          items={relatedServiceTiles}
+          tone="lavender"
+        />
+      )}
+
+      {fitTiles.length > 0 && (
+        <LinkTiles id="fits-title" eyebrow={page.title} title={platformSections[locale].fitsTitle} lede={platformSections[locale].fitsLede} items={fitTiles} size="compact" />
+      )}
+
+      {businessPlatforms.length > 0 && <LinkTiles id="business-platforms" eyebrow={page.title} title={s.platforms} items={businessPlatforms} size="compact" />}
+
+      {page.kind === 'topic' && <LinkTiles id="hubs-title" eyebrow={page.title} title={s.services} lede={s.servicesLede} items={hubTiles} />}
+
+      <RelatedCases locale={locale} match={match} title={s.cases} />
+
+      {postRelation && <RelatedPosts locale={locale} {...postRelation} />}
+
+      {isServicePage && <Testimonials locale={locale} />}
+
+      {isServicePage && <CalculatorTeaser locale={locale} />}
+
+      {(page.kind === 'services' || page.kind === 'expertise') && <ApproachSteps locale={locale} />}
+
+      <FaqList eyebrow={page.title} title={s.faq} items={faq} />
+
+      {page.kind === 'topic' && (
+        <LinkTiles id="topic-siblings" eyebrow={s.expertise} title={siblingsTitle} items={topicSiblings} size="compact" tone="lavender" />
+      )}
+
+      <FinalCta locale={locale} />
+    </>
+  )
+}
+
+<style>
+  .hero-card {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .hero-card :global(.flag),
+  .hero-card :global(.tlogo) {
+    box-sizing: content-box;
+    border-radius: 1.6rem;
+    background: var(--color-paper-100);
+    box-shadow:
+      0 0 0 1px var(--color-paper-500),
+      0 2.4rem 4.8rem -2.4rem rgb(14 20 60 / 0.35);
+    rotate: -4deg;
+  }
+
+  .hero-card--flag :global(.flag) {
+    inline-size: clamp(12rem, 14vw, 18rem);
+    block-size: auto;
+    aspect-ratio: 3 / 2;
+    clip-path: none;
+    padding: 1.2rem;
+  }
+
+  .hero-card--logo :global(.tlogo) {
+    --logo-size: clamp(8rem, 9vw, 12rem);
+
+    padding: clamp(2.4rem, 3vw, 4rem);
+    color: var(--color-midnight-1100);
+  }
+
+  @media (max-width: 900px) {
+    .hero-card {
+      justify-content: flex-start;
+    }
+  }
+</style>

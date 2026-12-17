@@ -1,0 +1,67 @@
+---
+/**
+ * Link tekstowy ze strzałką i podkreśleniem, które „dorysowuje się” po najechaniu.
+ * Kolor dziedziczy z rodzica (currentColor).
+ */
+interface Props {
+  href: string;
+  label: string;
+  /** Link zewnętrzny – nowa karta, bez przekazywania referera do okna. */
+  external?: boolean;
+  class?: string;
+}
+
+const { href, label, external = false, class: className } = Astro.props;
+---
+
+<a
+  class:list={['arrow-link', className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
+>
+  <span class="arrow-link__label">{label}</span>
+  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+</a>
+
+<style>
+  .arrow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    font: 600 1.5rem/1.2 var(--font-heading);
+    white-space: nowrap;
+
+    svg {
+      inline-size: 1.6rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: translate 0.4s var(--ease-smooth);
+    }
+
+    &:hover svg {
+      translate: 0.4rem 0;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+  }
+
+  .arrow-link__label {
+    background: linear-gradient(currentColor 0 0) left bottom / 100% 1px no-repeat;
+    padding-block-end: 0.3rem;
+    transition: background-size 0.5s var(--ease-smooth);
+
+    .arrow-link:hover & {
+      background-position: right bottom;
+      background-size: 0% 1px;
+    }
+  }
+</style>

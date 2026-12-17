@@ -1,0 +1,7 @@
+@layer fonts {
+    :root {
+        --font-display:var(--font-bricolage-grotesque);
+        --font-heading:var(--font-plus-jakarta-sans);
+        --font-regular:var(--font-inter);
+    }
+}

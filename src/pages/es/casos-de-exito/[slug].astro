@@ -1,0 +1,19 @@
+---
+import { BaseLayout } from "@shared/layouts";
+import { CaseStudyPage } from "@views/case-study-page";
+import { caseStudiesPage } from "@static/pages/case-studies";
+import { caseSlugs, caseStudy, casesHref } from "@static/case-studies";
+
+export const getStaticPaths = () => caseSlugs().map((slug) => ({ params: { slug } }));
+
+const { slug } = Astro.params;
+const { item } = caseStudy("es", slug);
+const { detail } = caseStudiesPage.es;
+const fill = (text: string) =>
+  text.replace("{name}", item.name).replace("{activity}", item.activity).replace("{place}", item.place);
+const alternates = { pl: `${casesHref("pl")}/${slug}`, en: `${casesHref("en")}/${slug}`, es: `${casesHref("es")}/${slug}` };
+---
+
+<BaseLayout title={fill(detail.metaTitle)} description={fill(detail.metaDescription)} alternates={alternates} crumb={item.name}>
+  <CaseStudyPage locale="es" slug={slug} />
+</BaseLayout>

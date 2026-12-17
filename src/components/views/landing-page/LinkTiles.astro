@@ -1,0 +1,296 @@
+---
+/**
+ * Indeks linków jako siatka kafli: numer, nazwa, opcjonalny opis / flaga, strzałka.
+ * Hover: granatowe tło wjeżdża od dołu, strzałka obraca się w górę, numer zmienia kolor.
+ * Używany na hubach usług, stronach grup specjalizacji i stronach tematów.
+ */
+import type { FlagCode } from '@static/navigation';
+import { pad } from '@funcs/nav-context';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import Flag from '@ui/Flag.astro';
+import TechLogo from '@ui/TechLogo.astro';
+
+export interface Tile {
+  label: string;
+  href: string;
+  description?: string;
+  flag?: FlagCode;
+  /** Slug logo platformy (src/assets/logos). */
+  logo?: string;
+  /** Etykieta relacji, np. „Ten sam obszar”. */
+  tag?: string;
+  /** Dodatkowa informacja w rogu, np. „12 km”. */
+  meta?: string;
+}
+
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  items: Tile[];
+  /** compact – mniejsze kafle bez opisów (miasta, technologie). */
+  size?: 'large' | 'compact';
+  tone?: 'paper' | 'lavender';
+  /** Opisy także w kompaktowych kaflach. */
+  descriptions?: boolean;
+}
+
+const { id, eyebrow, title, lede, items, size = 'large', tone = 'paper', descriptions = size === 'large' } = Astro.props;
+---
+
+{
+  items.length > 0 && (
+    <section class:list={['tiles', `tiles--${size}`, `tiles--${tone}`]} aria-labelledby={id}>
+      <div class="container">
+        <SectionHeading id={id} eyebrow={eyebrow} title={title} lede={lede} />
+
+        <ul class="tiles__grid" data-reveal>
+          {items.map((item, i) => (
+            <li>
+              <a class="tile" href={item.href}>
+                <span class="tile__top">
+                  {item.flag ? (
+                    <Flag code={item.flag} />
+                  ) : item.logo ? (
+                    <TechLogo class="tile__logo" slug={item.logo} label={item.label} />
+                  ) : (
+                    <span class="tile__index">{item.meta ?? pad(i)}</span>
+                  )}
+                  <span class="tile__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                      <path d="M4 12 12 4M5.5 4H12v6.5" />
+                    </svg>
+                  </span>
+                </span>
+                <span class="tile__label">
+                  {item.tag && <span class="tile__tag">{item.tag}</span>}
+                  {item.label}
+                </span>
+                {item.description && descriptions && <span class="tile__desc">{item.description}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .tiles {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .tiles--lavender {
+    background: var(--color-lavender-200);
+  }
+
+  .tiles__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+    gap: 1px;
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+    border: 1px solid var(--color-paper-700);
+    border-radius: 2.4rem;
+    overflow: clip;
+  }
+
+  .tiles--compact .tiles__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+
+  /* linie siatki: cień w szczelinę po prawej i pod spodem (puste komórki zostają przezroczyste) */
+  .tiles__grid > li {
+    display: grid;
+    box-shadow:
+      1px 0 0 var(--color-paper-700),
+      0 1px 0 var(--color-paper-700);
+  }
+
+  .tile {
+    --ink: var(--color-midnight-1100);
+
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 1.6rem;
+    min-block-size: 22rem;
+    padding: clamp(2.4rem, 2.5vw, 3.2rem);
+    background: var(--color-paper-100);
+    color: var(--ink);
+    text-decoration: none;
+    isolation: isolate;
+    transition: color var(--dur-normal) var(--ease-smooth);
+
+    /* granatowe tło wjeżdżające od dołu */
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background: var(--color-midnight-1100);
+      clip-path: inset(100% 0 0 0);
+      transition: clip-path 0.55s var(--ease-smooth);
+      content: '';
+    }
+  }
+
+  .tiles--lavender .tile {
+    background: color-mix(in srgb, var(--color-paper-100) 70%, var(--color-lavender-200));
+  }
+
+  .tiles--compact .tile {
+    grid-template-rows: auto 1fr;
+    min-block-size: 13.6rem;
+  }
+
+  .tiles--compact .tile:has(.tile__desc) {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .tile__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    :global(.flag) {
+      inline-size: 3.6rem;
+      border-radius: 0.4rem;
+      box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08);
+    }
+  }
+
+  .tile__logo {
+    --logo-size: 3.6rem;
+
+    color: var(--color-midnight-1100);
+    transition: color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .tile__tag {
+    display: block;
+    inline-size: fit-content;
+    margin-block-end: 1.2rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 999px;
+    color: var(--color-electric-700);
+    font: 600 1.15rem/1 var(--font-heading);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      color var(--dur-normal) var(--ease-smooth),
+      border-color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .tile__index {
+    color: var(--color-electric-700);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.08em;
+    transition: color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .tile__arrow {
+    display: grid;
+    place-items: center;
+    inline-size: 4rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 50%;
+    transition:
+      rotate 0.45s var(--ease-smooth),
+      background-color var(--dur-normal) var(--ease-smooth),
+      border-color var(--dur-normal) var(--ease-smooth);
+
+    svg {
+      inline-size: 1.4rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+    }
+  }
+
+  .tile__label {
+    align-self: end;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 1.8rem + 0.9vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .tiles--compact .tile__label {
+    font-size: clamp(2rem, 1.7rem + 0.5vw, 2.4rem);
+  }
+
+  .tile__desc {
+    color: var(--color-paper-1200);
+    font-size: 1.5rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+    transition: color var(--dur-normal) var(--ease-smooth);
+  }
+
+  @media (hover: hover) {
+    .tile:hover,
+    .tile:focus-visible {
+      --ink: var(--color-paper-100);
+
+      &::before {
+        clip-path: inset(0);
+      }
+
+      .tile__logo {
+    --logo-size: 3.6rem;
+
+    color: var(--color-midnight-1100);
+    transition: color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .tile__tag {
+    display: block;
+    inline-size: fit-content;
+    margin-block-end: 1.2rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 999px;
+    color: var(--color-electric-700);
+    font: 600 1.15rem/1 var(--font-heading);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      color var(--dur-normal) var(--ease-smooth),
+      border-color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .tile__index {
+        color: var(--color-electric-400);
+      }
+
+      .tile__desc {
+        color: var(--color-paper-600);
+      }
+
+      .tile__arrow {
+        rotate: -45deg;
+        border-color: var(--color-electric-700);
+        background: var(--color-electric-700);
+        color: #fff;
+      }
+    }
+  }
+
+  .tile:focus-visible {
+    outline: 2px solid var(--color-electric-700);
+    outline-offset: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tile,
+    .tile::before,
+    .tile__arrow {
+      transition: none;
+    }
+  }
+</style>

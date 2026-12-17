@@ -1,0 +1,79 @@
+---
+/**
+ * Powiązane case studies: projekty z @static/case-studies pasujące do strony (CaseMatch).
+ * Brak pasujących projektów = sekcja się nie renderuje.
+ */
+import type { Locale } from '@configs/i18n';
+import type { CaseMatch } from '@funcs/site-pages';
+import { caseStudies, casesHref, type ActionKey, type CaseCardData } from '@static/case-studies';
+import { caseStudiesPage } from '@static/pages/case-studies';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import CaseCard from '@cards/CaseCard.astro';
+
+interface Props {
+  locale: Locale;
+  match?: CaseMatch;
+  title: string;
+  /** Pominąć projekt (np. bieżący). */
+  exclude?: string;
+}
+
+const { locale, match, title, exclude } = Astro.props;
+
+const fits = (c: CaseCardData) => {
+  if (!match) return false;
+  switch (match.by) {
+    case 'client':
+      return c.filters.client.includes(match.value);
+    case 'country':
+      return c.filters.country.includes(match.value);
+    case 'city':
+      return c.place.toLowerCase().includes(match.value.toLowerCase());
+    case 'action':
+      return c.filters.action.some((a) => match.values.includes(a as ActionKey));
+    case 'platform':
+      return c.platforms.includes(match.value);
+  }
+};
+
+const items = caseStudies(locale).filter((c) => c.slug !== exclude && fits(c)).slice(0, 4);
+const { eyebrow } = caseStudiesPage[locale];
+const all = caseStudiesPage[locale].detail.all;
+---
+
+{
+  items.length > 0 && (
+    <section class="related" aria-labelledby="related-title">
+      <div class="container">
+        <SectionHeading id="related-title" eyebrow={eyebrow} title={title}>
+          <ArrowLink slot="action" href={casesHref(locale)} label={all} />
+        </SectionHeading>
+        <div class="related__grid">
+          {items.map((item) => (
+            <CaseCard item={item} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .related {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+    background: var(--color-lavender-200);
+  }
+
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 44rem), 1fr));
+    gap: clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+  }
+
+  /* jeden projekt – nie rozciągaj na całą szerokość */
+  .related__grid:has(> :only-child) {
+    grid-template-columns: minmax(0, 72rem);
+  }
+</style>

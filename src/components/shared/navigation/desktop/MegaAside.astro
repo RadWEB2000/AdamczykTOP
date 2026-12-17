@@ -1,0 +1,153 @@
+---
+import type { NavAside } from '@static/navigation';
+
+interface Props {
+  aside: NavAside;
+}
+
+const { aside } = Astro.props;
+
+/* Znak marki: trzy skośne belki (te same co w logo). */
+const MARK_PATHS = ['M0 26 15 0h8L8 26z', 'M10 26 25 0h7L17 26z', 'M20 26 32 6v20z'];
+---
+
+<aside class="aside">
+  <p class="aside__eyebrow">{aside.eyebrow}</p>
+  <p class="aside__title">{aside.title}</p>
+  <p class="aside__text">{aside.text}</p>
+  <a class="aside__link" href={aside.link.href}>
+    {aside.link.label}
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+  </a>
+  <svg class="aside__mark" viewBox="0 0 32 26" aria-hidden="true">
+    {MARK_PATHS.map((d, i) => <path d={d} style={`--i:${i}`} />)}
+  </svg>
+</aside>
+
+<style>
+  .aside {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-block-size: 330px;
+    padding: 24px;
+    overflow: hidden;
+    border-radius: 12px;
+    background:
+      radial-gradient(120% 80% at 100% 100%, rgb(56 72 237 / 0.28), transparent 60%),
+      var(--color-midnight-1100);
+    color: var(--color-paper-200);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .aside__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-lavender-400);
+    font: 500 1.1rem/1 var(--font-regular);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      inline-size: 18px;
+      block-size: 1px;
+      background: currentColor;
+    }
+  }
+
+  .aside__title {
+    max-inline-size: 14ch;
+    color: var(--color-paper-100);
+    font: 600 2.8rem/1.04 var(--font-display);
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .aside__text {
+    max-inline-size: 34ch;
+    color: var(--color-midnight-400);
+    font-size: 1.4rem;
+    line-height: 1.5;
+  }
+
+  .aside__link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 10px;
+    margin-top: auto;
+    padding: 10px 14px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 999px;
+    background: var(--color-midnight-1000);
+    color: var(--color-paper-100);
+    font: 600 1.3rem/1.2 var(--font-heading);
+    text-decoration: none;
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease;
+
+    svg {
+      flex: none;
+      inline-size: 14px;
+      transition: translate 0.35s var(--ease);
+    }
+
+    &:hover {
+      border-color: transparent;
+      background: var(--accent);
+
+      svg {
+        translate: 3px 0;
+      }
+    }
+  }
+
+  /* Znak marki wjeżdża po skosie, belka po belce, gdy panel się otwiera. */
+  .aside__mark {
+    position: absolute;
+    right: -12%;
+    bottom: -8%;
+    z-index: -1;
+    inline-size: 82%;
+    overflow: visible;
+
+    path {
+      fill: var(--color-electric-700);
+      stroke: none;
+      opacity: 0;
+      transform-box: fill-box;
+      translate: -35% 60%;
+      transition:
+        translate 0.9s var(--ease),
+        opacity 0.5s ease;
+    }
+
+    path:nth-child(2) {
+      fill: var(--color-electric-600);
+    }
+
+    path:nth-child(3) {
+      fill: var(--color-lavender-400);
+    }
+  }
+
+  :global(.mega.is-open) .aside__mark path {
+    opacity: 0.9;
+    translate: 0 0;
+    transition-delay: calc(var(--i) * 90ms + 120ms);
+  }
+
+  @media (max-width: 1360px) {
+    .aside__text {
+      display: none;
+    }
+  }
+</style>

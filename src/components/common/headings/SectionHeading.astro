@@ -1,0 +1,99 @@
+---
+/**
+ * Nagłówek sekcji: eyebrow z mini-znakiem marki, tytuł i opcjonalny lead.
+ * Slot `action` – np. link „Zobacz wszystkie” po prawej stronie.
+ */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lede?: string;
+  tone?: 'dark' | 'light';
+  /** Poziom nagłówka (domyślnie h2). */
+  level?: 2 | 3;
+  id?: string;
+  class?: string;
+}
+
+const { eyebrow, title, lede, tone = 'dark', level = 2, id, class: className } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+const hasAction = Astro.slots.has('action');
+---
+
+<header class:list={['heading', `heading--${tone}`, { 'heading--action': hasAction }, className]}>
+  <div class="heading__main">
+    <p class="heading__eyebrow">
+      <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z"></path></svg>
+      {eyebrow}
+    </p>
+    <Heading class="heading__title" id={id}>{title}</Heading>
+    {lede && <p class="heading__lede">{lede}</p>}
+  </div>
+  {hasAction && <div class="heading__action"><slot name="action" /></div>}
+</header>
+
+<style>
+  .heading {
+    --h-ink: var(--color-midnight-1100);
+    --h-muted: var(--color-paper-1200);
+    --h-accent: var(--color-electric-700);
+
+    display: grid;
+    gap: 3.2rem;
+    align-items: end;
+  }
+
+  .heading--light {
+    --h-ink: var(--color-paper-100);
+    --h-muted: var(--color-midnight-400);
+    --h-accent: var(--color-electric-400);
+  }
+
+  .heading--action {
+    grid-template-columns: 1fr auto;
+  }
+
+  .heading__main {
+    display: grid;
+    gap: 2rem;
+    max-inline-size: 86rem;
+  }
+
+  .heading__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--h-accent);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+
+    svg {
+      inline-size: 1.6rem;
+      fill: currentColor;
+    }
+  }
+
+  .heading__title {
+    color: var(--h-ink);
+    font-family: var(--font-display);
+    font-size: clamp(3.4rem, 2.2rem + 3.2vw, 6.4rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .heading__lede {
+    max-inline-size: 58ch;
+    color: var(--h-muted);
+    font-size: clamp(1.6rem, 1.4rem + 0.3vw, 1.8rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 720px) {
+    .heading--action {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

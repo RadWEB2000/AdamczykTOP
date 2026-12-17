@@ -1,0 +1,98 @@
+---
+/** Strona platformy / technologii: do czego służy (lewa kolumna) + na co zwracam uwagę w SEO (lista). */
+import type { Locale } from '@configs/i18n';
+import { platformSections, type PlatformInfo } from '@static/pages/platforms';
+
+interface Props {
+  locale: Locale;
+  info: PlatformInfo;
+}
+
+const { locale, info } = Astro.props;
+const t = platformSections[locale];
+const text = info.text[locale];
+---
+
+<section class="pinfo" aria-labelledby="pinfo-title">
+  <div class="pinfo__inner container">
+    <div class="pinfo__about">
+      <p class="pinfo__eyebrow">{t.about}</p>
+      <h2 class="pinfo__text" id="pinfo-title">{text.about}</h2>
+      <p class="pinfo__note">{t.logos}</p>
+    </div>
+    <div class="pinfo__seo">
+      <p class="pinfo__eyebrow">{t.seo}</p>
+      <ol class="pinfo__list" data-reveal>
+        {
+          text.seo.map((item, i) => (
+            <li>
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              {item}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pinfo {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .pinfo__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4.8rem clamp(4rem, 6vw, 9.6rem);
+  }
+
+  .pinfo__eyebrow {
+    margin-block-end: 2.4rem;
+    color: var(--color-electric-700);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .pinfo__text {
+    color: var(--color-midnight-1100);
+    font: 600 clamp(2.4rem, 1.8rem + 1.2vw, 3.6rem) / 1.25 var(--font-heading);
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+
+  .pinfo__note {
+    margin-block-start: 2.4rem;
+    color: var(--color-paper-1100, var(--color-paper-1200));
+    font-size: 1.3rem;
+  }
+
+  .pinfo__list {
+    display: grid;
+    border-block-start: 1px solid var(--color-paper-700);
+
+    li {
+      display: grid;
+      grid-template-columns: 4rem 1fr;
+      gap: 1.6rem;
+      padding-block: 2rem;
+      border-block-end: 1px solid var(--color-paper-700);
+      color: var(--color-midnight-1100);
+      font-size: 1.7rem;
+      line-height: 1.45;
+    }
+
+    span {
+      color: var(--color-electric-700);
+      font: 600 1.3rem/1.9 var(--font-heading);
+      letter-spacing: 0.08em;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .pinfo__inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+/** Strona główna: najnowsze wpisy z bloga (wyróżniony pierwszy + dwa kolejne) i link do bloga. */
+import type { Locale } from '@configs/i18n';
+import { blogPosts } from '@funcs/site-pages';
+import { blogNav, postCard } from '@funcs/blog';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import PostCard from '@cards/PostCard.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const TEXT = {
+  pl: { eyebrow: 'Blog', title: 'Wiedza, newsy i kulisy pracy.', all: 'Wszystkie wpisy' },
+  en: { eyebrow: 'Blog', title: 'Guides, news and behind the scenes.', all: 'All posts' },
+  es: { eyebrow: 'Blog', title: 'Guías, noticias y trabajo entre bastidores.', all: 'Todas las entradas' },
+} as const;
+
+const { locale } = Astro.props;
+const t = TEXT[locale];
+const nav = blogNav(locale);
+const [first, ...rest] = (await blogPosts(locale)).slice(0, 4).map((e) => postCard(locale, e));
+---
+
+{
+  first && (
+    <section class="latest" aria-labelledby="latest-title">
+      <div class="container">
+        <SectionHeading id="latest-title" eyebrow={t.eyebrow} title={t.title}>
+          <ArrowLink slot="action" href={nav.href} label={t.all} />
+        </SectionHeading>
+        <div class="latest__featured">
+          <PostCard post={first} featured />
+        </div>
+        {rest.length > 0 && (
+          <ul class="latest__grid" role="list">
+            {rest.map((post) => (
+              <li>
+                <PostCard post={post} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .latest {
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .latest__featured {
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+  }
+
+  .latest__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: 4.8rem clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+  }
+</style>

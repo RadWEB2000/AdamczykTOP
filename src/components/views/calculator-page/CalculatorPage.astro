@@ -1,0 +1,75 @@
+---
+/**
+ * Kalkulatory: SEO (#seo, wycena orientacyjna) i link building (#link-building, budżet + 15%),
+ * a pod nimi formularz zapytania o wycenę (#zapytanie) – przyciski „Zapytaj o tę wycenę” przenoszą do niego wynik.
+ * Ogólne pytania: strona kontaktu (osobny formularz).
+ */
+import type { Locale } from '@configs/i18n';
+import { calculatorPage } from '@static/pages/calculator';
+import { navigation } from '@static/navigation';
+import PageHero from '@common/headings/PageHero.astro';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import LinkCalculator from '@views/home-page/LinkCalculator.astro';
+import ContactForm from '@views/contact-page/ContactForm.astro';
+import SeoCalculator from './SeoCalculator.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = calculatorPage[locale];
+---
+
+<PageHero eyebrow={t.eyebrow} title={t.title} lede={t.lede} />
+<SeoCalculator locale={locale} />
+<LinkCalculator locale={locale} link={false} id="link-building" quote />
+
+<section class="quote" id="zapytanie" aria-labelledby="quote-title">
+  <div class="quote__inner container">
+    <div class="quote__intro">
+      <SectionHeading id="quote-title" eyebrow={t.quote.eyebrow} title={t.quote.title} lede={t.quote.lede} />
+      <ArrowLink href={navigation[locale].contact} label={t.quote.other} />
+    </div>
+    <ContactForm locale={locale} mode="quote" />
+  </div>
+</section>
+
+<style>
+  .quote {
+    scroll-margin-top: 2.4rem;
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .quote__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4.8rem clamp(4rem, 6vw, 9.6rem);
+    align-items: start;
+  }
+
+  .quote__intro {
+    position: sticky;
+    top: 12rem;
+    display: grid;
+    justify-items: start;
+    gap: 3.2rem;
+    min-inline-size: 0;
+
+    /* Długa etykieta linku do kontaktu – na wąskich ekranach musi się zawijać. */
+    :global(.arrow-link) {
+      white-space: normal;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .quote__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quote__intro {
+      position: static;
+    }
+  }
+</style>

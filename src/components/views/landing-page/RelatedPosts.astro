@@ -1,0 +1,60 @@
+---
+/**
+ * Powiązane wpisy bloga (po usługach i specjalizacjach z frontmattera wpisów – @funcs/blog relatedPosts).
+ * Brak dopasowań = sekcja się nie renderuje.
+ */
+import type { Locale } from '@configs/i18n';
+import { blogPosts } from '@funcs/site-pages';
+import { blogNav, postCard, relatedPosts, type PostRelation } from '@funcs/blog';
+import { servicesCopy } from '@static/pages/services';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import PostCard from '@cards/PostCard.astro';
+
+interface Props extends PostRelation {
+  locale: Locale;
+  title?: string;
+  tone?: 'paper' | 'lavender';
+}
+
+const { locale, title, tone = 'paper', ...relation } = Astro.props;
+const t = servicesCopy[locale].posts;
+const nav = blogNav(locale);
+const posts = relatedPosts(await blogPosts(locale), relation).map((e) => postCard(locale, e));
+---
+
+{
+  posts.length > 0 && (
+    <section class:list={['rposts', `rposts--${tone}`]} aria-labelledby="rposts-title">
+      <div class="container">
+        <SectionHeading id="rposts-title" eyebrow={t.eyebrow} title={title ?? t.title}>
+          <ArrowLink slot="action" href={nav.href} label={t.all} />
+        </SectionHeading>
+        <ul class="rposts__grid" role="list">
+          {posts.map((post) => (
+            <li>
+              <PostCard post={post} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .rposts {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .rposts--lavender {
+    background: var(--color-lavender-200);
+  }
+
+  .rposts__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: 4.8rem clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+  }
+</style>

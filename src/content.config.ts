@@ -1,0 +1,61 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * Opisy case studies (Markdown), osobno dla każdego języka:
+ *   src/content/case-studies/<język>/<slug>.md   (slug = projekt z @static/case-studies)
+ * Dane projektu (nazwa, zrzut, filtry, wyniki) są w @static/case-studies – tutaj tylko artykuł.
+ * Brak pliku = „opis w przygotowaniu”.
+ */
+const caseStudies = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/case-studies' }),
+  schema: z.object({
+    /** Lead pod tytułem – zastępuje domyślny („działalność · miejsce”). */
+    lede: z.string().optional(),
+  }),
+});
+
+/**
+ * Blog: src/content/blog/<język>/<slug>.md  (slug = adres wpisu w danym języku).
+ * Tłumaczenia jednego wpisu łączy `translationKey` – przełącznik języka prowadzi do odpowiednika.
+ */
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      description: z.string(),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      /** knowledge – Wiedza · news – Newsy · updates – Aktualności */
+      category: z.enum(['knowledge', 'news', 'updates']),
+      translationKey: z.string(),
+      cover: image().optional(),
+      author: z.string().default('Adamczyk.TOP'),
+      draft: z.boolean().default(false),
+      /** Usługi, których dotyczy wpis (klucze działań: audit, technical, speed, schema, migration, content, links, local, international, ecommerce, ai). */
+      services: z.array(z.string()).default([]),
+      /** Specjalizacje (klucze stron): country:pl, city:Q270, platform:wordpress, business:ecommerce, industry:0… */
+      topics: z.array(z.string()).default([]),
+    }),
+});
+
+/**
+ * Dodatkowa treść stron usług i specjalizacji (opcjonalna):
+ *   src/content/pages/<adres strony bez języka>.md, np. pages/pl/uslugi/audyt/seo.md
+ * Szablon strony działa bez pliku; plik dokłada artykuł pod nagłówkiem.
+ */
+const pages = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
+  schema: z.object({
+    /** Lead – zastępuje domyślny z szablonu. */
+    lede: z.string().optional(),
+    /** Opis do meta description. */
+    description: z.string().optional(),
+    /** FAQ strony – zastępuje szablonowe. */
+    faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
+  }),
+});
+
+export const collections = { caseStudies, blog, pages };

@@ -1,0 +1,141 @@
+---
+/**
+ * Okruszki (breadcrumbs) pod pływającą nawigacją – na każdej stronie poza główną.
+ * Renderowane przez BaseLayout; dane strukturalne BreadcrumbList też dodaje BaseLayout.
+ * Separator: pojedyncza belka znaku marki.
+ */
+import type { Crumb } from '@funcs/nav-context';
+
+interface Props {
+  items: Crumb[];
+  label: string;
+}
+
+const { items, label } = Astro.props;
+---
+
+<nav class="crumbs container" aria-label={label}>
+  <ol class="crumbs__list">
+    {
+      items.map((item, i) => {
+        const last = i === items.length - 1;
+        return (
+          <li class="crumbs__item" style={`--i: ${i}`}>
+            {last ? (
+              <a class="crumbs__link crumbs__current" href={item.href} aria-current="page">
+                <span>{item.label}</span>
+              </a>
+            ) : (
+              <>
+                <a class:list={['crumbs__link', { 'crumbs__link--home': i === 0 }]} href={item.href}>
+                  {i === 0 && (
+                    <svg class="crumbs__home" viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5h-3V10H6v3.5H3a.5.5 0 0 1-.5-.5z" />
+                    </svg>
+                  )}
+                  <span>{item.label}</span>
+                </a>
+                <svg class="crumbs__sep" viewBox="0 0 8 14" aria-hidden="true">
+                  <path d="M0 14 5.5 0H8L2.5 14z" />
+                </svg>
+              </>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs {
+    /* dół pływającego paska nawigacji (64px + margines) + oddech */
+    padding-block-start: calc(64px + clamp(0.8rem, 1.2vw, 1.6rem) + clamp(3.2rem, 5vh, 4.8rem));
+  }
+
+  .crumbs__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0;
+    font: 500 1.4rem/1.4 var(--font-heading);
+  }
+
+  .crumbs__item {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    animation: crumb-in 0.7s var(--ease-smooth) both;
+    animation-delay: calc(var(--i) * 0.06s);
+  }
+
+  .crumbs__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--color-paper-1200);
+    transition: color 0.3s ease;
+
+    span {
+      background: linear-gradient(currentColor 0 0) left bottom / 0% 1px no-repeat;
+      transition: background-size 0.45s var(--ease-smooth);
+    }
+
+    &:is(:hover, :focus-visible) {
+      color: var(--color-midnight-1100);
+
+      span {
+        background-size: 100% 1px;
+      }
+
+      .crumbs__home {
+        translate: 0 -0.15rem;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: 3px;
+      border-radius: 0.3rem;
+    }
+  }
+
+  .crumbs__home {
+    flex: none;
+    inline-size: 1.6rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    transition: translate 0.45s var(--ease-smooth);
+  }
+
+  .crumbs__sep {
+    flex: none;
+    inline-size: 0.7rem;
+    margin-inline: 1.2rem;
+    fill: var(--color-electric-700);
+  }
+
+  /* bieżąca strona – link do siebie (aria-current), wyróżniony kolorem */
+  .crumbs__link.crumbs__current {
+    display: block;
+    overflow: hidden;
+    color: var(--color-midnight-1100);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @keyframes crumb-in {
+    from {
+      opacity: 0;
+      translate: -0.8rem 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .crumbs__item {
+      animation: none;
+    }
+  }
+</style>

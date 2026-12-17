@@ -1,0 +1,111 @@
+---
+interface Props {
+  href?: string;
+  size?: 'sm' | 'lg';
+  tone?: 'dark' | 'light';
+  /** Dostępna nazwa linku (np. „Adamczyk.TOP — strona główna”). */
+  label?: string;
+}
+
+const { href = '/', size = 'sm', tone = 'dark', label = 'Adamczyk.TOP' } = Astro.props;
+---
+
+<a href={href} class:list={['logo', `logo--${size}`, `logo--${tone}`]} aria-label={label}>
+  <svg class="logo__mark" viewBox="0 0 32 32" aria-hidden="true">
+    <path class="logo__bar logo__bar--1" d="M0 26 15 0h8L8 26z"></path>
+    <path class="logo__bar logo__bar--2" d="M10 26 25 0h7L17 26z"></path>
+    <path class="logo__bar logo__bar--3" d="M20 26 32 6v20z"></path>
+  </svg>
+  <span class="logo__word" aria-hidden="true">Adamczyk<span class="logo__top">.TOP</span></span>
+</a>
+
+<style>
+  /* Paleta znaku: midnight · electric · lavender */
+  .logo {
+    --bar-1: var(--color-midnight-1100);
+    --bar-2: var(--color-electric-700);
+    --bar-3: var(--color-lavender-500);
+    --word: var(--color-midnight-1100);
+    --top: var(--color-electric-700);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32em;
+    border-radius: 0.2em;
+    color: var(--word);
+    font: 700 2.2rem/1 var(--font-display);
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-700);
+      outline-offset: 4px;
+    }
+  }
+
+  .logo--light {
+    --bar-1: #fff;
+    --bar-2: var(--color-electric-500);
+    --bar-3: var(--color-lavender-400);
+    --word: #fff;
+    --top: var(--color-lavender-400);
+  }
+
+  .logo__mark {
+    inline-size: 1.1em;
+    block-size: 1.1em;
+    margin-right: 0.12em;
+    overflow: visible;
+  }
+
+  .logo__bar {
+    transition: translate 0.5s var(--ease-out);
+  }
+
+  .logo__bar--1 {
+    fill: var(--bar-1);
+  }
+
+  .logo__bar--2 {
+    fill: var(--bar-2);
+  }
+
+  .logo__bar--3 {
+    fill: var(--bar-3);
+  }
+
+  .logo__top {
+    color: var(--top);
+  }
+
+  /* hover: belki „wspinają się” po skosie, jedna po drugiej */
+  .logo:hover .logo__bar {
+    translate: 1.5px -2.5px;
+
+    &.logo__bar--2 {
+      transition-delay: 50ms;
+    }
+
+    &.logo__bar--3 {
+      transition-delay: 100ms;
+    }
+  }
+
+  .logo--lg {
+    gap: 0.18em;
+    font-size: clamp(4.8rem, 12.5vw, 24rem);
+  }
+
+  @media (max-width: 560px) {
+    .logo--sm {
+      font-size: 2.1rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .logo__bar {
+      transition: none;
+    }
+  }
+</style>

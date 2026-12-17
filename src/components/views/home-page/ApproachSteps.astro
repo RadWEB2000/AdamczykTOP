@@ -1,0 +1,219 @@
+---
+/**
+ * Proces współpracy: ciemna sekcja, nagłówek przyklejony po lewej,
+ * kroki po prawej z linią postępu wypełnianą przy przewijaniu.
+ */
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { pad } from '@funcs/nav-context';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { approach } = home[locale];
+---
+
+<section class="approach" aria-labelledby="approach-title">
+  <div class="approach__inner container">
+    <div class="approach__aside">
+      <SectionHeading id="approach-title" tone="light" eyebrow={approach.eyebrow} title={approach.title} />
+      <svg class="approach__mark" viewBox="0 0 32 26" aria-hidden="true">
+        <path d="M0 26 15 0h8L8 26z"></path>
+        <path d="M10 26 25 0h7L17 26z"></path>
+        <path d="M20 26 32 6v20z"></path>
+      </svg>
+    </div>
+
+    <ol class="approach__steps">
+      {
+        approach.steps.map((step, i) => (
+          <li class="step" data-reveal>
+            <span class="step__num" aria-hidden="true">
+              {pad(i)}
+            </span>
+            <div class="step__body">
+              <h3 class="step__title">{step.title}</h3>
+              <p class="step__text">{step.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .approach {
+    position: relative;
+    overflow: clip;
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+
+    /* delikatna siatka w tle */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px) 0 0 / 12rem 100%,
+        radial-gradient(60rem 40rem at 85% 0%, rgb(56 72 237 / 0.28), transparent 70%);
+      pointer-events: none;
+    }
+  }
+
+  .approach__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(4.8rem, 8vw, 12rem);
+  }
+
+  .approach__aside {
+    position: sticky;
+    top: 14rem;
+    align-self: start;
+    display: grid;
+    gap: 6.4rem;
+  }
+
+  .approach__mark {
+    inline-size: clamp(12rem, 16vw, 22rem);
+
+    path:nth-child(1) {
+      fill: var(--color-paper-100);
+    }
+    path:nth-child(2) {
+      fill: var(--color-electric-600);
+    }
+    path:nth-child(3) {
+      fill: var(--color-lavender-400);
+    }
+  }
+
+  /* ── Kroki + linia postępu ── */
+  .approach__steps {
+    position: relative;
+    display: grid;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: 3.2rem;
+      inline-size: 1px;
+      background: rgb(255 255 255 / 0.14);
+    }
+
+    &::after {
+      background: linear-gradient(var(--color-electric-500), var(--color-lavender-400));
+      transform-origin: top;
+      scale: 1 1;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .approach__steps::after {
+        /* osobne właściwości – skrót `animation` minifikator łączy z timeline w zapis odrzucany przez Chrome */
+        animation-name: approach-fill;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 40% exit 60%;
+      }
+    }
+  }
+
+  @keyframes approach-fill {
+    from {
+      scale: 1 0;
+    }
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 6.4rem 1fr;
+    gap: 3.2rem;
+    padding-block: 4rem;
+    border-block-end: 1px solid rgb(255 255 255 / 0.1);
+
+    &:first-child {
+      padding-block-start: 0;
+    }
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+
+  .step__num {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 6.4rem;
+    block-size: 6.4rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 50%;
+    background: var(--color-midnight-1100);
+    color: var(--color-electric-400);
+    font: 600 1.5rem/1 var(--font-heading);
+    letter-spacing: 0.06em;
+  }
+
+  .step__body {
+    display: grid;
+    gap: 1.4rem;
+    padding-block-start: 1.2rem;
+  }
+
+  .step__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 2rem + 1.6vw, 4.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .step__text {
+    max-inline-size: 50ch;
+    color: var(--color-midnight-400);
+    font-size: 1.7rem;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 900px) {
+    .approach__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .approach__aside {
+      position: static;
+      gap: 0;
+    }
+
+    .approach__mark {
+      display: none;
+    }
+
+    .step {
+      grid-template-columns: 4.8rem 1fr;
+      gap: 2rem;
+    }
+
+    .step__num {
+      inline-size: 4.8rem;
+      block-size: 4.8rem;
+    }
+
+    .approach__steps::before,
+    .approach__steps::after {
+      left: 2.4rem;
+    }
+  }
+</style>

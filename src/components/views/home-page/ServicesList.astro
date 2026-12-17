@@ -1,0 +1,318 @@
+---
+/**
+ * Usługi: 5 hubów jako pełnoszerokie wiersze spisu treści.
+ * Hover (desktop): ciemne tło „wlewa się” od strony kursora (@funcs/hover-fill),
+ * tytuł odjeżdża w prawo, a podusługi płynnie się rozwijają (grid 0fr → 1fr) z kaskadą.
+ * Dotyk / bez JS: podusługi zawsze widoczne, bez podświetlenia.
+ * Dane z mega menu „Usługi” (jedno źródło prawdy z nawigacją).
+ */
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { megaItem, pad } from '@funcs/nav-context';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+
+interface Props {
+  locale: Locale;
+  /** false – bez nagłówka sekcji (strona /uslugi ma własny nagłówek strony). */
+  heading?: boolean;
+}
+
+const { locale, heading = true } = Astro.props;
+const { services } = home[locale];
+const menu = megaItem(locale, 'services');
+---
+
+<section class:list={['services', { 'services--bare': !heading }]} aria-labelledby="services-title">
+  <div class="container">
+    {
+      heading ? (
+        <SectionHeading id="services-title" eyebrow={services.eyebrow} title={services.title} lede={services.lede}>
+          <ArrowLink slot="action" href={menu.href} label={services.more} />
+        </SectionHeading>
+      ) : (
+        <h2 class="visually-hidden" id="services-title">{services.title}</h2>
+      )
+    }
+
+    <ol class="services__list">
+      {
+        menu.columns.map((col, i) => (
+          <li class="service" data-hover-fill data-reveal>
+            <span class="service__bg" data-hover-fill-bg aria-hidden="true" />
+
+            <a class="service__head" href={col.href}>
+              <span class="service__index">{pad(i)}</span>
+              <span class="service__title">{col.title}</span>
+              <span class="service__desc">{col.description}</span>
+              <span class="service__arrow" aria-hidden="true">
+                <svg viewBox="0 0 16 16">
+                  <path d="M4 12 12 4M5.5 4H12v6.5" />
+                </svg>
+              </span>
+            </a>
+
+            <div class="service__more">
+              <ul class="service__links">
+                {col.links.map((link, j) => (
+                  <li style={`--j: ${j}`}>
+                    <a href={link.href}>{link.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initHoverFill } from '@funcs/hover-fill';
+
+  initHoverFill(document.querySelector('.services__list') ?? document);
+</script>
+
+<style>
+  .services {
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .services--bare {
+    padding-block-start: 0;
+
+    .services__list {
+      margin-block-start: 0;
+    }
+  }
+
+  .services__list {
+    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+    border-block-start: 1px solid var(--color-paper-700);
+  }
+
+  /* ── Wiersz ── */
+  .service {
+    --ease: var(--ease-smooth);
+    --dur: 0.6s;
+    --index-w: 8rem;
+    --gap: 3.2rem;
+    --pad-x: 2.4rem;
+
+    position: relative;
+    isolation: isolate;
+    border-block-end: 1px solid var(--color-paper-700);
+    color: var(--color-midnight-1100);
+    transition: color 0.4s ease;
+  }
+
+  /* Tło animowane przez @funcs/hover-fill (clip-path od strony kursora). */
+  .service__bg {
+    position: absolute;
+    inset: -1px 0;
+    z-index: -1;
+    background: var(--color-midnight-1100);
+    clip-path: inset(100% 0% 0% 0%);
+    pointer-events: none;
+  }
+
+  .service__head {
+    display: grid;
+    grid-template-columns: var(--index-w) minmax(0, 1.1fr) minmax(0, 1fr) 5.6rem;
+    align-items: center;
+    gap: var(--gap);
+    padding: clamp(2.4rem, 3vw, 3.6rem) var(--pad-x);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  .service__index {
+    color: var(--color-electric-700);
+    font: 600 1.4rem/1 var(--font-heading);
+    letter-spacing: 0.08em;
+    transition: color 0.4s ease;
+  }
+
+  .service__title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 1.8rem + 1.9vw, 4.4rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    transition: translate var(--dur) var(--ease);
+  }
+
+  .service__desc {
+    max-inline-size: 42ch;
+    color: var(--color-paper-1200);
+    font-size: 1.6rem;
+    line-height: 1.55;
+    transition: color 0.4s ease;
+  }
+
+  .service__arrow {
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    inline-size: 5.6rem;
+    block-size: 5.6rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    transition:
+      background 0.4s ease,
+      border-color 0.4s ease,
+      color 0.4s ease,
+      rotate var(--dur) var(--ease),
+      scale var(--dur) var(--ease);
+
+    svg {
+      inline-size: 1.8rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  /* ── Podusługi ── */
+  .service__more {
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+
+  .service__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    min-block-size: 0;
+    padding: 0 var(--pad-x) 2.8rem calc(var(--pad-x) + var(--index-w) + var(--gap));
+
+    a {
+      display: inline-block;
+      padding: 1rem 1.6rem;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 999px;
+      font: 500 1.4rem/1 var(--font-heading);
+      transition:
+        background 0.3s ease,
+        border-color 0.3s ease,
+        color 0.3s ease;
+
+      &:is(:hover, :focus-visible) {
+        border-color: var(--color-electric-500);
+        background: var(--color-electric-700);
+        color: #fff;
+        outline: none;
+      }
+    }
+  }
+
+  /*
+   * Tryb interaktywny – tylko gdy działa @funcs/hover-fill (kursor + JS);
+   * atrybut data-hover-fill-ready ustawia skrypt.
+   */
+  .service[data-hover-fill-ready] {
+    .service__more {
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--dur) var(--ease);
+    }
+
+    .service__links {
+      overflow: hidden;
+      padding-block-end: 0;
+      transition: padding-block-end var(--dur) var(--ease);
+
+      li {
+        opacity: 0;
+        translate: 0 1.2rem;
+        transition:
+          opacity 0.25s ease,
+          translate 0.4s var(--ease);
+      }
+
+      a {
+        border-color: rgb(255 255 255 / 0.18);
+        color: var(--color-paper-200);
+      }
+    }
+
+    &:is(:hover, :focus-within) {
+      color: var(--color-paper-100);
+
+      .service__index {
+        color: var(--color-electric-400);
+      }
+
+      .service__title {
+        translate: 1.6rem 0;
+      }
+
+      .service__desc {
+        color: var(--color-midnight-400);
+      }
+
+      .service__arrow {
+        border-color: var(--color-electric-700);
+        background: var(--color-electric-700);
+        color: #fff;
+        rotate: 45deg;
+        scale: 1.06;
+      }
+
+      .service__more {
+        grid-template-rows: 1fr;
+      }
+
+      .service__links {
+        padding-block-end: 3.2rem;
+
+        li {
+          opacity: 1;
+          translate: 0 0;
+          /* kaskada: kolejne podusługi wchodzą jedna po drugiej */
+          transition:
+            opacity 0.4s ease calc(0.12s + var(--j) * 0.05s),
+            translate 0.6s var(--ease) calc(0.12s + var(--j) * 0.05s);
+        }
+      }
+    }
+  }
+
+  /* ── Tablet / telefon ── */
+  @media (max-width: 900px) {
+    .service {
+      --index-w: 4.8rem;
+      --gap: 2rem;
+      --pad-x: 1.2rem;
+    }
+
+    .service__head {
+      grid-template-columns: var(--index-w) 1fr auto;
+      row-gap: 1.6rem;
+    }
+
+    .service__desc {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .service__arrow {
+      grid-column: 3;
+      grid-row: 1;
+      inline-size: 4.4rem;
+      block-size: 4.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service,
+    .service * {
+      transition-duration: 1ms !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>

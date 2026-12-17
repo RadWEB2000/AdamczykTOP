@@ -1,0 +1,567 @@
+---
+/**
+ * Formularz kontaktowy (Alpine `contactForm`) – dwa tryby:
+ *  contact – strona kontaktu: ogólne zapytanie (rynek, usługi, wiadomość),
+ *  quote   – strona kalkulatora: zapytanie o wycenę. Przycisk „Zapytaj o tę wycenę” w kalkulatorze
+ *            przenosi jego ustawienia i wynik do podsumowania, ukrytego pola `quote` i treści wiadomości.
+ * DUMMY: tryb demonstracyjny wysyłki, gdy CONTACT_ENDPOINT jest pusty (@static/pages/contact).
+ */
+import type { Locale } from '@configs/i18n';
+import { contactPage, CONTACT_ENDPOINT } from '@static/pages/contact';
+import { calculatorPage } from '@static/pages/calculator';
+import { translations } from '@static/translations';
+import { megaItem } from '@funcs/nav-context';
+import Flag from '@ui/Flag.astro';
+
+interface Props {
+  locale: Locale;
+  mode?: 'contact' | 'quote';
+  id?: string;
+  class?: string;
+}
+
+const { locale, mode = 'contact', id, class: className } = Astro.props;
+const quote = mode === 'quote';
+const t = contactPage[locale];
+const f = t.form;
+const q = calculatorPage[locale].quote;
+const privacy = translations[locale].footer.privacy;
+const p = quote ? 'qf' : 'cf';
+
+const services = megaItem(locale, 'services').columns.map((c) => c.title);
+const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ?? []).find((g) => g.display === 'flags')?.links ?? [];
+const options = JSON.stringify({ endpoint: CONTACT_ENDPOINT, messages: { required: f.required, invalidEmail: f.invalidEmail } });
+const defaultMarket = { pl: 'pl', en: 'us', es: 'es' }[locale];
+const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
+---
+
+<div class:list={['cform', { 'cform--quote': quote }, className]} x-data={`contactForm(${options})`} id={id} data-quote-form={quote ? quoteTexts : undefined}>
+  <form class="form" x-ref="form" x-on:submit.prevent="submit" action={CONTACT_ENDPOINT || undefined} method="post" novalidate x-show="status !== 'sent'">
+    {
+      quote && (
+        <div class="summary" data-quote-summary aria-live="polite">
+          <p class="summary__label">{q.selected}</p>
+          <p class="summary__empty" data-quote-empty>
+            {q.empty}
+          </p>
+          <div class="summary__body" data-quote-body hidden>
+            <p class="summary__title" data-quote-name />
+            <ul class="summary__lines" data-quote-lines />
+            <p class="summary__result" data-quote-total />
+          </div>
+          <input type="hidden" name="quote" data-quote-input />
+        </div>
+      )
+    }
+
+    <div class="form__row">
+      <div class="field">
+        <label for={`${p}-name`}>{f.name} <span aria-hidden="true">*</span></label>
+        <input id={`${p}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${p}-name-error`} x-on:blur="blur('name')" x-on:input="input('name')" />
+        <p class="field__error" id={`${p}-name-error`} x-text="errors.name" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for={`${p}-email`}>{f.email} <span aria-hidden="true">*</span></label>
+        <input id={`${p}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${p}-email-error`} x-on:blur="blur('email')" x-on:input="input('email')" />
+        <p class="field__error" id={`${p}-email-error`} x-text="errors.email" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="form__row">
+      <div class="field">
+        <label for={`${p}-website`}>{f.website}</label>
+        <input id={`${p}-website`} name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://" />
+      </div>
+      <fieldset class="field">
+        <legend>{f.market}</legend>
+        <div class="segmented">
+          {
+            markets.map((m) => (
+              <label>
+                <input type="radio" name="market" value={m.flag} checked={m.flag === defaultMarket} />
+                <span>
+                  {m.flag && <Flag code={m.flag} />}
+                  {m.label}
+                </span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+    </div>
+
+    {
+      !quote && (
+        <fieldset class="field">
+          <legend>{f.services}</legend>
+          <div class="chips">
+            {services.map((s) => (
+              <label class="chip">
+                <input type="checkbox" name="services" value={s} />
+                <span>{s}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )
+    }
+
+    <div class="field">
+      <label for={`${p}-message`}>{f.message} <span aria-hidden="true">*</span></label>
+      <textarea
+        id={`${p}-message`}
+        name="message"
+        rows="6"
+        required
+        placeholder={f.messageHint}
+        aria-describedby={`${p}-message-error`}
+        x-on:blur="blur('message')"
+        x-on:input="input('message')"
+        data-quote-message></textarea>
+      <p class="field__error" id={`${p}-message-error`} x-text="errors.message" aria-live="polite"></p>
+    </div>
+
+    <!-- honeypot -->
+    <div class="visually-hidden" aria-hidden="true">
+      <label for={`${p}-fax`}>Fax</label>
+      <input id={`${p}-fax`} name="company_fax" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="field">
+      <label class="consent">
+        <input type="checkbox" name="consent" required aria-describedby={`${p}-consent-error`} x-on:change="blur('consent')" />
+        <span>{f.consent} <a href={privacy.href}>{f.privacy}</a></span>
+      </label>
+      <p class="field__error" id={`${p}-consent-error`} x-text="errors.consent" aria-live="polite"></p>
+    </div>
+
+    <div class="form__foot">
+      <button class="submit" type="submit" x-bind:disabled="status === 'sending'" x-bind:aria-busy="status === 'sending'">
+        <span x-text={`status === 'sending' ? '${f.sending.replace(/'/g, "\\'")}' : '${(quote ? q.submit : f.submit).replace(/'/g, "\\'")}'`}>{quote ? q.submit : f.submit}</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
+      </button>
+      <p class="form__error" role="alert" x-show="status === 'error'" x-cloak>{f.error}</p>
+    </div>
+  </form>
+
+  <div class="thanks" x-show="status === 'sent'" x-cloak role="status" tabindex="-1">
+    <p class="thanks__title">{f.success.title}</p>
+    <p>{f.success.text}</p>
+  </div>
+</div>
+
+<script>
+  /*
+   * Kalkulator → formularz wyceny: przycisk [data-quote-button] w kalkulatorze ([data-quote]) zbiera
+   * ustawienia (fieldsety: legenda + zaznaczona opcja; przełączniki tak/nie; [data-quote-line]) i wynik ([data-quote-result]),
+   * wpisuje je do podsumowania, ukrytego pola i wiadomości, a potem przewija do formularza.
+   */
+  const form = document.querySelector<HTMLElement>('[data-quote-form]');
+  if (form) {
+    const texts = JSON.parse(form.dataset.quoteForm!) as { intro: string; yes: string; no: string };
+    const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-quote-button]').forEach((button) =>
+      button.addEventListener('click', (event) => {
+        const calc = button.closest<HTMLElement>('[data-quote]');
+        if (!calc) return;
+        event.preventDefault();
+
+        const lines: string[] = [];
+        calc.querySelectorAll('fieldset').forEach((fs) => {
+          const checked = fs.querySelector('input:checked')?.closest('label');
+          if (checked) lines.push(`${text(fs.querySelector('legend')).replace(/\s*\(.*\)$/, '')}: ${text(checked)}`);
+        });
+        calc.querySelectorAll<HTMLInputElement>('input[role="switch"]').forEach((sw) =>
+          lines.push(`${text(sw.closest('label'))}: ${sw.checked ? texts.yes : texts.no}`),
+        );
+        calc.querySelectorAll<HTMLElement>('[data-quote-line]').forEach((el) => lines.push(`${el.dataset.quoteLine}: ${text(el)}`));
+        const total = `${text(calc.querySelector('[data-quote-result]'))} ${calc.dataset.quoteSuffix ?? ''}`.trim();
+        const title = calc.dataset.quoteTitle ?? '';
+
+        form.querySelector<HTMLElement>('[data-quote-empty]')!.hidden = true;
+        form.querySelector<HTMLElement>('[data-quote-body]')!.hidden = false;
+        form.querySelector('[data-quote-name]')!.textContent = title;
+        form.querySelector('[data-quote-lines]')!.replaceChildren(
+          ...lines.map((l) => Object.assign(document.createElement('li'), { textContent: l })),
+        );
+        form.querySelector('[data-quote-total]')!.textContent = total;
+
+        const summary = `${title}\n${lines.map((l) => `– ${l}`).join('\n')}\n= ${total}`;
+        form.querySelector<HTMLInputElement>('[data-quote-input]')!.value = summary;
+        const message = form.querySelector<HTMLTextAreaElement>('[data-quote-message]')!;
+        message.value = `${texts.intro}\n${summary}\n\n`;
+        message.dispatchEvent(new Event('input'));
+
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        form.closest('section')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        form.querySelector<HTMLElement>('[data-quote-summary]')?.animate(
+          [{ boxShadow: '0 0 0 0 rgb(64 84 255 / 0.5)' }, { boxShadow: '0 0 0 1.2rem rgb(64 84 255 / 0)' }],
+          { duration: 900, delay: reduced ? 0 : 500 },
+        );
+        setTimeout(() => form.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true }), reduced ? 0 : 700);
+      }),
+    );
+  }
+</script>
+
+<style>
+  .cform {
+    padding: clamp(2.4rem, 4vw, 5.6rem);
+    border: 1px solid var(--color-paper-500);
+    border-radius: 3.2rem;
+    background: var(--color-paper-100);
+    box-shadow: 0 3.2rem 6.4rem -4.8rem rgb(14 20 60 / 0.25);
+  }
+
+  /* ── Podsumowanie wyceny ── */
+  .summary {
+    display: grid;
+    gap: 1.2rem;
+    padding: 2.4rem;
+    border: 1px dashed var(--color-lavender-500);
+    border-radius: 2rem;
+    background: var(--color-lavender-200);
+  }
+
+  .summary__label {
+    color: var(--color-electric-700);
+    font: 600 1.2rem/1 var(--font-heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .summary__empty {
+    color: var(--color-paper-1200);
+    font-size: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .summary__body {
+    display: grid;
+    gap: 1rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .summary__title {
+    color: var(--color-midnight-1100);
+    font: 700 2.2rem/1.1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .summary__lines {
+    display: grid;
+    gap: 0.4rem;
+    color: var(--color-paper-1200);
+    font-size: 1.5rem;
+
+    :global(li)::before {
+      margin-inline-end: 0.8rem;
+      color: var(--color-electric-700);
+      content: '—';
+    }
+  }
+
+  .summary__result {
+    padding-block-start: 1.2rem;
+    border-block-start: 1px solid var(--color-lavender-400);
+    color: var(--color-midnight-1100);
+    font: 700 clamp(2.4rem, 2rem + 1vw, 3.2rem) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  /* ── Formularz ── */
+  .form {
+    display: grid;
+    gap: 2.8rem;
+  }
+
+  .form__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: 2.8rem 2.4rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    > label,
+    legend {
+      padding: 0;
+      color: var(--color-midnight-1100);
+      font: 600 1.4rem/1.2 var(--font-heading);
+
+      span {
+        color: var(--color-electric-700);
+      }
+    }
+
+    legend {
+      margin-block-end: 1rem;
+    }
+
+    input:not([type='radio'], [type='checkbox']),
+    textarea {
+      inline-size: 100%;
+      padding: 1.5rem 1.8rem;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 1.4rem;
+      background: var(--color-paper-200);
+      color: var(--color-midnight-1100);
+      font: inherit;
+      font-size: 1.6rem;
+      transition:
+        border-color var(--dur-fast) var(--ease-smooth),
+        background-color var(--dur-fast) var(--ease-smooth),
+        box-shadow var(--dur-fast) var(--ease-smooth);
+
+      &::placeholder {
+        color: var(--color-paper-1100);
+      }
+
+      &:hover {
+        border-color: var(--color-paper-900);
+      }
+
+      &:focus {
+        border-color: var(--color-electric-700);
+        outline: none;
+        background: var(--color-paper-100);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-electric-700) 18%, transparent);
+      }
+
+      &[aria-invalid='true'] {
+        border-color: var(--color-error);
+      }
+    }
+
+    textarea {
+      min-block-size: 16rem;
+      line-height: 1.55;
+      resize: vertical;
+    }
+  }
+
+  .field__error {
+    color: var(--color-error-dark);
+    font-size: 1.3rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  /* rynek: przełącznik segmentowy */
+  .segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.4rem;
+    border-radius: 1.4rem;
+    background: var(--color-paper-300);
+
+    label {
+      flex: 1 1 auto;
+      cursor: pointer;
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      padding: 1.1rem 1rem;
+      border-radius: 1rem;
+      color: var(--color-midnight-1100);
+      font-size: 1.4rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition:
+        background-color var(--dur-fast) var(--ease-smooth),
+        box-shadow var(--dur-fast) var(--ease-smooth);
+    }
+
+    :global(.flag) {
+      inline-size: 1.8rem;
+      border-radius: 0.2rem;
+    }
+
+    input:checked + span {
+      background: var(--color-paper-100);
+      box-shadow: 0 0.2rem 0.8rem rgb(14 20 60 / 0.12);
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--color-electric-700);
+    }
+  }
+
+  /* usługi: chipsy */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .chip {
+    cursor: pointer;
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 1.6rem;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 99rem;
+      color: var(--color-midnight-1100);
+      font-size: 1.4rem;
+      font-weight: 500;
+      transition:
+        background-color var(--dur-fast) var(--ease-smooth),
+        border-color var(--dur-fast) var(--ease-smooth),
+        color var(--dur-fast) var(--ease-smooth);
+
+      &::before {
+        inline-size: 0.8rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--color-paper-800);
+        transition: background-color var(--dur-fast) var(--ease-smooth);
+        content: '';
+      }
+    }
+
+    &:hover span {
+      border-color: var(--color-midnight-1100);
+    }
+
+    input:checked + span {
+      border-color: var(--color-midnight-1100);
+      background: var(--color-midnight-1100);
+      color: var(--color-paper-100);
+
+      &::before {
+        background: var(--color-electric-500);
+      }
+    }
+
+    input:focus-visible + span {
+      outline: 2px solid var(--color-electric-700);
+      outline-offset: 2px;
+    }
+  }
+
+  .consent {
+    display: flex;
+    gap: 1.2rem;
+    align-items: flex-start;
+    color: var(--color-paper-1200) !important;
+    font: 400 1.4rem/1.5 var(--font-regular) !important;
+    cursor: pointer;
+
+    input {
+      flex: none;
+      inline-size: 2rem;
+      block-size: 2rem;
+      margin-block-start: 0.1rem;
+      accent-color: var(--color-electric-700);
+    }
+
+    span {
+      color: inherit !important;
+    }
+
+    a {
+      color: var(--color-midnight-1100);
+    }
+  }
+
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.6rem 2.4rem;
+  }
+
+  .submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.6rem;
+    min-block-size: 5.6rem;
+    padding: 0 0.8rem 0 2.8rem;
+    border: 0;
+    border-radius: 99rem;
+    background: var(--color-electric-700);
+    color: #fff;
+    font: 600 1.6rem/1 var(--font-heading);
+    cursor: pointer;
+    transition: background-color var(--dur-normal) var(--ease-smooth);
+
+    svg {
+      box-sizing: content-box;
+      inline-size: 1.6rem;
+      padding: 1.2rem;
+      border-radius: 50%;
+      background: var(--color-midnight-1100);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      transition: rotate 0.45s var(--ease-smooth);
+    }
+
+    &:hover {
+      background: var(--color-electric-800);
+
+      svg {
+        rotate: -45deg;
+      }
+    }
+
+    &:disabled {
+      opacity: 0.7;
+      cursor: progress;
+    }
+  }
+
+  .form__error {
+    color: var(--color-error-dark);
+    font-size: 1.4rem;
+  }
+
+  .thanks {
+    display: grid;
+    gap: 1.2rem;
+    padding-block: 4.8rem;
+    color: var(--color-paper-1200);
+    font-size: 1.8rem;
+    text-align: center;
+  }
+
+  .thanks__title {
+    color: var(--color-midnight-1100);
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 3rem + 2vw, 6.4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+</style>

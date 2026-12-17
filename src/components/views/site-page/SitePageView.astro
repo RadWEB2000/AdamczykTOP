@@ -1,0 +1,84 @@
+---
+/**
+ * Strona z rejestru @funcs/site-pages: meta (tytuł, opis), layout i widok wg rodzaju strony.
+ * Używana przez trasy [...path] w każdym języku.
+ */
+import type { Locale } from '@configs/i18n';
+import { pageEntry, type SitePage } from '@funcs/site-pages';
+import { landing, fillTemplate } from '@static/pages/landing';
+import { blogPage } from '@static/pages/blog';
+import { contactPage } from '@static/pages/contact';
+import { calculatorPage } from '@static/pages/calculator';
+import { servicesCopy } from '@static/pages/services';
+import { translations } from '@static/translations';
+import { BaseLayout } from '@shared/layouts';
+import LandingPage from '@views/landing-page/LandingPage.astro';
+import BlogPage from '@views/blog-page/BlogPage.astro';
+import PostPage from '@views/post-page/PostPage.astro';
+import ContactPage from '@views/contact-page/ContactPage.astro';
+import CalculatorPage from '@views/calculator-page/CalculatorPage.astro';
+
+interface Props {
+  locale: Locale;
+  page: SitePage;
+  alternates: Partial<Record<Locale, string>>;
+}
+
+const { locale, page, alternates } = Astro.props;
+const t = landing[locale];
+const name = page.title;
+
+const meta = ((): { title: string; description: string } => {
+  switch (page.kind) {
+    case 'services':
+      return { title: t.servicesIndex.metaTitle, description: t.servicesIndex.metaDescription };
+    case 'expertise':
+      return { title: t.expertiseIndex.metaTitle, description: t.expertiseIndex.metaDescription };
+    case 'service': {
+      const vars = { name, description: page.column.description ?? '' };
+      return { title: fillTemplate(t.service.metaTitle, vars), description: fillTemplate(t.service.metaDescription, vars) };
+    }
+    case 'subservice': {
+      const vars = { name, parent: page.column.title };
+      return {
+        title: fillTemplate(t.subservice.metaTitle, vars),
+        description: servicesCopy[locale].hubs[page.index]?.subs[page.sub] ?? page.link.description ?? fillTemplate(t.subservice.metaDescription, vars),
+      };
+    }
+    case 'group':
+      return { title: t.groups[page.group].metaTitle, description: t.groups[page.group].metaDescription };
+    case 'topic':
+      return { title: fillTemplate(t.topics[page.topic].metaTitle, { name }), description: fillTemplate(t.topics[page.topic].metaDescription, { name }) };
+    case 'blog':
+      return {
+        title: page.category ? fillTemplate(blogPage[locale].categoryMetaTitle, { name }) : blogPage[locale].metaTitle,
+        description: blogPage[locale].metaDescription,
+      };
+    case 'post':
+      return { title: `${page.entry.data.title} | Adamczyk.TOP`, description: page.entry.data.description };
+    case 'contact':
+      return { title: contactPage[locale].metaTitle, description: contactPage[locale].metaDescription };
+    case 'calculator':
+      return { title: calculatorPage[locale].metaTitle, description: calculatorPage[locale].metaDescription };
+  }
+})();
+
+const entry = page.kind === 'post' || page.kind === 'blog' ? undefined : await pageEntry(locale, page.path);
+const description = entry?.data.description ?? meta.description;
+const crumb = page.kind === 'contact' ? translations[locale].breadcrumbs.contact : page.title;
+---
+
+<BaseLayout title={meta.title} description={description} alternates={alternates} crumb={crumb}>
+  {page.kind === 'blog' && <BlogPage locale={locale} category={page.category} />}
+  {page.kind === 'post' && <PostPage locale={locale} entry={page.entry} />}
+  {page.kind === 'contact' && <ContactPage locale={locale} />}
+  {page.kind === 'calculator' && <CalculatorPage locale={locale} />}
+  {
+    (page.kind === 'services' ||
+      page.kind === 'service' ||
+      page.kind === 'subservice' ||
+      page.kind === 'expertise' ||
+      page.kind === 'group' ||
+      page.kind === 'topic') && <LandingPage locale={locale} page={page} />
+  }
+</BaseLayout>

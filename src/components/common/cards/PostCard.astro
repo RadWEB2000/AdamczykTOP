@@ -1,0 +1,228 @@
+---
+/**
+ * Karta wpisu: okładka (zdjęcie albo generowana plansza z kategorią i znakiem marki),
+ * kategoria · data · czas czytania, tytuł i zajawka.
+ * featured – szeroka karta (okładka obok treści) dla najnowszego wpisu.
+ */
+import { Image } from 'astro:assets';
+import type { PostCardData } from '@funcs/blog';
+
+interface Props {
+  post: PostCardData;
+  featured?: boolean;
+  level?: 2 | 3;
+  eager?: boolean;
+}
+
+const { post, featured = false, level = 3, eager = false } = Astro.props;
+const Heading = `h${level}` as 'h2' | 'h3';
+---
+
+<article class:list={['post', `post--${post.category}`, { 'post--featured': featured }]}>
+  <a class="post__cover" href={post.href} tabindex="-1" aria-hidden="true">
+    {
+      post.cover ? (
+        <Image src={post.cover} alt="" widths={[480, 800, 1200]} sizes={featured ? '(min-width: 900px) 55vw, 100vw' : '(min-width: 900px) 33vw, 100vw'} loading={eager ? 'eager' : 'lazy'} />
+      ) : (
+        <span class="post__art">
+          <span class="post__art-label">{post.categoryLabel}</span>
+          <svg viewBox="0 0 32 26">
+            <path d="M0 26 15 0h8L8 26z" />
+            <path d="M10 26 25 0h7L17 26z" />
+            <path d="M20 26 32 6v20z" />
+          </svg>
+        </span>
+      )
+    }
+  </a>
+
+  <div class="post__body">
+    <p class="post__meta">
+      <a class="post__category" href={post.categoryHref}>{post.categoryLabel}</a>
+      <span aria-hidden="true">·</span>
+      <time datetime={post.date.toISOString()}>{post.dateLabel}</time>
+      <span aria-hidden="true">·</span>
+      <span>{post.readingTime}</span>
+    </p>
+    <Heading class="post__title"><a href={post.href}>{post.title}</a></Heading>
+    <p class="post__desc">{post.description}</p>
+  </div>
+</article>
+
+<style>
+  .post {
+    --art-bg: var(--color-midnight-1100);
+    --art-fg: var(--color-electric-600);
+
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 2.4rem;
+  }
+
+  .post--news {
+    --art-bg: var(--color-electric-700);
+    --art-fg: var(--color-midnight-1100);
+  }
+
+  .post--updates {
+    --art-bg: var(--color-lavender-300);
+    --art-fg: var(--color-electric-700);
+  }
+
+  .post--featured {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(3.2rem, 5vw, 8rem);
+  }
+
+  .post__cover {
+    display: block;
+    overflow: clip;
+    aspect-ratio: 16 / 10;
+    border-radius: 2rem;
+    background: var(--art-bg);
+
+    > :global(img),
+    .post__art {
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+      transition: scale 0.8s var(--ease-smooth);
+    }
+  }
+
+  .post__art {
+    position: relative;
+    display: block;
+    container-type: inline-size;
+
+    svg {
+      position: absolute;
+      inset: auto -6% -14% auto;
+      inline-size: 62%;
+      fill: var(--art-fg);
+      transition: translate 0.8s var(--ease-smooth);
+    }
+
+    svg path:nth-child(2) {
+      opacity: 0.7;
+    }
+
+    svg path:nth-child(3) {
+      opacity: 0.4;
+    }
+  }
+
+  .post__art-label {
+    position: absolute;
+    inset: 7cqi auto auto 7cqi;
+    color: var(--color-paper-100);
+    font-family: var(--font-display);
+    font-size: 9cqi;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+
+  .post--updates .post__art-label {
+    color: var(--color-midnight-1100);
+  }
+
+  .post__body {
+    display: grid;
+    gap: 1.4rem;
+  }
+
+  .post__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.8rem;
+    color: var(--color-paper-1200);
+    font-size: 1.4rem;
+  }
+
+  .post__category {
+    position: relative;
+    z-index: 1;
+    color: var(--color-electric-700);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .post__title {
+    color: var(--color-midnight-1100);
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 1.8rem + 0.6vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      background: linear-gradient(currentColor 0 0) 0 100% / 0 1.5px no-repeat;
+      transition: background-size 0.5s var(--ease-smooth);
+
+      /* cała karta klikalna */
+      &::after {
+        position: absolute;
+        inset: 0;
+        content: '';
+      }
+    }
+  }
+
+  .post--featured .post__title {
+    font-size: clamp(3rem, 2rem + 1.8vw, 5.2rem);
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+  }
+
+  .post__desc {
+    color: var(--color-paper-1200);
+    font-size: 1.6rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .post--featured .post__desc {
+    font-size: 1.8rem;
+  }
+
+  @media (hover: hover) {
+    .post:hover {
+      .post__cover > :global(img),
+      .post__art {
+        scale: 1.04;
+      }
+
+      .post__art svg {
+        translate: -4% -4%;
+      }
+
+      .post__title a {
+        background-size: 100% 1.5px;
+      }
+    }
+  }
+
+  .post__title a:focus-visible {
+    outline: 2px solid var(--color-electric-700);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 900px) {
+    .post--featured {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

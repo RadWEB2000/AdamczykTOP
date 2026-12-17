@@ -1,0 +1,11 @@
+---
+/** Strony z rejestru @funcs/site-pages (usługi, specjalizacje, blog, kontakt, kalkulator) – wersja EN. */
+import { staticPathsFor } from "@funcs/site-pages";
+import SitePageView from "@views/site-page/SitePageView.astro";
+
+export const getStaticPaths = () => staticPathsFor("en");
+
+const { page, alternates } = Astro.props;
+---
+
+<SitePageView locale="en" page={page} alternates={alternates} />

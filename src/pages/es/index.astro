@@ -1,0 +1,12 @@
+---
+import { BaseLayout } from "@shared/layouts";
+import { HomePage } from "@views/home-page";
+import { home } from "@static/pages/home";
+
+const { meta } = home.es;
+const alternates = { pl: "/", en: "/en", es: "/es" };
+---
+
+<BaseLayout title={meta.title} description={meta.description} alternates={alternates}>
+  <HomePage locale="es" />
+</BaseLayout>

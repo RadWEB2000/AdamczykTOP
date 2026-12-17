@@ -1,0 +1,164 @@
+---
+/**
+ * „Inne projekty”: karuzela kart (poziomy scroll ze snapem, przyciski poprzedni / następny).
+ * Zaczyna od projektu następnego po bieżącym. Bez JS – zwykły przewijany pas.
+ */
+import type { Locale } from '@configs/i18n';
+import { caseStudies, casesHref } from '@static/case-studies';
+import { caseStudiesPage } from '@static/pages/case-studies';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import CaseCard from '@cards/CaseCard.astro';
+
+interface Props {
+  locale: Locale;
+  slug: string;
+}
+
+const { locale, slug } = Astro.props;
+const t = caseStudiesPage[locale].detail;
+const all = caseStudies(locale);
+const at = all.findIndex((c) => c.slug === slug);
+const items = [...all.slice(at + 1), ...all.slice(0, at)];
+---
+
+{
+  items.length > 0 && (
+    <section class="carousel" aria-labelledby="carousel-title" data-carousel>
+      <div class="container">
+        <SectionHeading id="carousel-title" eyebrow={t.next} title={t.more}>
+          <div slot="action" class="carousel__actions">
+            <ArrowLink href={casesHref(locale)} label={t.all} />
+            <div class="carousel__nav">
+              <button type="button" data-dir="-1" aria-label={t.prev}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M13 8H3M7 4 3 8l4 4" />
+                </svg>
+              </button>
+              <button type="button" data-dir="1" aria-label={t.nextSlide}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </SectionHeading>
+      </div>
+      <ul class="carousel__track" role="list" data-track tabindex="0" aria-labelledby="carousel-title">
+        {items.map((item) => (
+          <li>
+            <CaseCard item={item} sizes="(min-width: 900px) 42vw, 86vw" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const [prev, next] = root.querySelectorAll<HTMLButtonElement>('[data-dir]');
+    const step = () => (track.firstElementChild as HTMLElement | null)?.offsetWidth ?? track.clientWidth;
+    const sync = () => {
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        track.scrollBy({ left: Number(b.dataset.dir) * (step() + 32), behavior: reduced ? 'auto' : 'smooth' });
+      }),
+    );
+    track.addEventListener('scroll', sync, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  });
+</script>
+
+<style>
+  .carousel {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+    overflow: clip;
+  }
+
+  .carousel__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.4rem;
+  }
+
+  .carousel__nav {
+    display: flex;
+    gap: 0.8rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      inline-size: 5.2rem;
+      aspect-ratio: 1;
+      border: 1px solid var(--color-paper-700);
+      border-radius: 50%;
+      color: var(--color-midnight-1100);
+      cursor: pointer;
+      transition:
+        background-color 0.3s ease,
+        color 0.3s ease,
+        border-color 0.3s ease,
+        opacity 0.3s ease;
+
+      &:hover:not(:disabled) {
+        border-color: var(--color-midnight-1100);
+        background: var(--color-midnight-1100);
+        color: var(--color-paper-100);
+      }
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-electric-700);
+        outline-offset: 2px;
+      }
+    }
+
+    svg {
+      inline-size: 1.8rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .carousel__track {
+    --gutter: clamp(1.6rem, 4vw, 4.8rem);
+    --edge: max(var(--gutter), calc((100% - 144rem) / 2));
+
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(86%, 62rem);
+    gap: 3.2rem;
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+    padding-inline: var(--edge);
+    padding-block-end: 2.4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+
+    li {
+      scroll-snap-align: start;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-700);
+      outline-offset: -2px;
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+/**
+ * Lista bloga i strony kategorii: nagłówek, zakładki kategorii (zwykłe linki – każda kategoria ma swój adres),
+ * najnowszy wpis wyróżniony, pozostałe w siatce.
+ */
+import type { Locale } from '@configs/i18n';
+import type { BlogCategory } from '@static/pages/blog';
+import { blogPage } from '@static/pages/blog';
+import { blogPosts } from '@funcs/site-pages';
+import { blogNav, postCard } from '@funcs/blog';
+import { normalizePath } from '@funcs/nav-context';
+import PageHero from '@common/headings/PageHero.astro';
+import PostCard from '@cards/PostCard.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+
+interface Props {
+  locale: Locale;
+  category?: BlogCategory;
+}
+
+const { locale, category } = Astro.props;
+const t = blogPage[locale];
+const nav = blogNav(locale);
+const current = category ? nav.categories.find((c) => c.id === category) : undefined;
+
+const posts = (await blogPosts(locale)).filter((e) => !category || e.data.category === category).map((e) => postCard(locale, e));
+const [featured, ...rest] = posts;
+const tabs = [{ label: t.all, href: nav.href }, ...nav.categories];
+const here = normalizePath(current?.href ?? nav.href);
+---
+
+<PageHero eyebrow={current ? t.eyebrow : t.eyebrow} title={current?.label ?? t.title} lede={t.lede} />
+
+<section class="blog" aria-label={current?.label ?? t.title}>
+  <div class="container">
+    <nav class="blog__tabs" aria-label={t.eyebrow}>
+      <ul>
+        {
+          tabs.map((tab) => (
+            <li>
+              <a href={tab.href} aria-current={normalizePath(tab.href) === here ? 'page' : undefined}>
+                {tab.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    {
+      posts.length === 0 ? (
+        <p class="blog__empty">{t.empty}</p>
+      ) : (
+        <>
+          <div class="blog__featured">
+            <PostCard post={featured} featured level={2} eager />
+          </div>
+          {rest.length > 0 && (
+            <ul class="blog__grid">
+              {rest.map((post) => (
+                <li data-reveal>
+                  <PostCard post={post} level={2} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )
+    }
+  </div>
+</section>
+
+<FinalCta locale={locale} />
+
+<style>
+  .blog {
+    padding-block-end: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .blog__tabs {
+    margin-block-end: clamp(4.8rem, 6vw, 8rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    ul {
+      display: inline-flex;
+      gap: 0.4rem;
+      padding: 0.4rem;
+      border-radius: 99rem;
+      background: var(--color-paper-300);
+    }
+
+    a {
+      display: block;
+      padding: 1.2rem 2.2rem;
+      border-radius: 99rem;
+      color: var(--color-midnight-1100);
+      font: 600 1.5rem/1 var(--font-heading);
+      white-space: nowrap;
+      text-decoration: none;
+      transition:
+        background-color var(--dur-normal) var(--ease-smooth),
+        color var(--dur-normal) var(--ease-smooth);
+
+      &:hover {
+        background: var(--color-paper-100);
+      }
+
+      &[aria-current='page'] {
+        background: var(--color-midnight-1100);
+        color: var(--color-paper-100);
+      }
+    }
+  }
+
+  .blog__featured {
+    padding-block-end: clamp(4.8rem, 6vw, 8rem);
+    border-block-end: 1px solid var(--color-paper-700);
+  }
+
+  .blog__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
+    gap: clamp(4.8rem, 5vw, 6.4rem) clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+  }
+
+  .blog__empty {
+    padding: 6.4rem 3.2rem;
+    border: 1px dashed var(--color-paper-800);
+    border-radius: 2.4rem;
+    color: var(--color-paper-1200);
+    font-size: 1.8rem;
+    text-align: center;
+  }
+</style>

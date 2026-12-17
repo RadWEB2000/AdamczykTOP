@@ -1,0 +1,232 @@
+---
+import type { NavColumn } from '@static/navigation';
+import Flag from '@ui/Flag.astro';
+import { ariaCurrent, blocksOf, spanOf } from '@funcs/nav-context';
+
+interface Props {
+  columns: NavColumn[];
+}
+
+const { columns } = Astro.props;
+const { pathname } = Astro.url;
+---
+
+<div class="cols" style={`--cols:${spanOf(columns)}`}>
+  {
+    columns.map((col, i) => (
+      <section class:list={['col', { 'col--span2': col.span === 2 }]} style={`--i:${i}`}>
+        {col.href ? (
+          <a class="col__eyebrow col__eyebrow--link" href={col.href}>
+            {col.title}
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" />
+            </svg>
+          </a>
+        ) : (
+          <span class="col__eyebrow">{col.title}</span>
+        )}
+
+        <div class="groups">
+          {blocksOf(col).map((group) => (
+            <div class="group">
+              {group.title &&
+                (group.href ? (
+                  <a class="group__title group__title--link" href={group.href}>
+                    {group.title}
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </a>
+                ) : (
+                  <span class="group__title">{group.title}</span>
+                ))}
+
+              {group.display === 'list' && (
+                <ul class="col__links" role="list">
+                  {group.links.map((link) => (
+                    <li>
+                      <a class="sublink" href={link.href} aria-current={ariaCurrent(pathname, link.href)}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {group.display === 'flags' && (
+                <ul class="flags" role="list">
+                  {group.links.map((link) => (
+                    <li>
+                      <a class="flag-card" href={link.href} aria-current={ariaCurrent(pathname, link.href)}>
+                        {link.flag && <Flag code={link.flag} />}
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {group.display === 'pills' && (
+                <ul class="pills" role="list">
+                  {group.links.map((link) => (
+                    <li>
+                      <a class="pill" href={link.href} aria-current={ariaCurrent(pathname, link.href)}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                  {group.more && (
+                    <li>
+                      <a class="pill pill--more" href={group.more.href}>
+                        {group.more.label}
+                        <svg viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M3 8h10M9 4l4 4-4 4" />
+                        </svg>
+                      </a>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .col--span2 {
+    grid-column: span 2;
+  }
+
+  /* ── Nagłówki-linki (kolumna, podgrupa) ── */
+  .col__eyebrow--link,
+  .group__title--link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 6px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    svg {
+      inline-size: 12px;
+      transition:
+        translate 0.35s var(--ease),
+        opacity 0.2s ease;
+    }
+
+    &:hover {
+      color: var(--accent);
+
+      svg {
+        opacity: 1;
+        translate: 3px 0;
+      }
+    }
+  }
+
+  .group__title--link svg {
+    opacity: 0.5;
+  }
+
+  /* ── Podgrupy ── */
+  .groups {
+    display: grid;
+    gap: 26px;
+    align-content: start;
+  }
+
+  .group {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+
+  .group__title {
+    justify-self: start;
+    color: var(--ink);
+    font: 600 1.4rem/1.2 var(--font-heading);
+  }
+
+  /* ── Państwa: karty z flagami w jednym rzędzie ── */
+  .flags {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .flag-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--ink);
+    font: 600 1.4rem/1.2 var(--font-heading);
+    text-decoration: none;
+    transition:
+      background 0.25s ease,
+      border-color 0.25s ease,
+      translate 0.35s var(--ease);
+
+    &:hover,
+    &[aria-current='page'] {
+      border-color: transparent;
+      background: var(--tint);
+      translate: 0 -2px;
+    }
+  }
+
+  /* ── Miasta, technologie: chmurka pigułek ── */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    font: 500 1.35rem/1 var(--font-heading);
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease;
+
+    &:hover,
+    &[aria-current='page'] {
+      border-color: transparent;
+      background: var(--color-midnight-1100);
+      color: var(--color-paper-100);
+    }
+
+    svg {
+      inline-size: 12px;
+    }
+  }
+
+  .pill--more {
+    border-style: dashed;
+    color: var(--accent);
+
+    &:hover {
+      background: var(--accent);
+    }
+  }
+</style>

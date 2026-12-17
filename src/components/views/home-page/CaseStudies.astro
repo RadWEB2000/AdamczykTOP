@@ -1,0 +1,66 @@
+---
+/**
+ * Case studies: siatka 2×2 kart (@cards/CaseCard) w rytmie „schodkowym”.
+ * Projekty: @static/case-studies (to samo źródło co lista /case-studies).
+ */
+import type { Locale } from '@configs/i18n';
+import { home } from '@static/pages/home';
+import { caseStudies } from '@static/case-studies';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import CaseCard from '@cards/CaseCard.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { cases } = home[locale];
+const items = caseStudies(locale).slice(0, 4);
+---
+
+<section class="cases" aria-labelledby="cases-title">
+  <div class="container">
+    <SectionHeading id="cases-title" eyebrow={cases.eyebrow} title={cases.title}>
+      <ArrowLink slot="action" href={cases.more.href} label={cases.more.label} />
+    </SectionHeading>
+
+    <ul class="cases__grid" role="list">
+      {
+        items.map((item) => (
+          <li class="cases__item" data-reveal>
+            <CaseCard item={item} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cases {
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+  }
+
+  .cases__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(4rem, 5vw, 6.4rem) 2.4rem;
+    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+  }
+
+  /* Rytm „schodkowy”: prawa kolumna przesunięta w dół. */
+  .cases__item:nth-child(even) {
+    margin-block-start: clamp(0rem, 8vw, 12rem);
+  }
+
+  @media (max-width: 900px) {
+    .cases__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cases__item:nth-child(even) {
+      margin-block-start: 0;
+    }
+  }
+</style>

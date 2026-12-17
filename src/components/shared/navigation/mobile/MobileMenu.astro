@@ -1,0 +1,267 @@
+---
+import type { Locale } from '@configs/i18n';
+import { navigation } from '@static/navigation';
+import { translations } from '@static/translations';
+import CTAButton from '@buttons/CTAButton.astro';
+import { ariaCurrent, isItemActive, pad, type LanguageLink } from '@funcs/nav-context';
+import MobileSubmenu from './MobileSubmenu.astro';
+
+interface Props {
+  locale: Locale;
+  languages: LanguageLink[];
+}
+
+const { locale, languages } = Astro.props;
+const nav = navigation[locale];
+const t = translations[locale].nav;
+const { pathname } = Astro.url;
+---
+
+<div class="mobile" id="nav-mobile" x-bind:class="{ 'is-open': mobileOpen }">
+  <nav aria-label={t.primary}>
+    <ul class="m-list" role="list">
+      {
+        nav.items.map((item, i) => {
+          const row = (
+            <a
+              class:list={['m-row', { 'is-active': isItemActive(pathname, nav.home, item) }]}
+              href={item.href}
+              aria-current={ariaCurrent(pathname, item.href)}
+            >
+              <span class="m-index">{pad(i)}</span>
+              {item.label}
+            </a>
+          );
+
+          if (item.type === 'link') {
+            return (
+              <li class="m-item" style={`--i:${i}`}>
+                {row}
+              </li>
+            );
+          }
+
+          /* Nazwa = link do huba, „+” = rozwija listę podstron. */
+          const subId = `nav-mobile-${item.id}`;
+          return (
+            <li class="m-item" style={`--i:${i}`}>
+              <div class="m-head">
+                {row}
+                <button
+                  class="m-plus"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={subId}
+                  aria-label={`${t.submenu}: ${item.label}`}
+                  x-bind:aria-expanded={`mobileSection === '${item.id}'`}
+                  x-on:click={`toggleSection('${item.id}')`}
+                />
+              </div>
+              <div class="m-sub" id={subId} x-bind:class={`{ 'is-open': mobileSection === '${item.id}' }`}>
+                <div class="m-sub__inner">
+                  <MobileSubmenu item={item} />
+                </div>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+
+  <div class="m-footer">
+    <ul class="m-langs" role="list" aria-label={t.language}>
+      {
+        languages.map((lang) => (
+          <li>
+            <a href={lang.href} hreflang={lang.code} lang={lang.code} aria-current={lang.current ? 'true' : undefined}>
+              {lang.code.toUpperCase()}
+              <span>{lang.label}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <CTAButton href={nav.contact} label={t.cta} size="lg" block />
+  </div>
+</div>
+
+<style>
+  .mobile {
+    position: fixed;
+    inset: calc(var(--edge) + var(--bar-h) + 8px) var(--edge) var(--edge);
+    display: flex;
+    flex-direction: column;
+    padding: 8px 8px 12px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 40px 80px -40px rgb(18 21 39 / 0.5);
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    visibility: hidden;
+    opacity: 0;
+    clip-path: inset(0 0 100% 0 round var(--radius));
+    transition:
+      clip-path 0.6s var(--ease),
+      opacity 0.3s ease,
+      visibility 0s linear 0.6s;
+
+    &.is-open {
+      visibility: visible;
+      opacity: 1;
+      clip-path: inset(0 0 0 0 round var(--radius));
+      transition-delay: 0s;
+    }
+  }
+
+  .m-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .m-item {
+    border-bottom: 1px solid var(--line);
+
+    .is-open & {
+      animation: nav-rise 0.55s var(--ease) both;
+      animation-delay: calc(var(--i) * 40ms + 120ms);
+    }
+  }
+
+  .m-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 6px;
+
+    .m-row {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  .m-row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    inline-size: 100%;
+    padding: 18px 10px;
+    color: var(--ink);
+    font: 600 clamp(2.4rem, 6.5vw, 3.6rem)/1 var(--font-display);
+    letter-spacing: -0.04em;
+    text-decoration: none;
+
+    &.is-active {
+      color: var(--accent);
+    }
+  }
+
+  .m-index {
+    color: var(--accent);
+    font: 500 1.2rem/1 var(--font-regular);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    translate: 0 -0.5em;
+  }
+
+  .m-plus {
+    position: relative;
+    flex: none;
+    inline-size: 40px;
+    block-size: 40px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition:
+      rotate 0.4s var(--ease),
+      background 0.3s ease;
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 50% 9px auto;
+      block-size: 1.5px;
+      background: var(--ink);
+      translate: 0 -50%;
+    }
+
+    &::after {
+      rotate: 90deg;
+    }
+
+    &[aria-expanded='true'] {
+      rotate: 45deg;
+      background: var(--tint);
+    }
+  }
+
+  /* Akordeon: wysokość animowana przez grid-template-rows 0fr → 1fr. */
+  .m-sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.5s var(--ease),
+      visibility 0s linear 0.5s;
+
+    &.is-open {
+      grid-template-rows: 1fr;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+  }
+
+  .m-sub__inner {
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .m-footer {
+    display: grid;
+    gap: 12px;
+    margin-top: auto;
+    padding: 24px 2px 0;
+  }
+
+  .m-langs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    a {
+      display: grid;
+      gap: 4px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      font: 600 1.4rem/1 var(--font-regular);
+      text-decoration: none;
+
+      span {
+        color: var(--muted);
+        font: 400 1.2rem/1 var(--font-regular);
+      }
+
+      &[aria-current] {
+        border-color: var(--accent);
+        background: var(--color-electric-100);
+      }
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .mobile {
+      display: none;
+    }
+  }
+</style>

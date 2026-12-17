@@ -1,0 +1,190 @@
+---
+/**
+ * /uslugi: każdy obszar usług jako blok – numer, nazwa, wstęp i link do huba (przyklejone z lewej)
+ * oraz lista podusług z krótkimi opisami (z prawej). Teksty: @static/pages/services.
+ */
+import type { Locale } from '@configs/i18n';
+import { megaItem, pad } from '@funcs/nav-context';
+import { servicesCopy } from '@static/pages/services';
+import ArrowLink from '@buttons/ArrowLink.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = servicesCopy[locale];
+const hubs = megaItem(locale, 'services').columns;
+---
+
+<section class="overview" aria-label={megaItem(locale, 'services').label}>
+  <div class="container">
+    {
+      hubs.map((hub, i) => (
+        <article class="hub" aria-labelledby={`hub-${i}`}>
+          <div class="hub__head">
+            <span class="hub__index">{pad(i)}</span>
+            <h2 class="hub__title" id={`hub-${i}`}>
+              {hub.href ? <a href={hub.href}>{hub.title}</a> : hub.title}
+            </h2>
+            <p class="hub__intro">{t.hubs[i]?.intro[0] ?? hub.description}</p>
+            {hub.href && <ArrowLink href={hub.href} label={t.index.hubCta} />}
+          </div>
+          <ul class="hub__subs" role="list">
+            {hub.links.map((link, j) => (
+              <li>
+                <a class="sub" href={link.href}>
+                  <span class="sub__name">{link.label}</span>
+                  <span class="sub__desc">{t.hubs[i]?.subs[j] ?? ''}</span>
+                  <span class="sub__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 16 16">
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .overview {
+    padding-block: 0 clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .hub {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 3.2rem 6.4rem;
+    padding-block: clamp(4.8rem, 6vw, 8rem);
+    border-block-start: 1px solid var(--color-paper-700);
+  }
+
+  .hub__head {
+    position: sticky;
+    top: 12rem;
+    align-self: start;
+    display: grid;
+    justify-items: start;
+    gap: 2rem;
+  }
+
+  .hub__index {
+    color: var(--color-electric-700);
+    font: 600 1.4rem/1 var(--font-heading);
+    letter-spacing: 0.1em;
+  }
+
+  .hub__title {
+    font-family: var(--font-display);
+    font-size: clamp(3.6rem, 2rem + 3vw, 6.4rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+
+    a {
+      color: var(--color-midnight-1100);
+      text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+      transition: background-size 0.5s var(--ease-smooth);
+
+      &:hover {
+        background-size: 100% 2px;
+      }
+    }
+  }
+
+  .hub__intro {
+    max-inline-size: 46ch;
+    color: var(--color-paper-1200);
+    font-size: 1.7rem;
+    line-height: 1.6;
+  }
+
+  .hub__subs {
+    display: grid;
+  }
+
+  .sub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.8rem 2.4rem;
+    padding-block: 2.4rem;
+    border-block-end: 1px solid var(--color-paper-700);
+    color: var(--color-midnight-1100);
+    text-decoration: none;
+
+    li:first-child & {
+      padding-block-start: 0.4rem;
+    }
+  }
+
+  .sub__name {
+    font: 700 clamp(2.2rem, 1.8rem + 0.6vw, 2.8rem) / 1.1 var(--font-display);
+    letter-spacing: -0.03em;
+    transition: color var(--dur-normal) var(--ease-smooth);
+  }
+
+  .sub__desc {
+    grid-column: 1;
+    max-inline-size: 56ch;
+    color: var(--color-paper-1200);
+    font-size: 1.6rem;
+    line-height: 1.55;
+  }
+
+  .sub__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    inline-size: 4.4rem;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-paper-700);
+    border-radius: 50%;
+    transition:
+      translate 0.45s var(--ease-smooth),
+      background-color 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+
+    svg {
+      inline-size: 1.6rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  @media (hover: hover) {
+    .sub:hover {
+      .sub__name {
+        color: var(--color-electric-700);
+      }
+
+      .sub__arrow {
+        translate: 0.6rem 0;
+        border-color: var(--color-electric-700);
+        background: var(--color-electric-700);
+        color: #fff;
+      }
+    }
+  }
+
+  @media (max-width: 900px) {
+    .hub {
+      grid-template-columns: 1fr;
+    }
+
+    .hub__head {
+      position: static;
+    }
+  }
+</style>

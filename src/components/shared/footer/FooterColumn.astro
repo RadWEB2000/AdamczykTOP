@@ -1,0 +1,58 @@
+---
+/** Kolumna linków stopki: nagłówek (opcjonalnie link do huba) + lista z podkreśleniem „wjeżdżającym” od lewej. */
+import type { NavLink } from '@static/navigation';
+
+interface Props {
+  title: string;
+  href?: string;
+  links: NavLink[];
+}
+
+const { title, href, links } = Astro.props;
+---
+
+<div class="fcol">
+  <p class="fcol__heading">
+    {href ? <a href={href}>{title}</a> : title}
+  </p>
+  <ul role="list">
+    {
+      links.map((link) => (
+        <li>
+          <a class="fcol__link" href={link.href}>
+            <span>{link.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  ul {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .fcol__link {
+    display: inline-block;
+    padding-block: 0.6rem;
+    font: 500 1.5rem/1.3 var(--font-heading);
+
+    span {
+      background: linear-gradient(currentColor 0 0) left bottom / 0 1px no-repeat;
+      transition:
+        background-size 0.5s var(--ease-smooth),
+        color 0.3s ease;
+    }
+
+    &:is(:hover, :focus-visible) span {
+      background-size: 100% 1px;
+      color: var(--color-lavender-300);
+    }
+  }
+
+  .fcol__heading a:is(:hover, :focus-visible) {
+    color: var(--color-paper-100);
+  }
+</style>

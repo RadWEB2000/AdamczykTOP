@@ -1,0 +1,27 @@
+@layer base {
+    html {
+        background-color: color-mix(in srgb, var(--color-paper-100) 45%, var(--color-paper-200));
+        color:var(--color-paper-1700);
+        font-family: var(--font-regular);
+        font-width: 100%;
+    }
+
+    h1,h2,h3,h4 {
+        font-family: var(--font-heading);
+    }
+
+    /*
+     * Pasek przewijania: standardowe właściwości (Chrome 121+, Firefox, Safari 18.2+).
+     * Stała rynna – treść nie przeskakuje, gdy strona zmienia wysokość (np. stopka odsłaniana, filtry).
+     * Uwaga: same reguły ::-webkit-scrollbar bez koloru suwaka dawały niewidoczny suwak.
+     */
+    html {
+        scrollbar-color: var(--color-paper-900) transparent;
+        scrollbar-gutter: stable;
+    }
+
+    /* przy stopce (granat) – ciemna rynna, żeby obok stopki nie było jasnego pasa (@funcs/sticky-footer) */
+    html[data-footer-visible] {
+        scrollbar-color: var(--color-midnight-700) var(--color-midnight-1100);
+    }
+}

@@ -1,0 +1,22 @@
+@layer animations {
+  :root {
+    /* ===== DURATION ===== */
+    --dur-instant: 75ms;
+    --dur-fast: 150ms;
+    --dur-normal: 300ms;
+    --dur-slow: 500ms;
+    --dur-slower: 800ms;
+    /* ===== EASING ===== */
+    --ease-linear: linear;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    /* ===== TRANSITION PRESETS ===== */
+    --tr-fast: var(--dur-fast) var(--ease-out);
+    --tr-normal: var(--dur-normal) var(--ease-in-out);
+    --tr-slow: var(--dur-slow) var(--ease-smooth);
+    --tr-spring: var(--dur-slow) var(--ease-spring);
+  }
+}

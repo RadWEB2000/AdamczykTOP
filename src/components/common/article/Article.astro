@@ -1,0 +1,181 @@
+---
+/**
+ * Artykuł ze spisem treści: przyklejony spis z nagłówków H2 po lewej (aktywna sekcja podświetlona),
+ * treść (.prose) po prawej. Przy jednym nagłówku albo bez nich – sama treść, wyśrodkowana.
+ * Wspólny dla wpisów bloga, stron usług / specjalizacji (kolekcja `pages`) i case studies.
+ */
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  /** Nazwa spisu treści, np. „Spis treści”. */
+  tocLabel: string;
+  /** Etykieta nad spisem (np. „O projekcie”) – opcjonalna. */
+  label?: string;
+  class?: string;
+}
+
+const { headings, tocLabel, label, class: className } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2);
+const hasToc = toc.length > 1;
+const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<div class:list={['article-layout', { 'article-layout--toc': hasToc || label }, className]}>
+  {
+    (hasToc || label) && (
+      <aside class="article-layout__aside">
+        {label && <p class="article-layout__label">{label}</p>}
+        {hasToc && (
+          <nav class="toc" aria-labelledby={id} data-toc>
+            <p class="toc__title" id={id}>
+              {tocLabel}
+            </p>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </aside>
+    )
+  }
+  <div class="article-layout__body prose">
+    <slot />
+  </div>
+</div>
+
+<script>
+  /* Spis treści: podświetla sekcję, którą właśnie czytasz. */
+  document.querySelectorAll<HTMLElement>('[data-toc]').forEach((toc) => {
+    const links = [...toc.querySelectorAll<HTMLAnchorElement>('a')];
+    const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    if (!targets.some(Boolean)) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // ostatni nagłówek, który minął 35% wysokości okna
+      const passed = targets.filter((t) => t && t.getBoundingClientRect().top <= innerHeight * 0.35);
+      const active = passed[passed.length - 1] ?? targets[0];
+      links.forEach((a, i) => (targets[i] === active ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+    update();
+  });
+</script>
+
+<style>
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 72rem);
+    justify-content: center;
+  }
+
+  .article-layout--toc {
+    grid-template-columns: minmax(0, 28rem) minmax(0, 76rem);
+    justify-content: space-between;
+    gap: 6.4rem;
+  }
+
+  .article-layout__aside {
+    position: sticky;
+    top: 12rem;
+    align-self: start;
+    display: grid;
+    gap: 3.2rem;
+    max-block-size: calc(100dvh - 14rem);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .article-layout__label {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-electric-700);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      inline-size: 2.4rem;
+      block-size: 1px;
+      background: currentColor;
+    }
+  }
+
+  .toc {
+    padding-block-start: 0.4rem;
+
+    ol {
+      display: grid;
+      gap: 0.2rem;
+      border-inline-start: 1px solid var(--color-paper-700);
+    }
+
+    a {
+      position: relative;
+      display: block;
+      padding: 0.8rem 0 0.8rem 2rem;
+      color: var(--color-paper-1200);
+      font-size: 1.5rem;
+      line-height: 1.4;
+      text-decoration: none;
+      transition: color var(--dur-normal) var(--ease-smooth);
+
+      &::before {
+        position: absolute;
+        inset: 0 auto 0 -1px;
+        inline-size: 2px;
+        background: var(--color-electric-700);
+        scale: 1 0;
+        transition: scale 0.4s var(--ease-smooth);
+        content: '';
+      }
+
+      &:hover,
+      &[aria-current] {
+        color: var(--color-midnight-1100);
+      }
+
+      &[aria-current]::before {
+        scale: 1 1;
+      }
+    }
+  }
+
+  .toc__title {
+    margin-block-end: 1.6rem;
+    color: var(--color-midnight-1100);
+    font: 600 1.3rem/1 var(--font-heading);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .article-layout__body {
+    min-inline-size: 0;
+
+    :global(h2) {
+      scroll-margin-top: 10rem;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    .article-layout--toc {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4rem;
+    }
+
+    .article-layout__aside {
+      position: static;
+      max-block-size: none;
+      overflow: visible;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+/**
+ * Logo platformy / technologii (src/assets/logos/<slug>.svg), jednokolorowe (currentColor).
+ * Źródła: Simple Icons (CC0), IdoSell i RedCart – pliki z oficjalnych stron (znaki towarowe właścicieli).
+ * Brak pliku = monogram z nazwy.
+ */
+interface Props {
+  slug: string;
+  label: string;
+  class?: string;
+}
+
+const { slug, label, class: className } = Astro.props;
+
+const files = import.meta.glob<string>('/src/assets/logos/*.svg', { query: '?raw', import: 'default', eager: true });
+const raw = files[`/src/assets/logos/${slug}.svg`];
+
+/** Ujednolicenie SVG: bez tytułu i stałych wymiarów, kolory → currentColor. */
+const svg = raw
+  ?.replace(/<\?xml[^>]*>/, '')
+  .replace(/<title>.*?<\/title>/s, '')
+  .replace(/\s(width|height|role)="[^"]*"/g, '')
+  .replace(/fill="(?!none)[^"]*"/g, 'fill="currentColor"')
+  .replace(/\sid="[^"]*"/g, '')
+  .replace(/clip-path="url\([^)]*\)"/g, '')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
+
+const wide = raw ? (() => {
+  const box = raw.match(/viewBox="([\d.\s-]+)"/)?.[1].trim().split(/\s+/).map(Number);
+  return box ? box[2] / box[3] > 1.8 : false;
+})() : false;
+
+const monogram = label.replace(/[^A-Za-z]/g, '').slice(0, 2);
+---
+
+<span class:list={['tlogo', { 'tlogo--wide': wide, 'tlogo--mono': !svg }, className]} title={label}>
+  {svg ? <Fragment set:html={svg} /> : <span aria-hidden="true">{monogram}</span>}
+</span>
+
+<style>
+  .tlogo {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--logo-size, 3.6rem);
+    aspect-ratio: 1;
+    color: var(--logo-color, currentColor);
+
+    :global(svg) {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  .tlogo--wide {
+    aspect-ratio: auto;
+    inline-size: calc(var(--logo-size, 3.6rem) * 2.6);
+    block-size: var(--logo-size, 3.6rem);
+
+    :global(svg) {
+      block-size: auto;
+    }
+  }
+
+  .tlogo--mono span {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 1.5px solid currentColor;
+    border-radius: 28%;
+    font: 700 calc(var(--logo-size, 3.6rem) * 0.38) / 1 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+</style>

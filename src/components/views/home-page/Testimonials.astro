@@ -1,0 +1,236 @@
+---
+/**
+ * Opinie: pas kart z portretami. Pionowy scroll przesuwa je w poziomie (sekcja przypięta do ekranu),
+ * a po ostatniej karcie strona przewija się dalej. Logika: @funcs/horizontal-scroll.
+ * Bez JS lub przy ograniczeniu ruchu: zwykły poziomy scroll ze snapem.
+ * TODO: brakujące treści opinii – w data/static/pages/home.ts (pole `quote`).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Locale } from '@configs/i18n';
+import { home, type PortraitImage } from '@static/pages/home';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import aleksandra from '@img/testimonials/aleksandra-sniezek-portrait.webp';
+import damian from '@img/testimonials/damian-galan-portrait.webp';
+import irena from '@img/testimonials/irena-politowska-portrait.webp';
+import michal from '@img/testimonials/michal-nowak-portrait.webp';
+import pawel from '@img/testimonials/pawel-barton-portrait.webp';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { testimonials } = home[locale];
+
+const photos: Record<PortraitImage, ImageMetadata> = {
+  'aleksandra-sniezek': aleksandra,
+  'damian-galan': damian,
+  'irena-politowska': irena,
+  'michal-nowak': michal,
+  'pawel-barton': pawel,
+};
+---
+
+<section class="reviews" aria-labelledby="reviews-title" data-hscroll>
+  <div class="reviews__panel">
+    <div class="container">
+      <SectionHeading id="reviews-title" eyebrow={testimonials.eyebrow} title={testimonials.title}>
+        <div slot="action" class="reviews__progress" aria-hidden="true"><span></span></div>
+      </SectionHeading>
+    </div>
+
+    <ul class="reviews__track" tabindex="0" aria-labelledby="reviews-title" data-hscroll-track>
+      {
+        testimonials.items.map((person) => (
+          <li class="review">
+            <figure class="review__card">
+              <Image
+                class="review__photo"
+                src={photos[person.photo]}
+                alt=""
+                widths={[400, 640]}
+                sizes="(min-width: 900px) 30vw, 80vw"
+                loading="lazy"
+              />
+              <div class="review__body">
+                <svg class="review__mark" viewBox="0 0 32 26" aria-hidden="true">
+                  <path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z" />
+                </svg>
+                <blockquote class:list={['review__quote', { 'review__quote--pending': !person.quote }]}>
+                  <p>{person.quote ?? testimonials.pending}</p>
+                </blockquote>
+                <figcaption class="review__author">
+                  <strong>{person.name}</strong>
+                  {person.role && <span>{person.role}</span>}
+                </figcaption>
+              </div>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { initHorizontalScroll } from '@funcs/horizontal-scroll';
+
+  document.querySelectorAll<HTMLElement>('[data-hscroll]').forEach((section) => initHorizontalScroll(section));
+</script>
+
+<style>
+  .reviews {
+    padding-block: clamp(9.6rem, 12vw, 16rem);
+    overflow: clip;
+  }
+
+  /*
+   * Tryb „scroll pionowy → poziomy” (włącza go @funcs/horizontal-scroll).
+   * Sekcja jest wyższa o długość toru, panel stoi przyklejony do ekranu, tor jedzie w lewo.
+   */
+  .reviews:global(.is-hscroll) {
+    block-size: calc(100svh + var(--hscroll-len, 0px));
+    padding-block: 0;
+
+    .reviews__panel {
+      position: sticky;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      block-size: 100svh;
+      padding-block: calc(64px + 3.2rem) 3.2rem;
+    }
+
+    .reviews__track {
+      /* karty skalują się do wysokości ekranu, żeby cały panel się mieścił */
+      grid-auto-columns: min(clamp(28rem, 30vw, 42rem), calc((100svh - 40rem) * 0.8));
+      overflow: visible;
+      scroll-snap-type: none;
+      will-change: translate;
+    }
+
+    .reviews__progress {
+      display: block;
+    }
+  }
+
+  /* Pasek postępu przy nagłówku */
+  .reviews__progress {
+    display: none;
+    inline-size: clamp(12rem, 16vw, 22rem);
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--color-paper-600);
+    overflow: hidden;
+
+    span {
+      display: block;
+      block-size: 100%;
+      background: var(--color-electric-700);
+      transform-origin: left;
+      scale: var(--hscroll-progress, 0) 1;
+    }
+  }
+
+  /* position: relative – punkt odniesienia dla offsetLeft kart (pomiar w horizontal-scroll) */
+  .reviews__track {
+    --gutter: clamp(1.6rem, 4vw, 4.8rem);
+    --offset: max(var(--gutter), calc((100vw - 144rem) / 2));
+
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(28rem, 30vw, 42rem);
+    gap: 1.6rem;
+    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+    padding-inline: var(--offset);
+    padding-block-end: 2.4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--offset);
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-paper-800) transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-600);
+      outline-offset: -2px;
+    }
+  }
+
+  .review {
+    scroll-snap-align: start;
+  }
+
+  .review__card {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    block-size: 100%;
+    margin: 0;
+    border-radius: 2.4rem;
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+  }
+
+  .review__photo {
+    display: block;
+    grid-area: 1 / 1;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+    transition:
+      filter 0.6s ease,
+      scale 0.9s var(--ease-smooth);
+
+    .review:hover & {
+      filter: grayscale(0);
+      scale: 1.03;
+    }
+  }
+
+  .review__body {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    display: grid;
+    gap: 1.6rem;
+    padding: 8rem 2.4rem 2.4rem;
+    background: linear-gradient(180deg, transparent, rgb(18 21 39 / 0.85) 40%, var(--color-midnight-1100));
+  }
+
+  .review__mark {
+    inline-size: 2.4rem;
+    fill: var(--color-electric-500);
+  }
+
+  .review__quote {
+    font: 500 1.7rem/1.5 var(--font-heading);
+  }
+
+  .review__quote--pending {
+    color: var(--color-midnight-400);
+    font-style: italic;
+  }
+
+  .review__author {
+    display: grid;
+    gap: 0.4rem;
+    padding-block-start: 1.6rem;
+    border-block-start: 1px solid rgb(255 255 255 / 0.14);
+
+    strong {
+      font: 600 1.6rem/1.2 var(--font-heading);
+    }
+
+    span {
+      color: var(--color-midnight-400);
+      font-size: 1.4rem;
+      line-height: 1.3;
+    }
+  }
+</style>
