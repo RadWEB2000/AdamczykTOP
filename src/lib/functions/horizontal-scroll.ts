@@ -12,7 +12,8 @@ export function initHorizontalScroll(section: HTMLElement): () => void {
     const track = section.querySelector<HTMLElement>('[data-hscroll-track]');
     if (!track) return () => {};
 
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    // Na niewysokich ekranach przypięty panel mógłby zasłonić podpisy pod cytatami.
+    const nativeScroll = matchMedia('(prefers-reduced-motion: reduce), (max-height: 759px), (max-width: 720px)');
     let length = 0;
     let frame = 0;
 
@@ -30,7 +31,9 @@ export function initHorizontalScroll(section: HTMLElement): () => void {
     };
 
     const measure = () => {
-        if (reduced.matches) {
+        if (nativeScroll.matches) {
+            cancelAnimationFrame(frame);
+            frame = 0;
             section.classList.remove('is-hscroll');
             section.style.removeProperty('--hscroll-len');
             track.style.translate = '';
@@ -49,12 +52,12 @@ export function initHorizontalScroll(section: HTMLElement): () => void {
 
     const observer = new ResizeObserver(measure);
     observer.observe(track);
-    reduced.addEventListener('change', measure);
+    nativeScroll.addEventListener('change', measure);
     measure();
 
     return () => {
         observer.disconnect();
-        reduced.removeEventListener('change', measure);
+        nativeScroll.removeEventListener('change', measure);
         window.removeEventListener('scroll', onScroll);
         cancelAnimationFrame(frame);
     };

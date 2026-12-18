@@ -17,7 +17,7 @@ interface Props {
 
 const { locale, slug } = Astro.props;
 const t = caseStudiesPage[locale].detail;
-const all = caseStudies(locale);
+const all = caseStudies(locale).filter((item) => item.expanded);
 const at = all.findIndex((c) => c.slug === slug);
 const items = [...all.slice(at + 1), ...all.slice(0, at)];
 ---

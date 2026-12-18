@@ -3,7 +3,7 @@ import type { FlagCode } from '@static/navigation';
 
 /*
  * Teksty stron lokalizacji (PL / EN / ES): mapa z listą miast na stronach państw i treść stron miast.
- * Znaczniki: {city}, {region}, {unit}, {country}, {pop}, {capital}, {km}, {near}, {n}.
+ * Odmiana nazw i przykłady lokalne: locations/pl-city-forms.ts.
  * Dłuższy opis państwa: src/content/pages/<język>/<adres strony państwa>.md (kolekcja `pages`).
  */
 
@@ -14,25 +14,29 @@ export interface LocationsText {
         search: string;
         all: string;
         sort: string;
-        sortPop: string;
+        sortDefault: string;
         sortAlpha: string;
         reset: string;
         count: string;
         empty: string;
-        population: string;
         mapLabel: string;
     };
     /** Nazwa regionu i jednostki 2. rzędu w danym kraju. */
-    levels: Record<FlagCode, { region: string; unit: string; noUnit: string; capital: string }>;
+    levels: Record<FlagCode, { region: string; unit: string }>;
     city: {
         eyebrow: string;
-        facts: { population: string; region: string; unit: string; distance: string; capitalHere: string; km: string };
+        facts: { country: string; municipality: string; km: string };
+        servicesTitle: string;
+        servicesLede: string;
+        services: [label: string, description: string][];
+        faq: [question: string, answer: string][];
         photo: string;
         nearTitle: string;
         nearLede: string;
         /** Akapity artykułu miasta: [nagłówek, akapity][] */
         article: [string, string[]][];
     };
+    cases: { country: string; city: string; nearby: string; general: string };
     countryName: Record<FlagCode, string>;
 }
 
@@ -43,48 +47,65 @@ const pl: LocationsText = {
         search: 'Szukaj miasta',
         all: 'Wszystkie',
         sort: 'Sortuj',
-        sortPop: 'Wg liczby mieszkańców',
+        sortDefault: 'Domyślnie',
         sortAlpha: 'Alfabetycznie',
         reset: 'Wyczyść filtry',
         count: 'Miasta: {n}',
         empty: 'Brak miast dla wybranych filtrów.',
-        population: 'mieszkańców',
         mapLabel: 'Mapa: {country}',
     },
     levels: {
-        pl: { region: 'Województwo', unit: 'Powiat', noUnit: 'Miasto na prawach powiatu', capital: 'Warszawa' },
-        es: { region: 'Wspólnota autonomiczna', unit: 'Prowincja', noUnit: '—', capital: 'Madryt' },
-        us: { region: 'Stan', unit: 'Hrabstwo', noUnit: 'Miasto-hrabstwo', capital: 'Waszyngton' },
+        pl: { region: 'Województwo', unit: 'Powiat' },
+        es: { region: 'Wspólnota autonomiczna', unit: 'Prowincja' },
+        us: { region: 'Stan', unit: 'Hrabstwo' },
     },
     city: {
         eyebrow: 'Miasto · {region}',
-        facts: { population: 'Mieszkańcy', region: 'Region', unit: 'Jednostka', distance: 'Od stolicy', capitalHere: 'Stolica kraju', km: '{km} km' },
+        facts: { country: 'Kraj', municipality: 'Gmina', km: '{km} km' },
         photo: 'Fot. {author}, {license}, Wikimedia Commons',
         nearTitle: 'Miasta w okolicy',
-        nearLede: 'Najbliższe miasta, w których również prowadzę działania SEO — z odległością w linii prostej.',
+        nearLede: 'Sprawdź ofertę SEO w innych miastach. Odległości podaję w linii prostej.',
+        servicesTitle: 'Pozycjonowanie stron firm {market}',
+        servicesLede: 'Prowadzisz punkt usługowy {inCity} czy dojeżdżasz do klientów? Od tego zależy, jakie frazy wybiorę, co pokażę w Mapach Google i jak opiszę Twoją ofertę.',
+        services: [
+            ['Pozycjonowanie lokalne', 'Dobieram frazy do usług, których klienci szukają {inCity}. Uzupełniam Profil Firmy w Google o kategorie, ofertę i obszar obsługi.'],
+            ['Audyt lokalnego SEO', 'Sprawdzam, czy klient korzystający z telefonu trafi z mapy na stronę właściwej usługi, znajdzie godziny otwarcia i od razu zadzwoni.'],
+            ['Analiza konkurencji', 'Sprawdzam, które firmy {fromCity} wyprzedzają Cię w Mapach Google i w wyszukiwarce. Porównuję ich wizytówki i opisy usług z Twoimi.'],
+            ['Strony usługowe', 'Opisuję zakres prac, sposób wyceny i zasady dojazdu. {serviceExample}'],
+            ['Techniczne SEO', 'Porządkuję linki do podstron oddziałów. W danych strukturalnych każdego punktu uwzględniam jego adres, telefon i godziny otwarcia.'],
+            ['Linki lokalne', 'Szukam branżowych i regionalnych serwisów, które czytają Twoi klienci. Sprawdzam też, czy lokalne wzmianki o firmie prowadzą do właściwej strony.'],
+        ],
+        faq: [
+            ['Od czego zacząć pozycjonowanie lokalne {inCity}?', 'Najpierw ustalam, które usługi chcesz promować i skąd klienci mogą do Ciebie dotrzeć. Sprawdzam, co widzą w Google po wpisaniu nazwy usługi, a potem porównuję wyniki z Twoją stroną i wizytówką.'],
+            ['Czy mogę pozyskiwać klientów {fromCity}, jeśli świadczę usługi z dojazdem?', 'Tak. Na stronie opisuję, gdzie realizujesz zlecenia, ile kosztuje dojazd i jak zarezerwować termin. W Profilu Firmy w Google ustawiam faktyczny obszar obsługi.'],
+            ['Czy każda dzielnica potrzebuje osobnej podstrony?', 'Zwykle wystarczy jedna dobra strona usługi. Osobną podstronę proponuję, gdy klient znajdzie na niej coś przydatnego, na przykład ofertę konkretnego oddziału, jego grafik i wskazówki dojazdu.'],
+            ['Jak sprawdzisz, czy lokalne SEO przynosi zapytania?', 'Porównuję kliknięcia numeru telefonu, wysłane formularze i wyznaczenia trasy z liczbą zapytań, które rzeczywiście odbierasz. Wspólnie oceniamy, z których miejsc trafiają do Ciebie klienci.'],
+        ],
         article: [
             [
-                'Pozycjonowanie lokalne: {city}',
+                'Jak klienci szukają usług {inCity}?',
                 [
-                    '{city} to {popWords} mieszkańców i rynek, na którym klienci coraz częściej zaczynają od telefonu: „usługa + {city}”, „blisko mnie”, mapa Google. Wygrywają firmy, które mają dopracowaną wizytówkę, osobną stronę dla każdej usługi i lokalizacji oraz opinie, które odpowiadają na realne pytania klientów.',
-                    'Strategię dla firm z miasta {city} układam pod konkretną dzielnicę i promień dojazdu, a nie pod cały region ({region}). Dzięki temu budżet trafia tam, gdzie są klienci, którzy mogą do Ciebie przyjść albo zamówić usługę.',
+                    '{example}',
+                    'Dlatego osobno sprawdzam wyniki dla samej usługi i dla zapytań z nazwą miasta lub dzielnicy. Porównuję firmy widoczne na mapie z tymi, które pojawiają się w wynikach pod nią. To pomaga ustalić, czy zacząć od wizytówki, czy od rozbudowy konkretnej podstrony.',
                 ],
             ],
             [
-                'Co robię dla firm z miasta {city}',
+                'Od Map Google do pierwszego telefonu',
                 [
-                    'Zaczynam od audytu widoczności lokalnej: wizytówka Google, spójność danych NAP w katalogach, strony lokalne i konkurencja w wynikach mapy. Potem wdrażam poprawki techniczne, dane strukturalne LocalBusiness, treści pod frazy z nazwą miasta i dzielnic oraz linki z lokalnych serwisów.',
-                    'Pracuję zdalnie — spotkania odbywają się online, a raporty dostajesz w formie konkretnej listy zmian i ich efektów.',
+                    'Klient, który wybiera firmę {inCity}, często ma już otwartych kilka ofert. Na telefonie powinien od razu zobaczyć, czy wykonujesz potrzebną usługę, kiedy możesz ją zrealizować i jak zapytać o cenę.',
+                    'Łączę wizytówkę z odpowiednią stroną placówki. Jeśli masz kilka punktów, każdy dostaje własne dane kontaktowe, godziny otwarcia i opis dojazdu. Klient może od razu wybrać właściwy numer.',
                 ],
             ],
             [
-                'Okolice i dojazd klientów',
+                'Kiedy rozszerzyć pozycjonowanie na okolicę?',
                 [
-                    'Wiele firm z miasta {city} obsługuje też okoliczne miejscowości: {near}. Dla każdej z nich warto rozważyć osobną podstronę z realnymi informacjami — obszarem dojazdu, realizacjami i opiniami klientów stamtąd.',
+                    '{reach}',
+                    'Zanim zaproponuję kolejne podstrony, sprawdzam, skąd przychodzą zapytania i które z nich kończą się zleceniem. Jeśli o opłacalności decyduje koszt dojazdu, warto już w ofercie podać stawki dla poszczególnych stref.',
                 ],
             ],
         ],
     },
+    cases: { country: 'Realizacje w tym kraju', city: 'Realizacje w tym mieście', nearby: 'Realizacje w okolicy', general: 'Wybrane realizacje' },
     countryName: { pl: 'Polska', es: 'Hiszpania', us: 'USA' },
 };
 
@@ -95,30 +116,45 @@ const en: LocationsText = {
         search: 'Search cities',
         all: 'All',
         sort: 'Sort',
-        sortPop: 'By population',
+        sortDefault: 'Default',
         sortAlpha: 'Alphabetically',
         reset: 'Clear filters',
         count: 'Cities: {n}',
         empty: 'No cities match the selected filters.',
-        population: 'residents',
         mapLabel: 'Map: {country}',
     },
     levels: {
-        pl: { region: 'Voivodeship', unit: 'County', noUnit: 'City with county rights', capital: 'Warsaw' },
-        es: { region: 'Autonomous community', unit: 'Province', noUnit: '—', capital: 'Madrid' },
-        us: { region: 'State', unit: 'County', noUnit: 'Independent / consolidated city', capital: 'Washington, D.C.' },
+        pl: { region: 'Voivodeship', unit: 'County' },
+        es: { region: 'Autonomous community', unit: 'Province' },
+        us: { region: 'State', unit: 'County' },
     },
     city: {
         eyebrow: 'City · {region}',
-        facts: { population: 'Population', region: 'Region', unit: 'Admin unit', distance: 'From the capital', capitalHere: 'National capital', km: '{km} km' },
+        facts: { country: 'Country', municipality: 'Municipality', km: '{km} km' },
         photo: 'Photo: {author}, {license}, Wikimedia Commons',
         nearTitle: 'Nearby cities',
-        nearLede: 'The closest cities where I also run SEO — with straight-line distance.',
+        nearLede: 'Explore local SEO services in nearby cities. Distances are measured in a straight line.',
+        servicesTitle: 'Local SEO services for businesses in {city}',
+        servicesLede: 'Whether customers visit your location or you travel to them, I tailor your website and Google Business Profile to the area you serve.',
+        services: [
+            ['Local SEO', 'I match searches in {city} to your services and update your Google Business Profile categories, hours and service area.'],
+            ['Local SEO audit', 'I follow the path from a mobile search to a call or booking and flag broken links, conflicting details and missing information.'],
+            ['Competitor analysis', 'I compare the businesses showing up on Google Maps in {city} with the sites ranking for the same services.'],
+            ['Service pages', 'I explain what each service covers, how pricing works and where customers can visit you or book a callout.'],
+            ['Technical SEO', 'I connect branch pages and check structured data for each location, including its address, hours and phone number.'],
+            ['Local links', 'I look for relevant local publications and check whether existing mentions point to the right location page.'],
+        ],
+        faq: [
+            ['How do you start a local SEO project in {city}?', 'We identify your priority services and service area. I then compare your site and Google Business Profile with the results customers see on the map and in search.'],
+            ['Can I reach customers in {city} if I travel to them?', 'Yes. I describe your service area, travel fees and booking process on your website and check the areas listed on your Google Business Profile.'],
+            ['Do I need a page for every neighborhood?', 'Usually one detailed service page is enough. A separate page makes sense when it offers useful details such as branch hours, directions or a distinct service.'],
+            ['How do you measure local SEO results?', 'I compare phone clicks, form submissions and direction requests with the inquiries and bookings you receive.'],
+        ],
         article: [
             [
                 'Local SEO in {city}',
                 [
-                    '{city} has {popWords} residents, and local customers increasingly start on their phone: “service + {city}”, “near me”, Google Maps. The businesses that win have a polished Business Profile, a dedicated page for each service and location, and reviews that answer real customer questions.',
+                    'People looking for a service in {city} often compare businesses directly on the map. I check whether the business profile explains what’s on offer, when the business is open and how to book. The website can then go into detail and answer questions people ask before getting in touch.',
                     'For businesses in {city} I plan the strategy around specific neighborhoods and a realistic service radius, not the whole region ({region}). That way your budget reaches people who can actually visit you or book your service.',
                 ],
             ],
@@ -137,6 +173,7 @@ const en: LocationsText = {
             ],
         ],
     },
+    cases: { country: 'Projects in this country', city: 'Projects in this city', nearby: 'Projects nearby', general: 'Selected projects' },
     countryName: { pl: 'Poland', es: 'Spain', us: 'United States' },
 };
 
@@ -147,30 +184,45 @@ const es: LocationsText = {
         search: 'Buscar ciudad',
         all: 'Todas',
         sort: 'Ordenar',
-        sortPop: 'Por población',
+        sortDefault: 'Por defecto',
         sortAlpha: 'Alfabéticamente',
         reset: 'Quitar filtros',
         count: 'Ciudades: {n}',
         empty: 'No hay ciudades con los filtros seleccionados.',
-        population: 'habitantes',
         mapLabel: 'Mapa: {country}',
     },
     levels: {
-        pl: { region: 'Voivodato', unit: 'Distrito (powiat)', noUnit: 'Ciudad con derechos de distrito', capital: 'Varsovia' },
-        es: { region: 'Comunidad autónoma', unit: 'Provincia', noUnit: '—', capital: 'Madrid' },
-        us: { region: 'Estado', unit: 'Condado', noUnit: 'Ciudad-condado', capital: 'Washington D. C.' },
+        pl: { region: 'Voivodato', unit: 'Distrito (powiat)' },
+        es: { region: 'Comunidad autónoma', unit: 'Provincia' },
+        us: { region: 'Estado', unit: 'Condado' },
     },
     city: {
         eyebrow: 'Ciudad · {region}',
-        facts: { population: 'Habitantes', region: 'Región', unit: 'Unidad administrativa', distance: 'Desde la capital', capitalHere: 'Capital del país', km: '{km} km' },
+        facts: { country: 'País', municipality: 'Municipio', km: '{km} km' },
         photo: 'Foto: {author}, {license}, Wikimedia Commons',
         nearTitle: 'Ciudades cercanas',
-        nearLede: 'Las ciudades más próximas en las que también trabajo el SEO, con la distancia en línea recta.',
+        nearLede: 'Consulta los servicios de SEO en otras ciudades. Las distancias se indican en línea recta.',
+        servicesTitle: 'Servicios de SEO local para empresas de {city}',
+        servicesLede: 'Adapto tu web y tu Perfil de Empresa en Google según dónde atiendes a tus clientes, tanto en el local como a domicilio.',
+        services: [
+            ['SEO local', 'Analizo cómo buscan tus servicios en {city} y ajusto las categorías, el horario y la zona de servicio de tu perfil de Google.'],
+            ['Auditoría SEO local', 'Reviso el recorrido desde una búsqueda en el móvil hasta una llamada o reserva para detectar enlaces rotos y datos contradictorios.'],
+            ['Análisis de la competencia', 'Comparo las empresas que aparecen en Google Maps en {city} con las webs que destacan para los mismos servicios.'],
+            ['Páginas de servicios', 'Explico qué incluye cada servicio, cómo se calcula el precio y en qué zonas atiendes a domicilio.'],
+            ['SEO técnico', 'Enlazo las páginas de las sucursales y reviso los datos estructurados de cada una, con su dirección, horario y teléfono.'],
+            ['Enlaces locales', 'Busco medios relevantes en la zona y compruebo si las menciones de tu empresa enlazan a la página adecuada.'],
+        ],
+        faq: [
+            ['¿Cómo empiezas un proyecto de SEO local en {city}?', 'Definimos los servicios prioritarios y la zona de cobertura. Después comparo tu web y tu perfil de Google con los resultados que ven tus clientes en el mapa y en el buscador.'],
+            ['¿Puedo captar clientes en {city} si trabajo a domicilio?', 'Sí. Detallo en tu web las zonas de servicio, los gastos de desplazamiento y cómo reservar. También reviso la cobertura indicada en el Perfil de Empresa en Google.'],
+            ['¿Necesito una página para cada barrio?', 'Suele bastar con una buena página de servicio. Una página independiente tiene sentido cuando aporta información propia, como el horario de una sucursal o cómo llegar.'],
+            ['¿Cómo mides los resultados del SEO local?', 'Comparo los clics en el teléfono, los formularios enviados y las solicitudes de ruta con las consultas y reservas que recibes.'],
+        ],
         article: [
             [
                 'SEO local en {city}',
                 [
-                    '{city} tiene {popWords} habitantes, y cada vez más clientes empiezan la búsqueda en el móvil: «servicio + {city}», «cerca de mí», Google Maps. Ganan los negocios con un perfil de empresa cuidado, una página para cada servicio y ubicación, y reseñas que responden a preguntas reales.',
+                    'Quien busca un servicio en {city} suele comparar negocios directamente en el mapa. Compruebo si la ficha muestra los servicios, el horario y cómo reservar. En la web amplío esa información y respondo a las preguntas que suelen surgir antes de contactar.',
                     'Para negocios de {city} planifico la estrategia por barrios y por un radio de servicio realista, no para toda la región ({region}). Así el presupuesto llega a quien de verdad puede visitarte o contratar tu servicio.',
                 ],
             ],
@@ -189,10 +241,8 @@ const es: LocationsText = {
             ],
         ],
     },
+    cases: { country: 'Proyectos en este país', city: 'Proyectos en esta ciudad', nearby: 'Proyectos cercanos', general: 'Proyectos destacados' },
     countryName: { pl: 'Polonia', es: 'España', us: 'Estados Unidos' },
 };
 
 export const locationsText: Record<Locale, LocationsText> = { pl, en, es };
-
-/** Stolice (id Wikidata) – do odległości „od stolicy”. */
-export const CAPITALS: Record<FlagCode, string> = { pl: 'Q270', es: 'Q2807', us: 'Q61' };

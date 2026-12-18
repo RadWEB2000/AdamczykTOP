@@ -20,7 +20,7 @@ import { citiesOf } from '@static/locations';
 export type CaseMatch =
   | { by: 'client'; value: ClientType }
   | { by: 'country'; value: CountryKey }
-  | { by: 'city'; value: string }
+  | { by: 'city'; cityId: string }
   | { by: 'action'; values: ActionKey[] }
   | { by: 'platform'; value: string };
 
@@ -33,6 +33,7 @@ interface Base {
 
 export type SitePage = Base &
   (
+    | { kind: 'about' }
     | { kind: 'services' }
     | { kind: 'service'; column: NavColumn; index: number; match: CaseMatch; actions: ActionKey[] }
     | { kind: 'subservice'; link: NavLink; column: NavColumn; index: number; sub: number; match: CaseMatch; actions: ActionKey[] }
@@ -98,6 +99,9 @@ const slugOf = (href: string) => normalizePath(href).split('/').pop() ?? '';
 export async function sitePages(locale: Locale): Promise<SitePage[]> {
   const nav = navigation[locale];
   const pages: SitePage[] = [];
+
+  const about = nav.items.find((item) => item.id === 'about');
+  if (about) pages.push({ kind: 'about', key: 'about', path: about.href, title: about.label });
 
   /* ── Usługi ── */
   const services = megaItem(locale, 'services');
@@ -171,7 +175,7 @@ export async function sitePages(locale: Locale): Promise<SitePage[]> {
         title: city.label,
         cityId: city.id,
         country: country.flag,
-        match: { by: 'city', value: city.label },
+        match: { by: 'city', cityId: city.id },
       }),
     );
   });

@@ -10,7 +10,7 @@ const { slug } = Astro.params;
 const { item } = caseStudy("pl", slug);
 const { detail } = caseStudiesPage.pl;
 const fill = (text: string) =>
-  text.replace("{name}", item.name).replace("{activity}", item.activity).replace("{place}", item.place);
+  text.replace("{name}", item.name).replace("{activity}", item.activity).replace("{focus}", item.focus);
 const alternates = { pl: `${casesHref("pl")}/${slug}`, en: `${casesHref("en")}/${slug}`, es: `${casesHref("es")}/${slug}` };
 ---
 

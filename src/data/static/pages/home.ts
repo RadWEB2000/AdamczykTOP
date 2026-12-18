@@ -7,8 +7,6 @@ import type { FlagCode } from '@static/navigation';
  * Zdjęcia są wskazywane kluczem, a importowane w komponentach (astro:assets).
  */
 
-export type PortraitImage = 'aleksandra-sniezek' | 'damian-galan' | 'irena-politowska' | 'michal-nowak' | 'pawel-barton';
-
 interface Link {
     label: string;
     href: string;
@@ -40,6 +38,7 @@ export interface HomeContent {
     };
     expertise: { eyebrow: string; title: string; lede: string; more: string };
     cases: {
+        lede: string;
         eyebrow: string;
         title: string;
         more: Link;
@@ -61,24 +60,10 @@ export interface HomeContent {
     testimonials: {
         eyebrow: string;
         title: string;
-        /** Tekst zastępczy, dopóki opinia nie zostanie uzupełniona. */
-        pending: string;
-        items: { name: string; role: string; quote: string | null; photo: PortraitImage }[];
+        more: string;
     };
     final: { eyebrow: string; title: string; text: string; cta: string };
 }
-
-/* TODO: treści opinii (quote) – do uzupełnienia prawdziwymi wypowiedziami klientów. */
-const people = (roles: Partial<Record<PortraitImage, string>>) =>
-    (
-        [
-            ['pawel-barton', 'Paweł Bartoń'],
-            ['michal-nowak', 'Michał Nowak'],
-            ['irena-politowska', 'Irena Politowska'],
-            ['aleksandra-sniezek', 'Aleksandra Śnieżek'],
-            ['damian-galan', 'Damian Galan'],
-        ] as const
-    ).map(([photo, name]) => ({ name, role: roles[photo] ?? '', quote: null, photo }));
 
 const pl: HomeContent = {
     meta: {
@@ -103,7 +88,7 @@ const pl: HomeContent = {
         },
         portraitAlt: 'Adamczyk — konsultant SEO',
     },
-    clients: { title: 'Doświadczenie z projektów dla' },
+    clients: { title: 'Agencje, z którymi współpracowałem' },
     services: {
         eyebrow: 'Usługi',
         title: 'Pięć obszarów. Jeden cel: ruch, który sprzedaje.',
@@ -152,7 +137,8 @@ const pl: HomeContent = {
     },
     cases: {
         eyebrow: 'Case studies',
-        title: 'Projekty, przy których pracowałem.',
+        title: 'Moje doświadczenie w SEO.',
+        lede: 'Współpracowałem z ponad 100 klientami. Oto wybrane projekty i pytania, od których zaczynam analizę SEO. Dane klientów pozostają poufne.',
         more: { label: 'Wszystkie case studies', href: '/case-studies' },
     },
     calculator: {
@@ -168,13 +154,9 @@ const pl: HomeContent = {
         link: { label: 'Pełny kalkulator SEO', href: '/kalkulator' },
     },
     testimonials: {
-        eyebrow: 'Opinie',
-        title: 'Co mówią klienci.',
-        pending: 'Treść opinii w przygotowaniu.',
-        items: people({
-            'pawel-barton': 'Lider SEO, Lumo by Performance Media',
-            'michal-nowak': 'Junior CEO, Borówkowy Gaj',
-        }),
+        eyebrow: 'Opinie klientów i współpracowników',
+        title: 'Jak się ze mną pracuje?',
+        more: 'Pełne rekomendacje',
     },
     final: {
         eyebrow: 'Kontakt',
@@ -207,7 +189,7 @@ const en: HomeContent = {
         },
         portraitAlt: 'Adamczyk — SEO consultant',
     },
-    clients: { title: 'Experience from projects for' },
+    clients: { title: 'Agencies I’ve worked with' },
     services: {
         eyebrow: 'Services',
         title: 'Five areas. One goal: traffic that sells.',
@@ -244,7 +226,8 @@ const en: HomeContent = {
     },
     cases: {
         eyebrow: 'Case studies',
-        title: 'Projects I have worked on.',
+        title: 'My SEO experience.',
+        lede: 'I’ve worked with over 100 clients. Here are selected projects and the questions I start with when analysing a site. I keep client names private.',
         more: { label: 'All case studies', href: '/en/case-studies' },
     },
     calculator: {
@@ -260,13 +243,9 @@ const en: HomeContent = {
         link: { label: 'Full SEO calculator', href: '/en/calculator' },
     },
     testimonials: {
-        eyebrow: 'Testimonials',
-        title: 'What clients say.',
-        pending: 'Testimonial coming soon.',
-        items: people({
-            'pawel-barton': 'SEO Lead, Lumo by Performance Media',
-            'michal-nowak': 'Junior CEO, Borówkowy Gaj',
-        }),
+        eyebrow: 'Reviews from clients and colleagues',
+        title: 'What’s it like to work with me?',
+        more: 'Read full recommendations',
     },
     final: {
         eyebrow: 'Contact',
@@ -299,7 +278,7 @@ const es: HomeContent = {
         },
         portraitAlt: 'Adamczyk, consultor SEO',
     },
-    clients: { title: 'Experiencia en proyectos para' },
+    clients: { title: 'Agencias con las que he colaborado' },
     services: {
         eyebrow: 'Servicios',
         title: 'Cinco áreas. Un objetivo: tráfico que vende.',
@@ -336,7 +315,8 @@ const es: HomeContent = {
     },
     cases: {
         eyebrow: 'Casos de éxito',
-        title: 'Proyectos en los que he trabajado.',
+        title: 'Mi experiencia en SEO.',
+        lede: 'He colaborado con más de 100 clientes. Estos son algunos proyectos y las preguntas que me hago al empezar un análisis SEO. Mantengo los nombres de mis clientes en privado.',
         more: { label: 'Todos los casos', href: '/es/casos-de-exito' },
     },
     calculator: {
@@ -352,13 +332,9 @@ const es: HomeContent = {
         link: { label: 'Calculadora SEO completa', href: '/es/calculadora' },
     },
     testimonials: {
-        eyebrow: 'Opiniones',
-        title: 'Lo que dicen los clientes.',
-        pending: 'Opinión próximamente.',
-        items: people({
-            'pawel-barton': 'Líder SEO, Lumo by Performance Media',
-            'michal-nowak': 'Junior CEO, Borówkowy Gaj',
-        }),
+        eyebrow: 'Opiniones de clientes y compañeros de trabajo',
+        title: '¿Cómo es trabajar conmigo?',
+        more: 'Ver recomendaciones completas',
     },
     final: {
         eyebrow: 'Contacto',

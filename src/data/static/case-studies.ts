@@ -1,25 +1,14 @@
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '@configs/i18n';
+import { projects, activities, industries, projectLocations, type ProjectId } from '@static/projects';
+import { cityById } from '@static/locations';
 import { navigation } from '@static/navigation';
-import bearWrap from '@img/projects/bear-wrap.webp';
-import centrumZoliborz from '@img/projects/centrumzoliborz.webp';
-import gremiPersonal from '@img/projects/gremi-personal.webp';
-import queenopolis from '@img/projects/queenopolis.webp';
-
-/*
- * Case studies – jedno źródło dla strony głównej i listy /case-studies (PL / EN / ES).
- *
- * Wpisane są wyłącznie fakty: nazwa, działalność, miejsce, kraj, język strony, zrzut.
- * TODO (uzupełnić prawdziwymi danymi – NIE wymyślać):
- *   - `actions` – zrealizowane działania (filtr „Działania” + tagi na kartach),
- *   - `results` – wyniki (ruch, frazy, zapytania) z prawdziwych raportów,
- *   - `url`     – adres strony klienta (link „Odwiedź stronę” na podstronie projektu),
- * Pełny opis projektu: Markdown w src/content/case-studies/<język>/<slug>.md (kolekcja `caseStudies`).
- *   - `client`, `industry` – przypisane na podstawie działalności firmy: do potwierdzenia.
- */
+import catalog from '@img/projects/catalog.svg';
+import storefront from '@img/projects/storefront.svg';
+import local from '@img/projects/local.svg';
+import services from '@img/projects/services.svg';
 
 type Labels<K extends string> = Record<K, Record<Locale, string>>;
-
 /* ───────────── Słowniki filtrów (kolejność = kolejność opcji) ───────────── */
 
 /** Typ klienta – zgodny z „Typami biznesu” w menu Specjalizacje. */
@@ -31,13 +20,8 @@ export const CLIENT_LABELS: Labels<ClientType> = {
     personal: { pl: 'Marka osobista', en: 'Personal brand', es: 'Marca personal' },
 };
 
-export type IndustryKey = 'automotive' | 'workspace' | 'pets' | 'hr';
-export const INDUSTRY_LABELS: Labels<IndustryKey> = {
-    automotive: { pl: 'Motoryzacja', en: 'Automotive', es: 'Automoción' },
-    workspace: { pl: 'Wynajem przestrzeni', en: 'Workspace rental', es: 'Alquiler de espacios' },
-    pets: { pl: 'Zwierzęta', en: 'Pets', es: 'Mascotas' },
-    hr: { pl: 'HR i rekrutacja', en: 'HR & recruitment', es: 'RR. HH. y selección' },
-};
+export type IndustryKey = keyof typeof industries;
+export const INDUSTRY_LABELS: Labels<IndustryKey> = industries;
 
 export type LanguageKey = 'pl' | 'en' | 'es' | 'ro' | 'de';
 export const LANGUAGE_LABELS: Labels<LanguageKey> = {
@@ -56,7 +40,7 @@ export const COUNTRY_LABELS: Labels<CountryKey> = {
     ro: { pl: 'Rumunia', en: 'Romania', es: 'Rumanía' },
 };
 
-/** Zrealizowane działania – odpowiadają usługom z menu „Usługi”. */
+/** Tematy SEO omawiane w przykładach. */
 export type ActionKey =
     | 'audit'
     | 'technical'
@@ -85,106 +69,57 @@ export const ACTION_LABELS: Labels<ActionKey> = {
 
 /* ───────────── Projekty ───────────── */
 
-export interface CaseResult {
-    value: string;
-    label: Record<Locale, string>;
-}
-
-export interface CaseStudy {
-    slug: string;
-    name: string;
+// Materiał edukacyjny przypisany do wybranych kart. Opisuje podejście,
+// nie stanowi raportu z wykonanych działań ani osiągniętych wyników.
+interface Walkthrough {
     image: ImageMetadata;
-    /** Czym zajmuje się firma – opis na karcie. */
-    activity: Record<Locale, string>;
-    place: Record<Locale, string>;
-    client: ClientType;
-    industry: IndustryKey;
-    /** Język(i) strony klienta. */
-    languages: LanguageKey[];
-    /** Kraje, w których działa klient. */
-    countries: CountryKey[];
+    question: Record<Locale, string>;
+    approach: Record<Locale, string>;
     actions: ActionKey[];
-    results: CaseResult[];
-    /** Adres strony klienta. */
-    url?: string;
-    /** Rok rozpoczęcia współpracy. */
-    since: number;
-    /** Czy współpracę obejmuje NDA (wtedy bez szczegółów liczbowych i zrzutów poufnych danych). */
-    nda: boolean;
-    /** Platformy / technologie strony (slugi z PLATFORMS w navigation.ts) – łączą projekt ze stronami technologii. */
-    platforms: string[];
 }
 
-/*
- * DUMMY (do potwierdzenia): `actions`, `since`, `platforms` oraz `nda` poza Gremi Personal (brak NDA – potwierdzone).
- */
-const CASES: CaseStudy[] = [
-    {
-        slug: 'bear-wrap',
-        name: 'Bear Wrap',
-        image: bearWrap,
-        activity: { pl: 'Oklejanie i zmiana koloru aut', en: 'Car wrapping studio', es: 'Rotulación y vinilado de coches' },
-        place: { pl: 'Warszawa', en: 'Warsaw', es: 'Varsovia' },
-        client: 'local',
-        industry: 'automotive',
-        languages: ['pl'],
-        countries: ['pl'],
-        actions: ['local', 'technical', 'schema', 'content'],
-        results: [],
-        since: 2023,
-        nda: false,
-        platforms: ['wordpress'],
+const walkthroughs: Partial<Record<ProjectId, Walkthrough>> = {
+    '001': {
+        image: catalog,
+        actions: ['technical', 'content'],
+        question: { pl: 'Jak pomóc kupującemu, który zna zastosowanie produktu, ale nie zna jego oznaczenia?', en: 'How can buyers find the right product if they know its purpose but not its model number?', es: '¿Cómo puede encontrar un producto quien conoce su uso, pero no la referencia?' },
+        approach: {
+            pl: 'Porównuję słowa używane w wyszukiwarce z nazewnictwem w katalogu. Gdy kilka modeli odpowiada na tę samą potrzebę, kieruję takie zapytanie do kategorii z porównaniem parametrów. Osobom szukającym konkretnego modelu łatwiej pomóc na karcie produktu. Sprawdzam osobno, na które strony trafiają obie grupy i z których wysyłają zapytania ofertowe.',
+            en: 'I compare search terms with catalog labels. When several models meet the same need, I target that search with a category page that compares specifications. For a model number, a product page is more useful. I check where each group lands and which pages lead to requests for quotes.',
+            es: 'Comparo los términos de búsqueda con los nombres del catálogo. Si varios modelos cubren la misma necesidad, propongo una categoría que permita comparar sus características. Para una referencia concreta, la ficha del producto resulta más útil. Compruebo dónde aterriza cada grupo y desde qué páginas pide presupuesto.',
+        },
     },
-    {
-        slug: 'centrum-zoliborz',
-        name: 'Centrum Żoliborz',
-        image: centrumZoliborz,
-        activity: { pl: 'Sale szkoleniowe i coworking', en: 'Training rooms & coworking', es: 'Salas de formación y coworking' },
-        place: { pl: 'Warszawa', en: 'Warsaw', es: 'Varsovia' },
-        client: 'local',
-        industry: 'workspace',
-        languages: ['pl'],
-        countries: ['pl'],
-        actions: ['local', 'schema', 'speed'],
-        results: [],
-        since: 2022,
-        nda: false,
-        platforms: ['wordpress'],
+    '002': {
+        image: storefront,
+        actions: ['ecommerce', 'technical'],
+        question: { pl: 'Które kombinacje filtrów warto udostępnić w wynikach wyszukiwania?', en: 'Which combinations of filters deserve their own place in search results?', es: '¿Qué combinaciones de filtros merecen aparecer en los resultados de búsqueda?' },
+        approach: {
+            pl: 'Najpierw sprawdzam, czy klienci faktycznie szukają danej kombinacji cech i czy sklep ma dość produktów, żeby pomóc im w wyborze. Następnie porównuję zawartość takiej listy z istniejącymi kategoriami. Jeśli obie strony pokazują te same produkty, wybieram jeden adres do promowania w wyszukiwarce.',
+            en: 'I check whether people search for a particular combination of attributes and whether the store has enough products to offer a meaningful choice. I then compare the filtered list with existing categories. If two pages show the same products, I select one URL to promote in search.',
+            es: 'Compruebo si los usuarios buscan una combinación de características y si hay suficientes productos para poder elegir. Después comparo la lista filtrada con las categorías existentes. Si dos páginas muestran los mismos productos, elijo una única URL para posicionarla.',
+        },
     },
-    {
-        slug: 'queenopolis',
-        name: 'Queenopolis',
-        image: queenopolis,
-        activity: { pl: 'Hodowla psów rasowych', en: 'Pedigree dog breeder', es: 'Criadero de perros de raza' },
-        place: { pl: 'Polska', en: 'Poland', es: 'Polonia' },
-        client: 'local',
-        industry: 'pets',
-        languages: ['pl'],
-        countries: ['pl'],
-        actions: ['content', 'technical'],
-        results: [],
-        since: 2024,
-        nda: false,
-        platforms: ['wordpress'],
+    '003': {
+        image: local,
+        actions: ['local', 'content'],
+        question: { pl: 'Czy osoba szukająca konkretnej usługi może od razu sprawdzić, czy oferta odpowiada jej potrzebom?', en: 'Can visitors searching for a specific service quickly tell if it meets their needs?', es: '¿Puede una persona que busca un servicio concreto saber enseguida si encaja con sus necesidades?' },
+        approach: {
+            pl: 'Zestawiam zapytania z wyszukiwarki z pytaniami, które klienci zadają przed wizytą. Na stronie usługi porządkuję informacje o zakresie prac, terminach i sposobie wyceny. Potem sprawdzam, czy osoby, które trafiły na tę stronę z wyszukiwarki, przechodzą do kontaktu.',
+            en: 'I compare search queries with questions people ask before booking. On the service page, I organise information about what’s included, scheduling and how quotes work. I then check whether visitors arriving from search take the next step and get in touch.',
+            es: 'Comparo las búsquedas con las preguntas que hacen los clientes antes de reservar. Organizo el contenido de cada servicio para explicar qué incluye, los plazos y cómo pedir presupuesto. Después compruebo si quienes llegan desde el buscador pasan a contactar con la empresa.',
+        },
     },
-    {
-        slug: 'gremi-personal',
-        name: 'Gremi Personal',
-        image: gremiPersonal,
-        activity: { pl: 'Agencja pracy i rekrutacji', en: 'Staffing & recruitment', es: 'Agencia de empleo y selección' },
-        place: { pl: 'Polska · Rumunia', en: 'Poland · Romania', es: 'Polonia · Rumanía' },
-        client: 'b2b',
-        industry: 'hr',
-        // TODO: czy strona ma też wersję rumuńską?
-        languages: ['pl'],
-        countries: ['pl', 'ro'],
-        actions: ['international', 'technical', 'schema', 'migration'],
-        results: [],
-        since: 2021,
-        nda: false,
-        platforms: ['wordpress'],
+    '004': {
+        image: services,
+        actions: ['content', 'local'],
+        question: { pl: 'Kiedy dwie podobne usługi potrzebują osobnych podstron?', en: 'When do two similar services need separate pages?', es: '¿Cuándo conviene dedicar páginas distintas a dos servicios parecidos?' },
+        approach: {
+            pl: 'Sprawdzam, jakich informacji potrzebuje osoba planująca prace i co wpływa na wycenę. Jeżeli różnice sprowadzają się do nazewnictwa, opisuję oba warianty na jednej stronie. Gdy zmieniają się zakres prac i sposób przygotowania do realizacji, rozdzielam oferty i ułatwiam ich porównanie.',
+            en: 'I look at what people need to know before starting work and what affects a quote. If the differences are mostly in terminology, I cover both options on one page. If the scope of work and preparation differ, I separate the services and make the options easy to compare.',
+            es: 'Analizo qué necesita saber quien está planificando una obra y qué influye en el presupuesto. Si lo que cambia es el nombre, explico ambas variantes en una página. Si cambian el alcance y la preparación del trabajo, separo los servicios y facilito la comparación.',
+        },
     },
-];
+};
 
 /* ───────────── Filtry ───────────── */
 
@@ -203,14 +138,6 @@ export const FILTER_LABELS: Record<FilterGroupId, Labels<string>> = {
     action: ACTION_LABELS,
 };
 
-const filterValues = (c: CaseStudy): FilterValues => ({
-    client: [c.client],
-    industry: [c.industry],
-    lang: c.languages,
-    country: c.countries,
-    action: c.actions,
-});
-
 /* ───────────── Dostęp ───────────── */
 
 /** Adres listy case studies w danym języku – z nawigacji (jedno źródło adresów). */
@@ -219,48 +146,66 @@ export const casesHref = (locale: Locale) =>
 
 export interface CaseCardData {
     slug: string;
+    cityId?: string;
     name: string;
     href: string;
     image: ImageMetadata;
+    expanded: boolean;
     activity: string;
-    place: string;
-    /** Zrealizowane działania – już przetłumaczone (tagi karty). */
+    focus: string;
+    question: string;
+    approach: string;
+    /** Tematy SEO omawiane w przykładach. */
     actions: string[];
     results: { value: string; label: string }[];
-    url?: string;
-    since: number;
-    nda: boolean;
-    platforms: string[];
     /** Klucze działań (do powiązań z usługami i wpisami). */
     actionKeys: ActionKey[];
     filters: FilterValues;
 }
 
-/** Projekty z tekstami w danym języku i adresem podstrony. */
-export const caseStudies = (locale: Locale): CaseCardData[] =>
-    CASES.map((c) => ({
-        slug: c.slug,
-        name: c.name,
-        href: `${casesHref(locale)}/${c.slug}`,
-        image: c.image,
-        activity: c.activity[locale],
-        place: c.place[locale],
-        actions: c.actions.map((a) => ACTION_LABELS[a][locale]),
-        results: c.results.map((r) => ({ value: r.value, label: r.label[locale] })),
-        url: c.url,
-        since: c.since,
-        nda: c.nda,
-        platforms: c.platforms,
-        actionKeys: c.actions,
-        filters: filterValues(c),
-    }));
+const projectLabel = { pl: 'Projekt', en: 'Project', es: 'Proyecto' };
 
-/** Adresy podstron projektów (getStaticPaths). */
-export const caseSlugs = () => CASES.map((c) => c.slug);
+export const caseStudies = (locale: Locale): CaseCardData[] => {
+    const base = casesHref(locale);
+    return projects.map(({ id, activity }) => {
+        const slug = `p-${id}`;
+        const { industry, label } = activities[activity];
+        const location = projectLocations[id];
+        const city = location && 'cityId' in location ? cityById(location.cityId, locale) : undefined;
+        const country = location && 'country' in location ? location.country : city?.country;
+        const article = walkthroughs[id];
+        const actions = article?.actions ?? [];
+        return {
+            slug,
+            cityId: city?.id,
+            name: city ? `${label[locale]} – ${city.label}` : label[locale],
+            href: article ? `${base}/${slug}` : `${base}#${slug}`,
+            expanded: !!article,
+            image: article?.image ?? services,
+            activity: industries[industry][locale],
+            focus: `${projectLabel[locale]} ${id}`,
+            question: article?.question[locale] ?? '',
+            approach: article?.approach[locale] ?? '',
+            actions: actions.map((key) => ACTION_LABELS[key][locale]),
+            results: [],
+            actionKeys: actions,
+            filters: {
+                industry: [industry],
+                client: industry === 'ecommerce' ? ['ecommerce'] : [],
+                action: actions,
+                country: country ? [country] : [],
+                lang: [],
+            },
+        };
+    });
+};
+
+// Samodzielne strony powstają tylko dla projektów z opisem.
+export const caseSlugs = () => projects.filter(({ id }) => walkthroughs[id]).map(({ id }) => `p-${id}`);
 
 /** Jeden projekt + projekt następny (po ostatnim – pierwszy). */
 export const caseStudy = (locale: Locale, slug: string) => {
-    const all = caseStudies(locale);
+    const all = caseStudies(locale).filter((item) => item.expanded);
     const index = all.findIndex((c) => c.slug === slug);
     if (index === -1) throw new Error(`Brak case study "${slug}"`);
     return { item: all[index], next: all[(index + 1) % all.length] };

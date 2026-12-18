@@ -34,9 +34,10 @@ interface Props {
   tone?: 'paper' | 'lavender';
   /** Opisy także w kompaktowych kaflach. */
   descriptions?: boolean;
+  columns?: 3 | 4;
 }
 
-const { id, eyebrow, title, lede, items, size = 'large', tone = 'paper', descriptions = size === 'large' } = Astro.props;
+const { id, eyebrow, title, lede, items, size = 'large', tone = 'paper', descriptions = size === 'large', columns } = Astro.props;
 ---
 
 {
@@ -45,7 +46,7 @@ const { id, eyebrow, title, lede, items, size = 'large', tone = 'paper', descrip
       <div class="container">
         <SectionHeading id={id} eyebrow={eyebrow} title={title} lede={lede} />
 
-        <ul class="tiles__grid" data-reveal>
+        <ul class:list={['tiles__grid', { 'tiles__grid--three': columns === 3, 'tiles__grid--four': columns === 4 }]} data-reveal>
           {items.map((item, i) => (
             <li>
               <a class="tile" href={item.href}>
@@ -98,6 +99,23 @@ const { id, eyebrow, title, lede, items, size = 'large', tone = 'paper', descrip
 
   .tiles--compact .tiles__grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+
+  .tiles__grid.tiles__grid--three {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(30rem, 32%)), 1fr));
+  }
+
+  .tiles__grid.tiles__grid--four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+
+    @media (max-width: 1080px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 540px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   /* linie siatki: cień w szczelinę po prawej i pod spodem (puste komórki zostają przezroczyste) */

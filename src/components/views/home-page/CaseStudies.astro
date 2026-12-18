@@ -16,12 +16,12 @@ interface Props {
 
 const { locale } = Astro.props;
 const { cases } = home[locale];
-const items = caseStudies(locale).slice(0, 4);
+const items = caseStudies(locale).filter((item) => item.expanded).slice(0, 4);
 ---
 
 <section class="cases" aria-labelledby="cases-title">
   <div class="container">
-    <SectionHeading id="cases-title" eyebrow={cases.eyebrow} title={cases.title}>
+    <SectionHeading id="cases-title" eyebrow={cases.eyebrow} title={cases.title} lede={cases.lede}>
       <ArrowLink slot="action" href={cases.more.href} label={cases.more.label} />
     </SectionHeading>
 

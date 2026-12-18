@@ -1,0 +1,238 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '@configs/i18n';
+import { aboutPage, career, profile } from '@static/pages/about';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = aboutPage[locale];
+const month = new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const label = (value: string) => month.format(new Date(value));
+---
+
+<section class="career" id="experience" data-career aria-labelledby="career-title">
+  <div class="career__inner container">
+    <div class="career__intro">
+      <SectionHeading id="career-title" eyebrow={t.experience} title={t.timeline} lede={t.bio} />
+      <span class="year" data-career-year aria-hidden="true"></span>
+    </div>
+    <ol class="timeline" role="list">
+      {career.map((step) => (
+        <li data-period={step.from.slice(0, 4)}>
+          <span class="rail" aria-hidden="true"></span>
+          <div class="entry">
+            <p class="date">
+              <time datetime={step.from}>{label(step.from)}</time>
+              {step.to && <Fragment> – <time datetime={step.to}>{label(step.to)}</time></Fragment>}
+            </p>
+            <h3>{step.company}</h3>
+            <p class="details">{step[locale]}</p>
+            <Image
+              class:list={['agency', { 'agency--square': step.logo.width === step.logo.height }]}
+              src={step.logo}
+              alt=""
+              height={step.logo.width === step.logo.height ? 120 : 60}
+              loading="lazy"
+            />
+          </div>
+        </li>
+      ))}
+      <li data-period={t.today}>
+        <div class="entry">
+          <p class="date">{t.today}</p>
+          <h3>Adamczyk<span>.TOP</span></h3>
+          <p class="details">{t.current}</p>
+          <div class="billing">
+            <ArrowLink href={profile.useme} label={t.billing} external />
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { initCareerTimeline } from '@funcs/career-timeline';
+
+  document.querySelectorAll<HTMLElement>('[data-career]').forEach(initCareerTimeline);
+</script>
+
+<style>
+  .career {
+    scroll-margin-top: 9.6rem;
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+    background: var(--color-paper-100);
+    border-block-start: 1px solid var(--color-paper-500);
+  }
+
+  .career__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: start;
+    gap: clamp(5.6rem, 8vw, 12.8rem);
+  }
+
+  .career__intro {
+    position: sticky;
+    top: 12rem;
+  }
+
+  .year {
+    display: none;
+    color: var(--color-electric-700);
+    font: 700 clamp(7rem, 10vw, 15rem)/1 var(--font-display);
+    letter-spacing: -0.07em;
+    margin-block-start: 4rem;
+  }
+
+  @media (min-width: 901px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+    .year:not(:empty) {
+      display: block;
+    }
+  }
+
+  .timeline {
+    padding-inline-start: 1rem;
+  }
+
+  li {
+    position: relative;
+    padding-inline-start: clamp(2.8rem, 4vw, 6.4rem);
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      top: 1rem;
+      left: 0;
+      translate: -50% -50%;
+      inline-size: 1.2rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--color-electric-700);
+      box-shadow: 0 0 0 0.5rem var(--color-lavender-200);
+    }
+
+    &:not(:last-child) {
+      padding-block-end: clamp(4.8rem, 6vw, 8rem);
+    }
+
+    &:last-child::before {
+      background: var(--color-midnight-1100);
+      box-shadow: 0 0 0 0.5rem var(--color-lavender-300);
+    }
+  }
+
+  .entry {
+    position: relative;
+  }
+
+  .rail {
+    position: absolute;
+    inset: 1rem auto -1rem -1px;
+    inline-size: 2px;
+    background: var(--color-lavender-300);
+
+    &::before {
+      content: '';
+      display: block;
+      block-size: 100%;
+      background: var(--color-electric-700);
+      transform-origin: top;
+      transform: scaleY(var(--progress, 0));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    li::before {
+      transition: scale var(--tr-spring), box-shadow var(--tr-normal), background var(--tr-normal);
+    }
+
+    li[data-state="next"]::before {
+      background: var(--color-lavender-400);
+    }
+
+    li[data-state="active"]::before {
+      scale: 1.35;
+      box-shadow: 0 0 0 0.5rem var(--color-lavender-300), 0 0 0 1rem var(--color-lavender-100);
+    }
+
+    .entry, h3, .agency {
+      transition: translate var(--tr-slow), color var(--tr-normal), opacity var(--tr-normal);
+    }
+
+    li[data-state="active"] {
+      .entry { translate: 0.8rem 0; }
+      h3 { color: var(--color-electric-700); }
+      .agency { opacity: 0.95; }
+    }
+  }
+
+  .date {
+    color: var(--color-electric-700);
+    font: 600 1.5rem/2rem var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    margin-block: 1.2rem;
+    color: var(--color-midnight-1100);
+    font: 600 clamp(2.6rem, 2.6vw, 3.8rem)/1.1 var(--font-display);
+    letter-spacing: -0.035em;
+
+    span {
+      color: var(--color-electric-700);
+    }
+  }
+
+  .details {
+    max-inline-size: 60ch;
+    font-size: clamp(1.6rem, 1.3vw, 1.8rem);
+    line-height: 1.6;
+    color: var(--color-paper-1200);
+    text-wrap: pretty;
+  }
+
+  .billing {
+    margin-block-start: 1.2rem;
+    color: var(--color-electric-700);
+  }
+
+  .agency {
+    position: absolute;
+    top: 0;
+    right: 0;
+    inline-size: 11rem;
+    block-size: 2.4rem;
+    object-fit: contain;
+    object-position: right;
+    filter: brightness(0);
+    opacity: 0.55;
+  }
+
+  .agency--square {
+    block-size: 5.2rem;
+    top: -1.4rem;
+  }
+
+  @media (max-width: 900px) {
+    .career__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .career__intro {
+      position: static;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .agency {
+      inline-size: 7rem;
+    }
+  }
+</style>

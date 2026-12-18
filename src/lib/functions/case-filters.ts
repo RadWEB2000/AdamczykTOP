@@ -15,11 +15,16 @@ type Values = Record<string, string[]>;
 interface Options {
     groups: string[];
     items: Values[];
+    slugs: string[];
 }
 
 interface CaseFiltersState {
     active: Values;
     open: string;
+    limit: number;
+    matched: number[];
+    loadMore(): void;
+    revealLinked(): void;
     readonly visible: number;
     readonly dirty: boolean;
     init(): void;
@@ -34,7 +39,9 @@ interface CaseFiltersState {
     close(): void;
 }
 
-export default function caseFilters({ groups, items }: Options): AlpineComponent<CaseFiltersState> {
+const PAGE_SIZE = 12;
+
+export default function caseFilters({ groups, items, slugs }: Options): AlpineComponent<CaseFiltersState> {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const empty = (): Values => Object.fromEntries(groups.map((g) => [g, []]));
 
@@ -42,12 +49,16 @@ export default function caseFilters({ groups, items }: Options): AlpineComponent
     const matches = (item: Values, active: Values, skip?: string) =>
         groups.every((g) => g === skip || !active[g].length || active[g].some((v) => item[g].includes(v)));
 
+    const filtered = (active: Values) => items.flatMap((item, index) => matches(item, active) ? [index] : []);
+
     return {
         active: empty(),
         open: '',
+        limit: PAGE_SIZE,
+        matched: [],
 
         get visible() {
-            return items.filter((item) => matches(item, this.active)).length;
+            return this.matched.length;
         },
 
         get dirty() {
@@ -56,7 +67,24 @@ export default function caseFilters({ groups, items }: Options): AlpineComponent
 
         init() {
             const params = new URLSearchParams(location.search);
-            groups.forEach((g) => (this.active[g] = params.get(g)?.split(',').filter(Boolean) ?? []));
+            groups.forEach((g) => {
+                const values = params.get(g)?.split(',') ?? [];
+                this.active[g] = values.filter((value) => items.some((item) => item[g].includes(value)));
+            });
+            this.matched = filtered(this.active);
+            this.revealLinked();
+        },
+
+        revealLinked() {
+            const slug = location.hash.slice(1);
+            const position = this.matched.indexOf(slugs.indexOf(slug));
+            if (position < 0) return;
+            this.limit = Math.max(this.limit, Math.ceil((position + 1) / PAGE_SIZE) * PAGE_SIZE);
+            this.$nextTick(() => document.getElementById(slug)?.scrollIntoView({ block: 'center' }));
+        },
+
+        loadMore() {
+            this.limit += PAGE_SIZE;
         },
 
         isOn(group, value) {
@@ -72,7 +100,8 @@ export default function caseFilters({ groups, items }: Options): AlpineComponent
         },
 
         show(index) {
-            return matches(items[index], this.active);
+            const position = this.matched.indexOf(index);
+            return position >= 0 && position < this.limit;
         },
 
         toggle(group, value) {
@@ -101,6 +130,8 @@ export default function caseFilters({ groups, items }: Options): AlpineComponent
         update(next: Values) {
             const apply = () => {
                 this.active = next;
+                this.matched = filtered(next);
+                this.limit = PAGE_SIZE;
                 const url = new URL(location.href);
                 groups.forEach((g) =>
                     next[g].length ? url.searchParams.set(g, next[g].join(',')) : url.searchParams.delete(g),

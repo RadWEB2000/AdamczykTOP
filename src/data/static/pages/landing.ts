@@ -141,10 +141,10 @@ const pl: LandingContent = {
         },
         city: {
             eyebrow: 'Miasto',
-            title: '{name}',
-            lede: 'Pozycjonowanie lokalne dla firm z lokalizacji {name}: wizytówka Google, strony lokalne i treści, które przyciągają klientów z okolicy.',
-            metaTitle: 'Pozycjonowanie stron {name} | Adamczyk.TOP',
-            metaDescription: 'SEO lokalne {name}: wizytówka Google, strony lokalne, treści i link building.',
+            title: 'Pozycjonowanie lokalne {location}',
+            lede: 'Pomagam firmom {fromCity} docierać do klientów przez wyszukiwarkę i Mapy Google. Sprawdzam, jak szukają Twoich usług, porządkuję wizytówkę i rozwijam strony ofertowe.',
+            metaTitle: 'Pozycjonowanie lokalne {location} | Adamczyk.TOP',
+            metaDescription: 'Pozycjonowanie stron firm {market}. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.',
         },
         platform: {
             eyebrow: 'Platforma',
@@ -276,7 +276,7 @@ const en: LandingContent = {
         },
         city: {
             eyebrow: 'City',
-            title: '{name}',
+            title: 'Local SEO in {name}',
             lede: 'Local SEO for businesses in {name}: Google Business Profile, local landing pages and content that brings in nearby customers.',
             metaTitle: '{name} SEO services | Adamczyk.TOP',
             metaDescription: 'Local SEO in {name}: Google Business Profile, local pages, content and link building.',
@@ -411,7 +411,7 @@ const es: LandingContent = {
         },
         city: {
             eyebrow: 'Ciudad',
-            title: '{name}',
+            title: 'SEO local en {name}',
             lede: 'SEO local para negocios de {name}: perfil de Google, páginas locales y contenidos que atraen a clientes de la zona.',
             metaTitle: 'Posicionamiento web en {name} | Adamczyk.TOP',
             metaDescription: 'SEO local en {name}: perfil de empresa en Google, páginas locales, contenidos y enlaces.',

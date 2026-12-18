@@ -1,7 +1,7 @@
 ---
 /**
  * Treść projektu: pasek wyników (gdy są w danych) + artykuł z pliku Markdown
- * (src/content/case-studies/<język>/<slug>.md). Brak pliku – informacja „w przygotowaniu”.
+ * (src/content/case-studies/<język>/<slug>.md). Domyślnie pokazujemy opis podejścia do SEO w branży.
  * Etykieta sekcji przykleja się z lewej podczas czytania.
  */
 import type { Locale } from '@configs/i18n';
@@ -55,7 +55,7 @@ const t = caseStudiesPage[locale].detail;
     ) : (
       <div class="cs-story__inner container">
         <p class="cs-label cs-story__label" aria-hidden="true">{t.story}</p>
-        <p class="cs-story__pending">{t.pending}</p>
+        <p class="cs-story__approach">{item.approach}</p>
       </div>
     )
   }
@@ -128,7 +128,9 @@ const t = caseStudiesPage[locale].detail;
     top: calc(64px + 4rem);
   }
 
-  .cs-story__pending {
+  .cs-story__approach {
+    line-height: 1.65;
+    max-inline-size: 70ch;
     padding-block: 2.4rem;
     border-block: 1px solid var(--color-paper-700);
     color: var(--color-paper-1200);

@@ -1,0 +1,199 @@
+---
+import { Image } from 'astro:assets';
+import type { Locale } from '@configs/i18n';
+import { aboutPage, featuredCases, featuredPosts, profile } from '@static/pages/about';
+import { home } from '@static/pages/home';
+import { caseStudy } from '@static/case-studies';
+import { blogPage } from '@static/pages/blog';
+import { blogPosts } from '@funcs/site-pages';
+import { blogNav, postCard } from '@funcs/blog';
+import SectionHeading from '@common/headings/SectionHeading.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import CaseCard from '@cards/CaseCard.astro';
+import PostCard from '@cards/PostCard.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import Testimonials from '@views/home-page/Testimonials.astro';
+import outside from '@img/me/krak-1.webp';
+import AboutHero from './AboutHero.astro';
+import CareerTimeline from './CareerTimeline.astro';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = aboutPage[locale];
+const { cases } = home[locale];
+const projects = featuredCases.map((slug) => caseStudy(locale, slug).item);
+const published = await blogPosts(locale);
+const posts = featuredPosts.flatMap((key) => {
+  const entry = published.find((post) => post.data.translationKey === key);
+  return entry ? [postCard(locale, entry)] : [];
+});
+---
+
+<AboutHero locale={locale} />
+<CareerTimeline locale={locale} />
+
+<section class="interests" aria-labelledby="interests-title">
+  <div class="interests__inner container">
+    <div class="photo" data-reveal>
+      <Image src={outside} alt="" widths={[400, 640, 960]} sizes="(max-width: 800px) 85vw, 36vw" loading="lazy" />
+    </div>
+    <div class="interests__copy">
+      <SectionHeading id="interests-title" eyebrow={t.interests} title={t.personal} tone="light" />
+      {t.topics.map((topic) => (
+        <div class="topic" data-reveal>
+          <h3>{topic.title}</h3>
+          {topic.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<section class="selection selection--projects" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <SectionHeading id="projects-title" eyebrow={cases.eyebrow} title={cases.title} lede={cases.lede}>
+      <ArrowLink slot="action" href={cases.more.href} label={cases.more.label} />
+    </SectionHeading>
+    <ul class="grid" role="list">
+      {projects.map((item) => (
+        <li data-reveal>
+          <CaseCard item={item} showActions={false} sizes="(max-width: 720px) 94vw, (max-width: 1024px) 46vw, 31vw" />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<Testimonials locale={locale} carousel={{ ...t.reviews, profile: profile.linkedin }} />
+
+{posts.length > 0 && (
+  <section class="selection container" aria-labelledby="articles-title">
+    <SectionHeading id="articles-title" eyebrow={blogPage[locale].eyebrow} title={t.articles}>
+      <ArrowLink slot="action" href={blogNav(locale).href} label={blogPage[locale].back} />
+    </SectionHeading>
+    <ul class="grid" role="list">
+      {posts.map((post) => (
+        <li><PostCard post={post} /></li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<FinalCta locale={locale} />
+
+<style>
+  .interests, .selection {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .interests {
+    background: var(--color-midnight-1100);
+    color: var(--color-paper-100);
+  }
+
+  .interests__inner {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(5.6rem, 9vw, 14.4rem);
+  }
+
+  .photo {
+    position: relative;
+    isolation: isolate;
+    margin-inline: 5%;
+    max-inline-size: 46rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--color-electric-700);
+      border-radius: 2.4rem;
+      rotate: -5deg;
+    }
+
+    img {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
+      border-radius: 2.4rem;
+      rotate: 2deg;
+    }
+  }
+
+  .interests__copy {
+    display: grid;
+    gap: 3.2rem;
+  }
+
+  @media (min-width: 801px) and (min-height: 720px) {
+    .photo {
+      position: sticky;
+      align-self: start;
+      top: max(12rem, 50svh - 28.75rem);
+    }
+  }
+
+  .topic {
+    padding-block-start: 2.4rem;
+    border-block-start: 1px solid var(--color-midnight-800);
+
+    h3 {
+      font: 600 clamp(2.2rem, 2vw, 2.8rem)/1.2 var(--font-heading);
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    p {
+      max-inline-size: 57ch;
+      margin-block-start: 1.2rem;
+      font-size: clamp(1.6rem, 1.3vw, 1.8rem);
+      line-height: 1.6;
+      color: var(--color-midnight-300);
+      text-wrap: pretty;
+    }
+  }
+
+  .selection--projects {
+    scroll-margin-top: 9.6rem;
+    background: var(--color-lavender-200);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4.8rem clamp(2.4rem, 3vw, 4rem);
+    margin-block-start: clamp(4rem, 5vw, 6.4rem);
+  }
+
+  @media (max-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 800px) {
+    .interests__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .photo {
+      order: 1;
+      inline-size: 80%;
+      justify-self: center;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

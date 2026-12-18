@@ -1,0 +1,150 @@
+---
+interface Props {
+  authors: string[];
+  prev: string;
+  next: string;
+  pause: string;
+  play: string;
+}
+
+const { authors, prev, next, pause, play } = Astro.props;
+---
+
+<div class="controls" data-review-controls hidden>
+  <span class="counter" aria-hidden="true">
+    <strong data-current>01</strong> / {String(authors.length).padStart(2, '0')}
+  </span>
+  <span class="visually-hidden" data-status aria-live="off" aria-atomic="true"></span>
+  <div class="segments">
+    {authors.map((name, i) => (
+      <button
+        type="button"
+        data-slide={i}
+        aria-label={`${i + 1} / ${authors.length} — ${name}`}
+        aria-controls="reviews-track"
+        title={name}
+      ></button>
+    ))}
+  </div>
+  <div class="arrows">
+    <button
+      type="button"
+      data-playback
+      data-play={play}
+      data-pause={pause}
+      aria-label={pause}
+      aria-controls="reviews-track"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path class="pause" d="M5 3v10M11 3v10" />
+        <path class="play" d="M4 3l9 5-9 5z" />
+      </svg>
+    </button>
+    <button type="button" data-prev aria-label={prev} aria-controls="reviews-track">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
+    </button>
+    <button type="button" data-next aria-label={next} aria-controls="reviews-track">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  import { initReviewCarousel } from '@funcs/review-carousel';
+
+  document.querySelectorAll<HTMLElement>('[data-review-controls]').forEach(initReviewCarousel);
+</script>
+
+<style>
+  .controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 3vw, 4rem);
+    margin-block-start: 2.4rem;
+    color: var(--color-midnight-1100);
+  }
+
+  .counter {
+    font: 500 1.6rem/1 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--color-paper-1200);
+
+    strong {
+      color: var(--color-electric-700);
+      font-weight: 700;
+    }
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    color: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-electric-700);
+      outline-offset: 2px;
+    }
+  }
+
+  .segments {
+    flex: 1;
+    display: flex;
+
+    button {
+      flex: 1;
+      block-size: 4.4rem;
+      padding-inline: clamp(0.2rem, 0.4vw, 0.6rem);
+      border-radius: 0.6rem;
+
+      &::before {
+        content: '';
+        inline-size: 100%;
+        block-size: 0.4rem;
+        border-radius: 1rem;
+        background: var(--color-paper-600);
+        transition: background-color 0.25s ease;
+      }
+
+      &:hover::before { background: var(--color-electric-400); }
+      &[aria-current="true"]::before { background: var(--color-electric-700); }
+    }
+  }
+
+  .arrows {
+    display: flex;
+    gap: 0.8rem;
+
+    button {
+      inline-size: clamp(4.4rem, 5vw, 5.2rem);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--color-paper-700);
+      transition: background-color 0.25s ease, color 0.25s ease;
+
+      &:hover {
+        background: var(--color-midnight-1100);
+        color: var(--color-paper-100);
+      }
+
+      &[data-paused] .pause,
+      &:not([data-paused]) .play { display: none; }
+    }
+
+    svg {
+      inline-size: 1.8rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .counter { display: none; }
+  }
+</style>

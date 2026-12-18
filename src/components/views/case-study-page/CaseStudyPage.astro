@@ -1,7 +1,7 @@
 ---
 /**
  * Podstrona projektu – kolejność sekcji:
- * nagłówek (fakty: rok startu, NDA, filtry) → wyniki + artykuł ze spisem treści → zrealizowane usługi (siatka)
+ * nagłówek (fakty: tematy branżowe) → wyniki + artykuł ze spisem treści → powiązane usługi (siatka)
  * → powiązane wpisy → karuzela innych projektów → kontakt. Treść artykułu: kolekcja `caseStudies` (Markdown).
  */
 import { getEntry, render } from 'astro:content';
@@ -48,6 +48,6 @@ const serviceTiles: Tile[] = [...new Set(item.actionKeys.map((a) => ACTION_PAGES
   {Content && <Content />}
 </CaseStory>
 <LinkTiles id="cs-services" eyebrow={item.name} title={t.services} lede={t.servicesLede} items={serviceTiles} tone="lavender" />
-<RelatedPosts locale={locale} title={t.posts} services={item.actionKeys} topics={[...item.platforms.map((p) => `platform:${p}`), ...item.filters.country.map((c) => `country:${c}`)]} />
+<RelatedPosts locale={locale} title={t.posts} services={item.actionKeys} />
 <CaseCarousel locale={locale} slug={slug} />
 <FinalCta locale={locale} />

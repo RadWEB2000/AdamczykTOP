@@ -8,6 +8,8 @@ export interface CaseStudiesContent {
     eyebrow: string;
     title: string;
     lede: string;
+    loadMore: string;
+    permalink: string;
     filters: {
         label: string;
         /** Nazwy grup – klucze jak FILTER_GROUPS w @static/case-studies. */
@@ -24,14 +26,8 @@ export interface CaseStudiesContent {
         metaDescription: string;
         results: string;
         story: string;
-        pending: string;
-        live: string;
         next: string;
         all: string;
-        since: string;
-        nda: string;
-        ndaYes: string;
-        ndaNo: string;
         services: string;
         servicesLede: string;
         posts: string;
@@ -44,11 +40,13 @@ export interface CaseStudiesContent {
 const pl: CaseStudiesContent = {
     meta: {
         title: 'Case studies SEO — Adamczyk.TOP',
-        description: 'Projekty SEO, przy których pracowałem: usługi lokalne, rekrutacja, e-commerce. Filtruj po branży, typie klienta, kraju, języku strony i zrealizowanych działaniach.',
+        description: 'Projekty SEO z różnych branż. Przeglądaj poszczególne realizacje i sprawdź, jak podchodzę do analizy wybranych stron.',
     },
     eyebrow: 'Case studies',
     title: 'Case studies',
-    lede: 'Projekty, przy których pracowałem — od lokalnych usług w Warszawie po rekrutację w Polsce i Rumunii.',
+    lede: 'Każda karta przedstawia osobną współpracę. Wybierz branżę, żeby znaleźć interesujące Cię projekty. Przy wybranych realizacjach opisuję też, jak podchodzę do analizy SEO.',
+    loadMore: 'Pokaż więcej projektów',
+    permalink: 'Link do projektu',
     filters: {
         label: 'Filtruj projekty',
         groups: {
@@ -56,7 +54,7 @@ const pl: CaseStudiesContent = {
             industry: 'Branża',
             lang: 'Język strony',
             country: 'Kraj działania',
-            action: 'Działania',
+            action: 'Tematy SEO',
         },
         active: 'Aktywne filtry',
         remove: 'Usuń filtr',
@@ -65,20 +63,14 @@ const pl: CaseStudiesContent = {
         reset: 'Wyczyść filtry',
     },
     detail: {
-        metaTitle: '{name} — case study SEO | Adamczyk.TOP',
-        metaDescription: '{name}: {activity} ({place}). Zobacz, jak wyglądała współpraca SEO.',
+        metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
+        metaDescription: '{focus} · {activity}. {name} — od czego zaczynam analizę SEO i na co zwracam uwagę.',
         results: 'Wyniki',
-        story: 'O projekcie',
-        pending: 'Pełny opis projektu jest w przygotowaniu.',
-        live: 'Odwiedź stronę',
+        story: 'Jak analizuję takie strony',
         next: 'Następny projekt',
         all: 'Wszystkie case studies',
-        since: 'Współpraca od',
-        nda: 'NDA',
-        ndaYes: 'Tak — szczegóły i liczby objęte poufnością',
-        ndaNo: 'Nie — mogę pokazać szczegóły',
-        services: 'Zrealizowane usługi',
-        servicesLede: 'Usługi, które złożyły się na ten projekt — kliknij, żeby zobaczyć, jak wyglądają w praktyce.',
+        services: 'Powiązane usługi',
+        servicesLede: 'Zobacz, jak pracuję nad poszczególnymi elementami SEO.',
         posts: 'Wpisy powiązane z projektem',
         more: 'Inne projekty',
         prev: 'Poprzedni',
@@ -89,11 +81,13 @@ const pl: CaseStudiesContent = {
 const en: CaseStudiesContent = {
     meta: {
         title: 'SEO case studies — Adamczyk.TOP',
-        description: 'SEO projects I have worked on: local services, recruitment, e-commerce. Filter by industry, client type, country, site language and work done.',
+        description: 'Browse individual SEO projects across industries and see how I approach selected website analyses.',
     },
     eyebrow: 'Case studies',
     title: 'Case studies',
-    lede: 'Projects I have worked on — from local services in Warsaw to recruitment across Poland and Romania.',
+    lede: 'Each card represents a separate engagement. Filter the projects by industry. Selected cards also show how I approach SEO analysis.',
+    loadMore: 'Show more projects',
+    permalink: 'Project link',
     filters: {
         label: 'Filter projects',
         groups: {
@@ -101,7 +95,7 @@ const en: CaseStudiesContent = {
             industry: 'Industry',
             lang: 'Site language',
             country: 'Country',
-            action: 'Work done',
+            action: 'SEO topics',
         },
         active: 'Active filters',
         remove: 'Remove filter',
@@ -110,20 +104,14 @@ const en: CaseStudiesContent = {
         reset: 'Clear filters',
     },
     detail: {
-        metaTitle: '{name} — SEO case study | Adamczyk.TOP',
-        metaDescription: '{name}: {activity} ({place}). See what the SEO work looked like.',
+        metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
+        metaDescription: '{focus} · {activity}. {name} — where I start an SEO review and what I look for.',
         results: 'Results',
-        story: 'About the project',
-        pending: 'The full project write-up is coming soon.',
-        live: 'Visit website',
+        story: 'How I analyse sites like this',
         next: 'Next project',
         all: 'All case studies',
-        since: 'Working together since',
-        nda: 'NDA',
-        ndaYes: 'Yes — details and figures are confidential',
-        ndaNo: 'No — details can be shared',
-        services: 'Services delivered',
-        servicesLede: 'The services that made up this project — click through to see how each works in practice.',
+        services: 'Related services',
+        servicesLede: 'Explore how I approach each area of SEO.',
         posts: 'Posts related to this project',
         more: 'More projects',
         prev: 'Previous',
@@ -134,11 +122,13 @@ const en: CaseStudiesContent = {
 const es: CaseStudiesContent = {
     meta: {
         title: 'Casos de éxito SEO — Adamczyk.TOP',
-        description: 'Proyectos SEO en los que he trabajado: servicios locales, selección de personal, e-commerce. Filtra por sector, tipo de cliente, país, idioma de la web y acciones realizadas.',
+        description: 'Explora proyectos SEO de distintos sectores y descubre cómo planteo el análisis de algunos de ellos.',
     },
     eyebrow: 'Casos de éxito',
     title: 'Casos de éxito',
-    lede: 'Proyectos en los que he trabajado: desde servicios locales en Varsovia hasta selección de personal en Polonia y Rumanía.',
+    lede: 'Cada ficha representa una colaboración distinta. Puedes filtrar los proyectos por sector. En algunos casos, explico también cómo planteo el análisis SEO.',
+    loadMore: 'Mostrar más proyectos',
+    permalink: 'Enlace al proyecto',
     filters: {
         label: 'Filtrar proyectos',
         groups: {
@@ -146,7 +136,7 @@ const es: CaseStudiesContent = {
             industry: 'Sector',
             lang: 'Idioma de la web',
             country: 'País',
-            action: 'Acciones',
+            action: 'Temas de SEO',
         },
         active: 'Filtros activos',
         remove: 'Quitar filtro',
@@ -155,20 +145,14 @@ const es: CaseStudiesContent = {
         reset: 'Quitar filtros',
     },
     detail: {
-        metaTitle: '{name} — caso de éxito SEO | Adamczyk.TOP',
-        metaDescription: '{name}: {activity} ({place}). Descubre cómo fue el trabajo SEO.',
+        metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
+        metaDescription: '{focus} · {activity}. {name} — cómo inicio el análisis SEO y qué aspectos reviso.',
         results: 'Resultados',
-        story: 'Sobre el proyecto',
-        pending: 'La descripción completa del proyecto está en preparación.',
-        live: 'Visitar la web',
+        story: 'Cómo analizo este tipo de sitios',
         next: 'Siguiente proyecto',
         all: 'Todos los casos',
-        since: 'Colaboración desde',
-        nda: 'NDA',
-        ndaYes: 'Sí: detalles y cifras confidenciales',
-        ndaNo: 'No: puedo mostrar los detalles',
-        services: 'Servicios realizados',
-        servicesLede: 'Los servicios que formaron este proyecto: entra en cada uno para ver cómo funciona en la práctica.',
+        services: 'Servicios relacionados',
+        servicesLede: 'Así trabajo cada aspecto del SEO.',
         posts: 'Entradas relacionadas con el proyecto',
         more: 'Más proyectos',
         prev: 'Anterior',

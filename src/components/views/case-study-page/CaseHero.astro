@@ -1,13 +1,9 @@
 ---
-/**
- * Nagłówek podstrony projektu: branża (eyebrow), nazwa, lead i fakty (typ klienta, branża, kraj, język, działania).
- * Pod spodem zrzut strony w ramce przeglądarki, która „rozkłada się” przy przewijaniu.
- */
+/** Indywidualny projekt bez danych identyfikujących klienta. */
 import { Image } from 'astro:assets';
 import type { Locale } from '@configs/i18n';
 import { caseStudiesPage } from '@static/pages/case-studies';
 import { caseFacts, type CaseCardData } from '@static/case-studies';
-import ArrowLink from '@buttons/ArrowLink.astro';
 
 interface Props {
   locale: Locale;
@@ -18,21 +14,15 @@ interface Props {
 
 const { locale, item, lede } = Astro.props;
 const t = caseStudiesPage[locale];
-const facts = caseFacts(locale, item);
-const industry = facts.find((f) => f.group === 'industry')?.values[0] ?? t.eyebrow;
-/* rok startu i NDA na początku, potem fakty z filtrów */
-const rows = [
-  { label: t.detail.since, value: String(item.since), accent: false },
-  { label: t.detail.nda, value: item.nda ? t.detail.ndaYes : t.detail.ndaNo, accent: !item.nda },
-  ...facts.map((f) => ({ label: t.filters.groups[f.group], value: f.values.join(', '), accent: false })),
-];
+const rows = caseFacts(locale, item)
+  .map((f) => ({ label: t.filters.groups[f.group], value: f.values.join(', ') }));
 ---
 
 <header class="cs-hero">
   <div class="cs-hero__inner container">
     <p class="cs-hero__eyebrow">
       <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z"></path></svg>
-      {industry}
+      {t.eyebrow} · {item.focus}
     </p>
 
     <h1 class="cs-hero__title" style={`--chars: ${item.name.length}`}>
@@ -41,8 +31,7 @@ const rows = [
 
     <div class="cs-hero__grid">
       <div class="cs-hero__intro">
-        <p class="cs-hero__lede">{lede ?? `${item.activity} · ${item.place}`}</p>
-        {item.url && <ArrowLink href={item.url} label={t.detail.live} external />}
+        <p class="cs-hero__lede">{lede ?? item.question}</p>
       </div>
 
       <dl class="cs-hero__facts">
@@ -50,7 +39,7 @@ const rows = [
           rows.map((f, i) => (
             <div style={`--i: ${i}`}>
               <dt>{f.label}</dt>
-              <dd class:list={{ 'is-open': f.accent }}>{f.value}</dd>
+              <dd>{f.value}</dd>
             </div>
           ))
         }
@@ -175,20 +164,9 @@ const rows = [
       font: 500 1.7rem/1.35 var(--font-heading);
     }
 
-    /* brak NDA – znacznik w kolorze akcentu */
-    dd.is-open::before {
-      display: inline-block;
-      inline-size: 0.8rem;
-      block-size: 0.8rem;
-      margin-inline-end: 0.8rem;
-      border-radius: 50%;
-      background: var(--color-electric-600);
-      vertical-align: 0.2em;
-      content: '';
-    }
   }
 
-  /* ── Zrzut strony ── */
+  /* ── Ilustracja ── */
   .cs-shot {
     margin-block-start: clamp(5.6rem, 7vw, 9.6rem);
   }

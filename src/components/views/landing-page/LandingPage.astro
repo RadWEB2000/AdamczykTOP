@@ -215,7 +215,7 @@ const faq =
     ? t.service.faq
     : page.kind === 'subservice'
       ? t.subservice.faq
-      : page.kind === 'topic'
+      : page.kind === 'topic' && page.topic !== 'city'
         ? t.topicFaq.map((f) => ({ q: fillTemplate(f.q, { name: page.title }), a: fillTemplate(f.a, { name: page.title }) }))
         : []);
 
@@ -227,7 +227,7 @@ const isServicePage = page.kind === 'services' || page.kind === 'service' || pag
 
 {
   isCity && page.kind === 'topic' ? (
-    <CityPage locale={locale} page={page} faq={faq} />
+    <CityPage locale={locale} page={page} />
   ) : (
     <>
       <PageHero eyebrow={eyebrow} title={page.title} lede={lede}>

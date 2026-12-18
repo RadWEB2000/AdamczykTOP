@@ -1,7 +1,7 @@
 ---
 /**
  * Strona państwa: mapa regionów z miastami + lista miast z filtrami (region, jednostka 2. rzędu, wyszukiwarka)
- * i sortowaniem (liczba mieszkańców / alfabet). Alpine: @funcs/location-explorer.
+ * i sortowaniem (domyślnie / alfabetycznie). Alpine: @funcs/location-explorer.
  * Dane: @static/locations (Wikidata + granice regionów).
  */
 import type { Locale } from '@configs/i18n';
@@ -25,16 +25,15 @@ const lv = t.levels[country];
 const map = countryMap(country);
 const cities = citiesOf(country, locale);
 const numberLocale = { pl: 'pl-PL', en: 'en-US', es: 'es-ES' }[locale];
-const fmt = new Intl.NumberFormat(numberLocale);
 const maxPop = Math.max(...cities.map((c) => c.pop));
 const radius = (pop: number) => (3 + 13 * Math.sqrt(pop / maxPop)) * (map.width / 1000);
-const unitOf = (c: (typeof cities)[number]) => c.unit?.[locale] ?? lv.noUnit;
+const unitOf = (c: (typeof cities)[number]) => c.unit?.[locale] ?? '';
 const href = (slug: string) => `${normalizePath(base)}/${slug}`;
 
 const regions = [...new Set(cities.map((c) => c.region))].sort((a, b) => a.localeCompare(b, numberLocale));
 const options = JSON.stringify({
   locale: numberLocale,
-  cities: cities.map((c) => ({ id: c.id, label: c.label, region: c.region, unit: unitOf(c), pop: c.pop })),
+  cities: cities.map((c) => ({ id: c.id, label: c.label, region: c.region, unit: unitOf(c) })),
 });
 
 /* podpisy na mapie: największe miasta, bez nachodzenia na siebie */
@@ -137,7 +136,7 @@ for (const c of cities) {
           <fieldset class="filter filter--sort">
             <legend>{t.explorer.sort}</legend>
             <div class="sort">
-              <label><input type="radio" name={`sort-${country}`} value="pop" x-model="sort" checked /><span>{t.explorer.sortPop}</span></label>
+              <label><input type="radio" name={`sort-${country}`} value="default" x-model="sort" checked /><span>{t.explorer.sortDefault}</span></label>
               <label><input type="radio" name={`sort-${country}`} value="alpha" x-model="sort" /><span>{t.explorer.sortAlpha}</span></label>
             </div>
           </fieldset>
@@ -162,10 +161,10 @@ for (const c of cities) {
               >
                 <a class="city" href={href(c.slug)} x-bind:class={`{ 'is-active': active === '${c.id}' }`}>
                   <span class="city__name">{c.label}</span>
-                  <span class="city__meta">
-                    {c.region} · {unitOf(c)}
-                  </span>
-                  <span class="city__pop">{fmt.format(c.pop)}</span>
+                  <span class="city__meta">{[c.region, unitOf(c)].filter(Boolean).join(' · ')}</span>
+                  <svg class="city__arrow" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
                 </a>
               </li>
             ))
@@ -439,13 +438,16 @@ for (const c of cities) {
     font-size: 1.35rem;
   }
 
-  .city__pop {
+  .city__arrow {
     grid-column: 2;
     grid-row: 1 / span 2;
     align-self: center;
-    color: var(--color-paper-1200);
-    font: 500 1.4rem/1 var(--font-heading);
-    font-variant-numeric: tabular-nums;
+    inline-size: 1.8rem;
+    fill: none;
+    stroke: var(--color-electric-700);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
   }
 
   .explorer__empty {

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="wash" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#dddfff"/><stop offset="1" stop-color="#adb9ff"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.45" fill="#596aff" opacity=".55"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#wash)"/>
+  <rect width="800" height="450" fill="url(#dots)"/>
+  <path d="M49 44h30M64 29v30M720 404h30M735 389v30" stroke="#363fc5" stroke-width="3"/>
+  <g transform="translate(212 74) rotate(-8 144 142)"><rect width="280" height="292" rx="22" fill="#17215c"/><rect x="14" y="14" width="252" height="188" rx="15" fill="#e8ecff"/><path d="M72 73l69-33 69 33-69 36z" fill="#9ea8ff"/><path d="M72 73v77l69 36v-77z" fill="#4c5cf5"/><path d="M210 73v77l-69 36v-77z" fill="#2736be"/><path d="M115 53l69 33v32" fill="none" stroke="#edff99" stroke-width="13"/><path d="M32 235h137m-137 24h79" stroke="#bbc5ff" stroke-width="11" stroke-linecap="round"/></g>
+<g transform="translate(534 258)"><circle r="77" fill="#404ffe"/><path d="M-33 36l7-59h52l7 59zM-14 -14v-14a14 14 0 0 1 28 0v14" fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="6"/></g>
+</svg>

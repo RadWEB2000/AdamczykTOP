@@ -1,6 +1,6 @@
 ---
 /**
- * Karta case study: zrzut strony w „oknie przeglądarki”, nazwa, branża · miejsce,
+ * Karta case study: ilustracja w „oknie przeglądarki”, branża, obszar · temat SEO,
  * opcjonalnie wyniki i tagi zrealizowanych działań (gdy są w danych).
  * Hover: karta lekko się unosi, zrzut się przybliża, nazwa dostaje podkreślenie.
  * Używana na stronie głównej i na liście /case-studies.
@@ -13,14 +13,16 @@ interface Props {
   level?: 2 | 3;
   sizes?: string;
   eager?: boolean;
+  showActions?: boolean;
+  permalink?: string;
 }
 
-const { item, level = 3, sizes = '(min-width: 900px) 46vw, 100vw', eager = false } = Astro.props;
+const { item, level = 3, sizes = '(min-width: 900px) 46vw, 100vw', eager = false, showActions = true, permalink } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
 ---
 
-<a class="ccard" href={item.href}>
-  <div class="ccard__frame">
+<a class:list={['ccard', { 'ccard--compact': !item.expanded }]} href={item.href} title={!item.expanded ? permalink : undefined}>
+  {item.expanded ? <div class="ccard__frame">
     <span class="ccard__chrome" aria-hidden="true"><i></i><i></i><i></i></span>
     <Image
       class="ccard__shot"
@@ -30,15 +32,25 @@ const Heading = `h${level}` as 'h2' | 'h3';
       sizes={sizes}
       loading={eager ? 'eager' : 'lazy'}
     />
-  </div>
+  </div> : (
+    <span class="ccard__symbol" aria-hidden="true">
+      <svg viewBox="0 0 32 26"><path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z" /></svg>
+    </span>
+  )}
 
   <div class="ccard__meta">
     <Heading class="ccard__name"><span>{item.name}</span></Heading>
     <p class="ccard__info">
       <span>{item.activity}</span>
-      <span>{item.place}</span>
+      <span>{item.focus}</span>
     </p>
   </div>
+
+  {!item.expanded && (
+    <svg class="ccard__link" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19" />
+    </svg>
+  )}
 
   {
     item.results.length > 0 && (
@@ -54,7 +66,7 @@ const Heading = `h${level}` as 'h2' | 'h3';
   }
 
   {
-    item.actions.length > 0 && (
+    showActions && item.actions.length > 0 && (
       <ul class="ccard__tags" role="list">
         {item.actions.map((tag) => (
           <li>{tag}</li>
@@ -99,6 +111,52 @@ const Heading = `h${level}` as 'h2' | 'h3';
     }
   }
 
+  .ccard--compact {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(1.2rem, 1.5vw, 2.4rem);
+    padding: clamp(1.6rem, 2vw, 3.2rem);
+    border: 1px solid var(--color-paper-600);
+    border-radius: 2rem;
+    background: var(--color-paper-100);
+    transition: background-color 0.25s, border-color 0.25s;
+
+    &:hover, :target > & {
+      background: var(--color-lavender-100);
+      border-color: var(--color-electric-500);
+    }
+
+    .ccard__name { font-size: clamp(1.8rem, 5cqi, 2.6rem); }
+    .ccard__info { row-gap: 0.4rem; }
+  }
+
+  .ccard__symbol {
+    display: grid;
+    place-items: center;
+    inline-size: clamp(4rem, 9cqi, 6rem);
+    aspect-ratio: 1;
+    background: var(--color-lavender-200);
+    border-radius: 1.4rem;
+
+    svg {
+      inline-size: 46%;
+      fill: var(--color-electric-700);
+    }
+  }
+
+  .ccard__link {
+    inline-size: 2rem;
+    fill: none;
+    stroke: var(--color-electric-700);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+
+  @container (max-width: 330px) {
+    .ccard__symbol { display: none; }
+    .ccard--compact .ccard__meta { grid-column: 1 / 3; }
+  }
+
   .ccard__chrome {
     position: absolute;
     top: 1.4rem;
@@ -130,11 +188,9 @@ const Heading = `h${level}` as 'h2' | 'h3';
   }
 
   .ccard__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2.4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .ccard__name {

@@ -33,6 +33,8 @@ export interface City extends CityRecord {
 
 const withLocale = (country: FlagCode, locale: Locale) => (c: CityRecord): City => ({
     ...c,
+    // Słupsk jest odrębnym powiatem, mimo że mieści się w nim siedziba powiatu słupskiego.
+    unit: c.id === 'Q105048' ? null : c.unit,
     country,
     label: c.name[locale],
     slug: slugify(c.name[locale]),

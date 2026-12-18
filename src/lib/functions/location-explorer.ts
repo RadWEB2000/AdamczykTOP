@@ -11,14 +11,13 @@ export interface ExplorerCity {
     label: string;
     region: string;
     unit: string;
-    pop: number;
 }
 
 interface State {
     region: string;
     unit: string;
     query: string;
-    sort: 'pop' | 'alpha';
+    sort: 'default' | 'alpha';
     active: string;
     expanded: boolean;
     limit: number;
@@ -45,7 +44,7 @@ export default function locationExplorer({ cities, locale }: { cities: ExplorerC
         region: '',
         unit: '',
         query: '',
-        sort: 'pop',
+        sort: 'default',
         active: '',
         expanded: false,
         limit: 24,
@@ -53,7 +52,7 @@ export default function locationExplorer({ cities, locale }: { cities: ExplorerC
         /** Jednostki 2. rzędu dostępne w wybranym regionie. */
         get units() {
             const pool = this.region ? cities.filter((c) => c.region === this.region) : cities;
-            return [...new Set(pool.map((c) => c.unit))].sort(collator.compare);
+            return [...new Set(pool.map((c) => c.unit).filter(Boolean))].sort(collator.compare);
         },
 
         get visible() {

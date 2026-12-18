@@ -6,13 +6,17 @@
 import type { Locale } from '@configs/i18n';
 import { pageEntry, type SitePage } from '@funcs/site-pages';
 import { landing, fillTemplate } from '@static/pages/landing';
+import { cityById } from '@static/locations';
+import { cityPhrases } from '@static/locations/pl-city-forms';
 import { blogPage } from '@static/pages/blog';
+import { aboutPage } from '@static/pages/about';
 import { contactPage } from '@static/pages/contact';
 import { calculatorPage } from '@static/pages/calculator';
 import { servicesCopy } from '@static/pages/services';
 import { translations } from '@static/translations';
 import { BaseLayout } from '@shared/layouts';
 import LandingPage from '@views/landing-page/LandingPage.astro';
+import AboutPage from '@views/about-page/AboutPage.astro';
 import BlogPage from '@views/blog-page/BlogPage.astro';
 import PostPage from '@views/post-page/PostPage.astro';
 import ContactPage from '@views/contact-page/ContactPage.astro';
@@ -30,6 +34,8 @@ const name = page.title;
 
 const meta = ((): { title: string; description: string } => {
   switch (page.kind) {
+    case 'about':
+      return aboutPage[locale].meta;
     case 'services':
       return { title: t.servicesIndex.metaTitle, description: t.servicesIndex.metaDescription };
     case 'expertise':
@@ -47,8 +53,11 @@ const meta = ((): { title: string; description: string } => {
     }
     case 'group':
       return { title: t.groups[page.group].metaTitle, description: t.groups[page.group].metaDescription };
-    case 'topic':
-      return { title: fillTemplate(t.topics[page.topic].metaTitle, { name }), description: fillTemplate(t.topics[page.topic].metaDescription, { name }) };
+    case 'topic': {
+      const city = locale === 'pl' && page.cityId ? cityById(page.cityId, locale) : undefined;
+      const vars = { name, ...(city && cityPhrases(city)) };
+      return { title: fillTemplate(t.topics[page.topic].metaTitle, vars), description: fillTemplate(t.topics[page.topic].metaDescription, vars) };
+    }
     case 'blog':
       return {
         title: page.category ? fillTemplate(blogPage[locale].categoryMetaTitle, { name }) : blogPage[locale].metaTitle,
@@ -63,12 +72,14 @@ const meta = ((): { title: string; description: string } => {
   }
 })();
 
-const entry = page.kind === 'post' || page.kind === 'blog' ? undefined : await pageEntry(locale, page.path);
+const hasPageContent = page.kind !== 'post' && page.kind !== 'blog' && page.kind !== 'about';
+const entry = hasPageContent ? await pageEntry(locale, page.path) : undefined;
 const description = entry?.data.description ?? meta.description;
 const crumb = page.kind === 'contact' ? translations[locale].breadcrumbs.contact : page.title;
 ---
 
 <BaseLayout title={meta.title} description={description} alternates={alternates} crumb={crumb}>
+  {page.kind === 'about' && <AboutPage locale={locale} />}
   {page.kind === 'blog' && <BlogPage locale={locale} category={page.category} />}
   {page.kind === 'post' && <PostPage locale={locale} entry={page.entry} />}
   {page.kind === 'contact' && <ContactPage locale={locale} />}

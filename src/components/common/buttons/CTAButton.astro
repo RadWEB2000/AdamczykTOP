@@ -13,17 +13,20 @@ interface Props {
   size?: 'md' | 'lg';
   block?: boolean;
   current?: boolean;
+  external?: boolean;
   class?: string;
   /** Dodatkowe atrybuty (np. data-*) przekazywane na <a>. */
   [attr: `data-${string}`]: string | boolean | undefined;
 }
 
-const { href, label, variant = 'dark', size = 'md', block = false, current = false, class: className, ...rest } = Astro.props;
+const { href, label, variant = 'dark', size = 'md', block = false, current = false, external = false, class: className, ...rest } = Astro.props;
 ---
 
 <a
   class:list={['cta', `cta--${variant}`, `cta--${size}`, { 'cta--block': block }, className]}
   href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener' : undefined}
   aria-current={current ? 'page' : undefined}
   {...rest}
 >

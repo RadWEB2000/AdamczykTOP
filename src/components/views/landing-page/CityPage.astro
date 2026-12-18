@@ -1,7 +1,7 @@
 ---
 /**
  * Strona miasta: nagłówek ze zdjęciem (Wikimedia Commons, podpis z autorem i licencją)
- * albo – gdy zdjęcia brak – z mapką kraju i zaznaczonym miastem; fakty (mieszkańcy, region, jednostka, odległość od stolicy);
+ * albo – gdy zdjęcia brak – z mapką kraju i zaznaczonym miastem; podział administracyjny;
  * artykuł ze spisem treści (szablon + dane miasta albo plik z kolekcji `pages`); najbliższe miasta; usługi; case studies; wpisy; FAQ.
  */
 import { Image } from 'astro:assets';
@@ -11,10 +11,11 @@ import type { Locale } from '@configs/i18n';
 import type { SitePage } from '@funcs/site-pages';
 import { pageEntry } from '@funcs/site-pages';
 import { megaItem, normalizePath } from '@funcs/nav-context';
-import { landing, fillTemplate, type Faq } from '@static/pages/landing';
-import { locationsText, CAPITALS } from '@static/pages/locations';
+import { landing, fillTemplate } from '@static/pages/landing';
+import { locationsText } from '@static/pages/locations';
 import { servicesCopy } from '@static/pages/services';
-import { cityById, countryMap, distanceKm, nearbyCities, slugify } from '@static/locations';
+import { cityById, countryMap, nearbyCities, slugify } from '@static/locations';
+import { cityPhrases, localExamples } from '@static/locations/pl-city-forms';
 import { CITY_PHOTOS } from '@static/locations/photos';
 import { navigation } from '@static/navigation';
 import PageHero from '@common/headings/PageHero.astro';
@@ -30,10 +31,9 @@ import RelatedPosts from './RelatedPosts.astro';
 interface Props {
   locale: Locale;
   page: Extract<SitePage, { kind: 'topic' }>;
-  faq: Faq[];
 }
 
-const { locale, page, faq } = Astro.props;
+const { locale, page } = Astro.props;
 const t = locationsText[locale];
 const l = landing[locale];
 const city = cityById(page.cityId!, locale)!;
@@ -47,9 +47,6 @@ const countryLink = megaItem(locale, 'expertise')
 
 const numberLocale = { pl: 'pl-PL', en: 'en-US', es: 'es-ES' }[locale];
 const fmt = new Intl.NumberFormat(numberLocale);
-const capital = cityById(CAPITALS[country], locale);
-const isCapital = capital?.id === city.id;
-const fromCapital = capital && !isCapital ? Math.round(distanceKm(city, capital)) : 0;
 
 /* zdjęcie albo mapka */
 const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/cities/*.webp', { eager: true });
@@ -58,11 +55,12 @@ const credit = CITY_PHOTOS[city.id];
 const map = countryMap(country);
 
 /* fakty */
+const county = city.unit?.[locale] ?? (country === 'pl' ? city.label : undefined);
 const facts = [
-  { label: t.city.facts.population, value: `${fmt.format(city.pop)}${city.year ? ` (${city.year})` : ''}` },
+  { label: t.city.facts.country, value: t.countryName[country] },
   { label: lv.region, value: city.region },
-  { label: lv.unit, value: city.unit?.[locale] ?? lv.noUnit },
-  { label: t.city.facts.distance, value: isCapital ? t.city.facts.capitalHere : fillTemplate(t.city.facts.km, { km: fmt.format(fromCapital) }) },
+  ...(county ? [{ label: lv.unit, value: county.replace(/^Powiat /, '') }] : []),
+  { label: country === 'us' ? l.topics.city.eyebrow : t.city.facts.municipality, value: city.label },
 ];
 
 /* najbliższe miasta */
@@ -77,10 +75,11 @@ const nearTiles: Tile[] = near.map(({ city: c, km }) => ({
 /* artykuł: plik z kolekcji `pages` albo szablon z danymi miasta */
 const entry = await pageEntry(locale, page.path);
 const custom = entry ? await render(entry) : null;
-const vars = {
+const vars: Record<string, string> = {
+  ...(locale === 'pl' ? { ...cityPhrases(city), ...localExamples(city, near) } : {}),
+  name: city.label,
   city: city.label,
   region: city.region,
-  popWords: fmt.format(city.pop),
   near: near.slice(0, 5).map((n) => n.city.label).join(', '),
 };
 const sections = t.city.article.map(([heading, paragraphs]) => {
@@ -90,20 +89,33 @@ const sections = t.city.article.map(([heading, paragraphs]) => {
 const headings = custom?.headings ?? sections.map((x) => ({ depth: 2, slug: x.slug, text: x.text }));
 const Content = custom?.Content;
 
-const services = megaItem(locale, 'services');
-const hubTiles: Tile[] = services.columns.filter((c) => c.href).map((c) => ({ label: c.title, href: c.href!, description: c.description }));
+const title = fillTemplate(l.topics.city.title, vars);
+const faq = entry?.data.faq ?? t.city.faq.map(([q, a]) => ({ q: fillTemplate(q, vars), a: fillTemplate(a, vars) }));
+
+const [audit, seo, technical, content, links] = megaItem(locale, 'services').columns;
+const destinations = [seo.links[1], audit.links[0], audit.links[2], content.links[1], technical, links];
+const hubTiles: Tile[] = t.city.services.map(([label, description], i) => ({
+  label: fillTemplate(label, vars),
+  href: destinations[i].href!,
+  description: fillTemplate(description, vars),
+}));
 
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'Service',
-  serviceType: 'SEO',
-  name: page.title,
-  areaServed: { '@type': 'City', name: city.label, sameAs: `https://www.wikidata.org/wiki/${city.id}` },
+  serviceType: 'Local SEO',
+  name: title,
+  areaServed: {
+    '@type': 'City',
+    name: city.label,
+    containedInPlace: { '@type': 'AdministrativeArea', name: city.region, containedInPlace: { '@type': 'Country', name: t.countryName[country] } },
+    sameAs: `https://www.wikidata.org/wiki/${city.id}`,
+  },
   provider: { '@type': 'Person', name: 'Adamczyk.TOP', url: new URL(navigation[locale].home, Astro.site).href },
 });
 ---
 
-<PageHero eyebrow={fillTemplate(t.city.eyebrow, { region: city.region })} title={page.title} lede={entry?.data.lede ?? fillTemplate(l.topics.city.lede, { name: page.title })}>
+<PageHero eyebrow={fillTemplate(t.city.eyebrow, { region: city.region })} title={title} class="city-hero" lede={entry?.data.lede ?? fillTemplate(l.topics.city.lede, vars)}>
   <CTAButton href={navigation[locale].contact} label={l.cta} variant="accent" size="lg" />
   {countryLink && <ArrowLink href={countryLink.href} label={countryLink.label} />}
   <figure slot="aside" class:list={['city-visual', { 'city-visual--map': !photo }]}>
@@ -134,7 +146,7 @@ const ld = JSON.stringify({
 
 <section class="city-facts" aria-label={page.title}>
   <div class="container">
-    <dl data-reveal>
+    <dl class:list={{ 'city-facts__four': facts.length === 4 }} data-reveal>
       {
         facts.map((f) => (
           <div>
@@ -168,11 +180,11 @@ const ld = JSON.stringify({
   </div>
 </section>
 
-<LinkTiles id="near-title" eyebrow={page.title} title={t.city.nearTitle} lede={t.city.nearLede} items={nearTiles} size="compact" tone="lavender" descriptions />
+<LinkTiles id="near-title" eyebrow={page.title} title={t.city.nearTitle} lede={t.city.nearLede} items={nearTiles} size="compact" tone="lavender" descriptions columns={4} />
 
-<LinkTiles id="hubs-title" eyebrow={page.title} title={l.sections.services} lede={l.sections.servicesLede} items={hubTiles} />
+<LinkTiles id="hubs-title" eyebrow={page.title} title={fillTemplate(t.city.servicesTitle, vars)} lede={fillTemplate(t.city.servicesLede, vars)} items={hubTiles} columns={3} />
 
-<RelatedCases locale={locale} match={page.match} title={l.sections.cases} />
+<RelatedCases locale={locale} match={page.match} title={l.sections.cases} nearby={near} />
 
 <RelatedPosts locale={locale} topics={[page.key, `country:${country}`]} services={['local']} />
 
@@ -183,6 +195,15 @@ const ld = JSON.stringify({
 <script type="application/ld+json" set:html={ld} />
 
 <style>
+  :global(.city-hero .phero__title) {
+    max-inline-size: 100%;
+    font-size: clamp(3rem, 7.8vw, 11rem);
+    line-height: 1;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
   .city-visual {
     position: relative;
     margin: 0;
@@ -287,20 +308,34 @@ const ld = JSON.stringify({
 
     dt {
       color: var(--color-paper-1200);
-      font: 600 1.2rem/1 var(--font-heading);
-      letter-spacing: 0.14em;
+      font: 600 1.1rem/1.2 var(--font-heading);
+      letter-spacing: 0.12em;
       text-transform: uppercase;
     }
 
     dd {
+      overflow-wrap: anywhere;
+      text-wrap: balance;
       color: var(--color-midnight-1100);
-      font: 700 clamp(2.2rem, 1.6rem + 1vw, 3.2rem) / 1.15 var(--font-display);
+      font: 700 clamp(1.8rem, 1.25rem + 0.65vw, 2.2rem) / 1.2 var(--font-display);
       letter-spacing: -0.03em;
     }
   }
 
   .city-article {
     padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+
+  .city-facts dl.city-facts__four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @media (max-width: 1080px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 540px) {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
