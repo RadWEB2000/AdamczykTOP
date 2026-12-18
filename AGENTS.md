@@ -8,6 +8,10 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Git workflow
+
+After completing and verifying each user request that changes the project, run `git add -A` and create a commit with a message describing the changes for that request.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
