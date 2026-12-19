@@ -1,12 +1,11 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import alpinejs from '@astrojs/alpinejs';
-import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
     site:'https://adamczyk.top',
     trailingSlash:'never',
-    integrations: [alpinejs({ entrypoint: '/src/lib/configs/alpine' }), sitemap()],
+    integrations: [alpinejs({ entrypoint: '/src/lib/configs/alpine' })],
     i18n:{
         locales:['pl','es','en'],
         defaultLocale:'pl',
