@@ -21,7 +21,12 @@ interface Props {
   crumb?: string;
 }
 
-const { title, description = "Domyślny opis strony internetowej", alternates = {}, crumb } = Astro.props;
+const {
+  title,
+  description = "Domyślny opis strony internetowej",
+  alternates = {},
+  crumb,
+} = Astro.props;
 
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -30,7 +35,10 @@ const xDefault = alternates[DEFAULT_LOCALE];
 
 /* Okruszki: na każdej stronie poza główną + dane strukturalne BreadcrumbList. */
 const t = translations[locale].breadcrumbs;
-const trail = breadcrumbTrail(locale, Astro.url.pathname, { contactLabel: t.contact, current: crumb });
+const trail = breadcrumbTrail(locale, Astro.url.pathname, {
+  contactLabel: t.contact,
+  current: crumb,
+});
 const breadcrumbLd = trail.length
   ? JSON.stringify({
       "@context": "https://schema.org",
@@ -54,12 +62,30 @@ const breadcrumbLd = trail.length
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
-    {hreflangs.map(([code, href]) => <link rel="alternate" hreflang={LOCALE_HTML_LANG[code]} href={new URL(href, Astro.site)} />)}
-    {xDefault && <link rel="alternate" hreflang="x-default" href={new URL(xDefault, Astro.site)} />}
+    {hreflangs.map(([code, href]) => (
+      <link
+        rel="alternate"
+        hreflang={LOCALE_HTML_LANG[code]}
+        href={new URL(href, Astro.site)}
+      />
+    ))}
+    {xDefault && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={new URL(xDefault, Astro.site)}
+      />
+    )}
     <Font cssVariable="--font-bricolage-grotesque" />
     <Font cssVariable="--font-plus-jakarta-sans" />
     <Font cssVariable="--font-inter" />
-    {breadcrumbLd && <script type="application/ld+json" set:html={breadcrumbLd} />}
+    {breadcrumbLd && (
+      <script type="application/ld+json" set:html={breadcrumbLd} />
+    )}
+    <meta
+      name="google-site-verification"
+      content="teUxF4GoWvz8pKBQtWSPemc6SEfXPzOy3N4-NUP_8Hs"
+    />
   </head>
   <body>
     <Navigation locale={locale} alternates={alternates} />
