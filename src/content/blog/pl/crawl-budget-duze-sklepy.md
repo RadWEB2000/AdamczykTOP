@@ -5,6 +5,7 @@ description: 'Jak nawigacja fasetowa potrafi wygenerować miliony adresów i jak
 date: 2026-09-22
 category: knowledge
 translationKey: faceted-navigation
+tags: [E-commerce, SEO techniczne, Indeksowanie]
 services: [technical, ecommerce]
 topics: [business:ecommerce, platform:prestashop, platform:idosell, platform:shoper]
 ---

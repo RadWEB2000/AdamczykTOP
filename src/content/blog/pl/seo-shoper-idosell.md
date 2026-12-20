@@ -5,6 +5,7 @@ description: 'Ograniczenia i możliwości polskich platform sklepowych: adresy, 
 date: 2026-07-28
 category: knowledge
 translationKey: seo-shoper-idosell
+tags: [E-commerce, Shoper, IdoSell]
 services: [ecommerce, technical, content]
 topics: [platform:shoper, platform:idosell, business:ecommerce, country:pl]
 ---

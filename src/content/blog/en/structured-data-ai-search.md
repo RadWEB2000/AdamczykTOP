@@ -5,6 +5,7 @@ description: 'Does schema.org raise your chances of being cited in AI Overviews 
 date: 2026-12-08
 category: knowledge
 translationKey: schema-ai-search
+tags: [AI, Structured data]
 services: [schema, ai]
 topics: []
 ---

@@ -1,17 +1,13 @@
 ---
-/**
- * Lista bloga i strony kategorii: nagłówek, zakładki kategorii (zwykłe linki – każda kategoria ma swój adres),
- * najnowszy wpis wyróżniony, pozostałe w siatce.
- */
 import type { Locale } from '@configs/i18n';
-import type { BlogCategory } from '@static/pages/blog';
-import { blogPage } from '@static/pages/blog';
+import { blogPage, type BlogCategory } from '@static/pages/blog';
 import { blogPosts } from '@funcs/site-pages';
 import { blogNav, postCard } from '@funcs/blog';
 import { normalizePath } from '@funcs/nav-context';
 import PageHero from '@common/headings/PageHero.astro';
 import PostCard from '@cards/PostCard.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
+import PostTags from './PostTags.astro';
 
 interface Props {
   locale: Locale;
@@ -21,71 +17,129 @@ interface Props {
 const { locale, category } = Astro.props;
 const t = blogPage[locale];
 const nav = blogNav(locale);
-const current = category ? nav.categories.find((c) => c.id === category) : undefined;
-
-const posts = (await blogPosts(locale)).filter((e) => !category || e.data.category === category).map((e) => postCard(locale, e));
-const [featured, ...rest] = posts;
+const current = nav.categories.find((c) => c.id === category);
 const tabs = [{ label: t.all, href: nav.href }, ...nav.categories];
 const here = normalizePath(current?.href ?? nav.href);
+const posts = (await blogPosts(locale))
+  .filter((e) => !category || e.data.category === category)
+  .map((e) => postCard(locale, e));
+
+const counts = new Map<string, number>();
+for (const post of posts) {
+  for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+}
+const tags = [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b, locale));
+const preview = 6;
 ---
 
-<PageHero eyebrow={current ? t.eyebrow : t.eyebrow} title={current?.label ?? t.title} lede={t.lede} />
+<PageHero eyebrow={t.eyebrow} title={current?.label ?? t.title} lede={t.lede} />
 
-<section class="blog" aria-label={current?.label ?? t.title}>
+<section class="blog" id="blog-list" aria-label={current?.label ?? t.title}>
   <div class="container">
-    <nav class="blog__tabs" aria-label={t.eyebrow}>
-      <ul>
-        {
-          tabs.map((tab) => (
+    <div class="blog__toolbar">
+      <nav class="blog__tabs" aria-label={t.eyebrow}>
+        <ul>
+          {tabs.map((tab) => (
             <li>
               <a href={tab.href} aria-current={normalizePath(tab.href) === here ? 'page' : undefined}>
                 {tab.label}
               </a>
             </li>
-          ))
-        }
-      </ul>
-    </nav>
+          ))}
+        </ul>
+      </nav>
+      {posts.length > 1 && (
+        <label class="sort" hidden>
+          {t.sort}
+          <select>
+            <option value="newest">{t.newest}</option>
+            <option value="oldest">{t.oldest}</option>
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+          </select>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+        </label>
+      )}
+    </div>
 
-    {
-      posts.length === 0 ? (
-        <p class="blog__empty">{t.empty}</p>
-      ) : (
-        <>
-          <div class="blog__featured">
-            <PostCard post={featured} featured level={2} eager />
-          </div>
-          {rest.length > 0 && (
-            <ul class="blog__grid">
-              {rest.map((post) => (
-                <li data-reveal>
-                  <PostCard post={post} level={2} />
-                </li>
-              ))}
-            </ul>
+    {tags.length > 0 && (
+      <div class="filters" hidden>
+        <div class="filters__head">
+          <h2>{t.tags}</h2>
+          <button type="button" class="reset" hidden>{t.clear}</button>
+          <span role="status" aria-atomic="true">{t.results} <strong>{posts.length}</strong></span>
+        </div>
+        <div class="filters__tags" role="group" aria-label={t.tags}>
+          {tags.map(([tag, count], i) => (
+            <button type="button" data-tag={tag} data-extra={i >= preview || undefined} aria-pressed="false">
+              {tag} <span>{count}</span>
+            </button>
+          ))}
+          {tags.length > preview && (
+            <button class="more" type="button" aria-expanded="false">
+              <span>{t.moreTags}</span><span>{t.fewerTags}</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+            </button>
           )}
-        </>
-      )
-    }
+        </div>
+      </div>
+    )}
+
+    {posts.length === 0 ? (
+      <p class="blog__empty">{t.empty}</p>
+    ) : (
+      <ul class="blog__grid" role="list">
+        {posts.map((post, index) => (
+          <li class:list={{ featured: index === 0 }} data-tags={JSON.stringify(post.tags)} data-date={post.date.valueOf()} data-title={post.title}>
+            <PostCard post={post} featured={index === 0} eager={index === 0} level={2}>
+              <PostTags tags={post.tags} href={here} label={t.tags} />
+            </PostCard>
+          </li>
+        ))}
+      </ul>
+    )}
   </div>
 </section>
 
 <FinalCta locale={locale} />
 
+<script>
+  import { initBlogList } from '@funcs/blog-list';
+
+  const list = document.getElementById('blog-list');
+  if (list) initBlogList(list);
+</script>
+
 <style>
   .blog {
+    scroll-margin-top: 11rem;
     padding-block-end: clamp(9.6rem, 12vw, 16rem);
   }
 
+  [hidden] { display: none !important; }
+
+  .blog__toolbar, .filters__head, .filters__tags, .sort, button {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .blog__toolbar {
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+    margin-block-end: 2.4rem;
+  }
+
   .blog__tabs {
-    margin-block-end: clamp(4.8rem, 6vw, 8rem);
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
 
     ul {
       display: inline-flex;
-      gap: 0.4rem;
-      padding: 0.4rem;
+      gap: .4rem;
+      padding: .4rem;
       border-radius: 99rem;
       background: var(--color-paper-300);
     }
@@ -98,31 +152,108 @@ const here = normalizePath(current?.href ?? nav.href);
       font: 600 1.5rem/1 var(--font-heading);
       white-space: nowrap;
       text-decoration: none;
-      transition:
-        background-color var(--dur-normal) var(--ease-smooth),
-        color var(--dur-normal) var(--ease-smooth);
 
-      &:hover {
-        background: var(--color-paper-100);
-      }
-
-      &[aria-current='page'] {
-        background: var(--color-midnight-1100);
-        color: var(--color-paper-100);
-      }
+      &:hover { background: var(--color-paper-100); }
+      &[aria-current='page'] { background: var(--color-midnight-1100); color: var(--color-paper-100); }
     }
   }
 
-  .blog__featured {
-    padding-block-end: clamp(4.8rem, 6vw, 8rem);
-    border-block-end: 1px solid var(--color-paper-700);
+  .sort, .filters__head {
+    color: var(--color-paper-1200);
+    font-size: 1.45rem;
+  }
+
+  .sort { position: relative; }
+  .sort select, button {
+    color: var(--color-midnight-1100);
+    cursor: pointer;
+    font: 600 1.45rem/1.3 var(--font-heading);
+  }
+
+  .sort select {
+    appearance: none;
+    padding: 1.3rem 4.4rem 1.3rem 1.6rem;
+    border-radius: 1.4rem;
+    border: 1px solid var(--color-paper-700);
+    background: var(--color-paper-100);
+  }
+
+  svg {
+    width: 1.8rem;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sort svg { position: absolute; right: 1.6rem; pointer-events: none; }
+  :is(button, select):focus-visible {
+    outline: 2px solid var(--color-electric-700);
+    outline-offset: 3px;
+  }
+
+  .filters {
+    padding: clamp(1.6rem, 2vw, 2.8rem);
+    border-radius: 2rem;
+    border: 1px solid var(--color-paper-500);
+    background: var(--color-paper-100);
+    margin-block-end: clamp(3.2rem, 4vw, 5.6rem);
+  }
+
+  .filters__head {
+    flex-wrap: wrap;
+    margin-block-end: 1.6rem;
+    h2 { font: 650 2.4rem/1.1 var(--font-display); letter-spacing: -.03em; color: var(--color-midnight-1100); }
+    span { margin-inline-start: auto; }
+    strong { margin-inline-start: .4rem; color: var(--color-midnight-1100); font-variant-numeric: tabular-nums; }
+  }
+
+  .filters__tags {
+    flex-wrap: wrap;
+    gap: .8rem;
+  }
+
+  button { gap: .8rem; }
+  button[data-tag] {
+    padding: 1rem 1.3rem;
+    border: 1px solid var(--color-paper-500);
+    border-radius: 1.2rem;
+    background: var(--color-paper-200);
+    overflow-wrap: anywhere;
+    transition: background-color .18s, border-color .18s, color .18s;
+
+    span { font-size: 1.25rem; color: var(--color-paper-1200); }
+    &:hover { border-color: var(--color-electric-500); background: var(--color-lavender-100); }
+    &[aria-pressed='true'] {
+      background: var(--color-electric-700);
+      border-color: var(--color-electric-700);
+      color: white;
+      span { color: white; }
+    }
+  }
+
+  .more, .reset {
+    color: var(--color-electric-800);
+    &:hover { text-decoration: underline; }
+  }
+
+  .more {
+    padding: 1rem .8rem;
+    &[aria-expanded='false'] span:nth-child(2), &[aria-expanded='true'] span:first-child { display: none; }
+    &[aria-expanded='true'] svg { rotate: 180deg; }
   }
 
   .blog__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr));
     gap: clamp(4.8rem, 5vw, 6.4rem) clamp(2.4rem, 3vw, 4rem);
-    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+  }
+
+  .featured {
+    grid-column: 1 / -1;
+    padding-block-end: clamp(4.8rem, 6vw, 8rem);
+    border-block-end: 1px solid var(--color-paper-700);
   }
 
   .blog__empty {
@@ -132,5 +263,21 @@ const here = normalizePath(current?.href ?? nav.href);
     color: var(--color-paper-1200);
     font-size: 1.8rem;
     text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    .blog__tabs, .blog__tabs ul, .sort { width: 100%; }
+    .blog__tabs ul { display: flex; flex-wrap: wrap; border-radius: 2rem; }
+    .blog__tabs li { flex: 1; text-align: center; }
+    .blog__tabs a { padding-inline: .8rem; font-size: 1.35rem; }
+    .sort select { flex: 1; font-size: 1.6rem; }
+    .filters__head h2 { font-size: 2.1rem; }
+    .reset { order: 1; }
+    .filters__tags { gap: .6rem; }
+    button[data-tag] { font-size: 1.35rem; padding-inline: 1rem; }
+  }
+
+  @media (max-width: 420px) {
+    .blog__tabs li { flex-basis: 45%; }
   }
 </style>

@@ -5,6 +5,7 @@ description: 'Zmiana domeny, platformy albo struktury adresów. Co przygotować 
 date: 2026-10-14
 category: knowledge
 translationKey: site-migration
+tags: [Migracja strony, SEO techniczne, Indeksowanie]
 services: [migration, technical]
 topics: [platform:wordpress, platform:shopify, platform:astro]
 ---

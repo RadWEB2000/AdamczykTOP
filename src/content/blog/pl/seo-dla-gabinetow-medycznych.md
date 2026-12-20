@@ -5,6 +5,7 @@ description: 'YMYL i E-E-A-T w praktyce: profile lekarzy, treści medyczne, opin
 date: 2026-08-04
 category: knowledge
 translationKey: seo-medical
+tags: [SEO lokalne, Branża medyczna, Content marketing]
 services: [local, content, schema]
 topics: [industry:0, business:local]
 ---

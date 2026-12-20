@@ -5,6 +5,7 @@ description: 'Graf encji krok po kroku: Organization, logo, kontakt, sameAs i @i
 date: 2026-11-28
 category: knowledge
 translationKey: schema-organization
+tags: [Dane strukturalne, AI]
 services: [schema, ai]
 topics: [business:b2b, business:personal]
 ---

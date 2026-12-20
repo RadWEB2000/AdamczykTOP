@@ -9,13 +9,13 @@ import { Image } from 'astro:assets';
 import type { Locale } from '@configs/i18n';
 import { blogPage } from '@static/pages/blog';
 import { blogPosts } from '@funcs/site-pages';
-import { blogNav, formatDate, postCard, readingMinutes } from '@funcs/blog';
+import { blogNav, formatDate, postCard, readingMinutes, relatedPosts } from '@funcs/blog';
 import ArrowLink from '@buttons/ArrowLink.astro';
 import PostCard from '@cards/PostCard.astro';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import Article from '@common/article/Article.astro';
-import { relatedPosts } from '@funcs/blog';
+import PostTags from '@views/blog-page/PostTags.astro';
 
 interface Props {
   locale: Locale;
@@ -29,10 +29,10 @@ const { Content, headings } = await render(entry);
 const card = postCard(locale, entry);
 const { data } = entry;
 
-/* powiązane: najpierw po usługach i specjalizacjach, potem ta sama kategoria, potem najnowsze */
+/* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
 const others = all.filter((e) => e.id !== entry.id);
-const byTopic = relatedPosts(all, { services: data.services, topics: data.topics, exclude: entry.id });
+const byTopic = relatedPosts(all, { tags: data.tags, services: data.services, topics: data.topics, exclude: entry.id });
 const related = [...new Set([...byTopic, ...others.filter((e) => e.data.category === data.category), ...others])]
   .slice(0, 3)
   .map((e) => postCard(locale, e));
@@ -74,6 +74,7 @@ const ld = JSON.stringify({
     </p>
     <h1 class="article__title">{data.title}</h1>
     <p class="article__lede">{data.description}</p>
+    <PostTags tags={data.tags} href={nav.href} label={t.tags} />
     {
       data.cover && (
         <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />

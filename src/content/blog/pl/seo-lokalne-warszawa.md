@@ -5,6 +5,7 @@ description: 'Dzielnice, wizytówka Google, podstrony lokalizacji i opinie. Co d
 date: 2026-11-04
 category: knowledge
 translationKey: local-seo-big-city
+tags: [SEO lokalne, Warszawa]
 services: [local, schema]
 topics: [city:Q270, country:pl, business:local]
 ---

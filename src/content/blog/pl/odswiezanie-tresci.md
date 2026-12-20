@@ -5,6 +5,7 @@ description: 'Jak wybrać wpisy do aktualizacji, co w nich zmienić i kiedy lepi
 date: 2026-07-02
 category: knowledge
 translationKey: content-refresh
+tags: [Content marketing, AI]
 services: [content, ai]
 topics: []
 ---

@@ -5,6 +5,7 @@ description: 'Language and region codes, return links, x-default and the common 
 date: 2026-09-30
 category: knowledge
 translationKey: hreflang-guide
+tags: [International SEO, Hreflang, Technical SEO]
 services: [international, technical]
 topics: [country:es, country:us, country:pl]
 ---

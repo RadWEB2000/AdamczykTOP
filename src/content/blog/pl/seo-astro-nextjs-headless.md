@@ -5,6 +5,7 @@ description: 'Renderowanie, meta tagi, mapy witryny, przekierowania, hreflang i 
 date: 2026-11-12
 category: knowledge
 translationKey: seo-headless
+tags: [SEO techniczne, Astro, Core Web Vitals]
 services: [technical, speed, schema]
 topics: [platform:astro, platform:nextjs, platform:strapi, platform:sanity, platform:payload, business:b2b]
 ---

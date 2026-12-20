@@ -5,6 +5,7 @@ description: 'GPTBot, Google-Extended, ClaudeBot, PerplexityBot. Jak decydować,
 date: 2026-12-04
 category: news
 translationKey: ai-crawlers
+tags: [AI, Indeksowanie, SEO techniczne]
 services: [ai, technical]
 topics: []
 ---

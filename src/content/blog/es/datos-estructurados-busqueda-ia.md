@@ -5,6 +5,7 @@ description: '¿Schema.org aumenta las opciones de aparecer citado en AI Overvie
 date: 2026-12-08
 category: knowledge
 translationKey: schema-ai-search
+tags: [IA, Datos estructurados]
 services: [schema, ai]
 topics: []
 ---

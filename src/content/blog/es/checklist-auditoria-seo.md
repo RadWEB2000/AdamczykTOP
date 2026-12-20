@@ -5,6 +5,7 @@ description: 'Indexación, estructura, contenidos y enlaces: el orden en que rev
 date: 2026-12-02
 category: knowledge
 translationKey: seo-audit-checklist
+tags: [Auditoría SEO, SEO técnico, Core Web Vitals]
 services: [audit, technical, speed]
 topics: []
 ---

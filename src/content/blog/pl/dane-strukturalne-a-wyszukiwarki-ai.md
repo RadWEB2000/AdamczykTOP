@@ -5,6 +5,7 @@ description: 'Czy schema.org zwiększa szansę na cytowanie w AI Overviews i Cha
 date: 2026-12-08
 category: knowledge
 translationKey: schema-ai-search
+tags: [AI, Dane strukturalne]
 services: [schema, ai]
 topics: []
 ---

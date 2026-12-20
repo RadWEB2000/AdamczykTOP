@@ -5,6 +5,7 @@ description: 'The scale of competition, states instead of one market, the weight
 date: 2026-08-26
 category: knowledge
 translationKey: seo-usa
+tags: [International SEO, USA, Local SEO]
 services: [international, local, content]
 topics: [country:us, city:Q61]
 ---

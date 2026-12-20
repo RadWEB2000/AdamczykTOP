@@ -5,6 +5,7 @@ description: 'Jak wdrożyć Product i Offer, żeby Google pokazywał cenę i dos
 date: 2026-11-18
 category: knowledge
 translationKey: schema-product
+tags: [E-commerce, Dane strukturalne]
 services: [schema, ecommerce]
 topics: [business:ecommerce, platform:woocommerce, platform:shopify, platform:prestashop]
 ---

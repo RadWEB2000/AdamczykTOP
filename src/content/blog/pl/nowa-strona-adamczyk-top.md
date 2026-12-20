@@ -5,6 +5,7 @@ description: 'Startuje nowa wersja strony: case studies z filtrami, kalkulatory 
 date: 2026-12-10
 category: updates
 translationKey: new-website
+tags: [Adamczyk.TOP, Astro, Wielojęzyczność]
 services: []
 topics: [platform:astro]
 ---

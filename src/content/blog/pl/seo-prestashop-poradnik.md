@@ -5,6 +5,7 @@ description: 'Jak skonfigurować PrestaShop pod wyszukiwarki: przyjazne URL, kan
 date: 2026-07-14
 category: knowledge
 translationKey: seo-prestashop
+tags: [E-commerce, PrestaShop, SEO techniczne]
 services: [ecommerce, technical, speed]
 topics: [platform:prestashop, business:ecommerce]
 ---

@@ -5,6 +5,7 @@ description: 'Europejski Akt o Dostępności, WCAG 2.2 i SEO. Które poprawki do
 date: 2026-06-08
 category: news
 translationKey: accessibility-seo
+tags: [Audyt SEO, Dostępność, SEO techniczne]
 services: [audit, technical]
 topics: [business:ecommerce]
 ---

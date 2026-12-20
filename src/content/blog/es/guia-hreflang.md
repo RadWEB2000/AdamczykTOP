@@ -5,6 +5,7 @@ description: 'Códigos de idioma y país, enlaces recíprocos, x-default y los e
 date: 2026-09-30
 category: knowledge
 translationKey: hreflang-guide
+tags: [SEO internacional, Hreflang, SEO técnico]
 services: [international, technical]
 topics: [country:es, country:us, country:pl]
 ---

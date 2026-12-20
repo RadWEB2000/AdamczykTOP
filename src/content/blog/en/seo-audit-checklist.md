@@ -5,6 +5,7 @@ description: 'Indexing, structure, content and links — the order I review a si
 date: 2026-12-02
 category: knowledge
 translationKey: seo-audit-checklist
+tags: [SEO audit, Technical SEO, Core Web Vitals]
 services: [audit, technical, speed]
 topics: []
 ---

@@ -5,6 +5,7 @@ description: 'Opis kategorii, który pomaga w SEO i nie przeszkadza w zakupach. 
 date: 2026-06-24
 category: knowledge
 translationKey: category-descriptions
+tags: [E-commerce, Content marketing]
 services: [content, ecommerce]
 topics: [business:ecommerce, platform:shopify, platform:woocommerce]
 ---

@@ -5,6 +5,7 @@ description: 'Interaction to Next Paint replaced FID in Core Web Vitals. Where p
 date: 2026-10-30
 category: knowledge
 translationKey: core-web-vitals-inp
+tags: [Core Web Vitals, Technical SEO, INP]
 services: [speed, technical]
 topics: [platform:wordpress, platform:nextjs]
 ---

@@ -1,0 +1,41 @@
+---
+interface Props {
+  tags: string[];
+  href: string;
+  label: string;
+}
+
+const { tags, href, label } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul class="post-tags" role="list" aria-label={label}>
+    {tags.map((tag) => (
+      <li><a href={`${href}?tag=${encodeURIComponent(tag)}#blog-list`}>{tag}</a></li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+
+  a {
+    position: relative;
+    z-index: 1;
+    display: block;
+    padding: .65rem 1rem;
+    border-radius: .8rem;
+    background: var(--color-lavender-200);
+    color: var(--color-electric-900);
+    font: 600 1.3rem/1.35 var(--font-heading);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+
+    &::before { content: '#'; margin-inline-end: .2rem; }
+    &:is(:hover, :focus-visible) { background: var(--color-lavender-300); }
+  }
+</style>

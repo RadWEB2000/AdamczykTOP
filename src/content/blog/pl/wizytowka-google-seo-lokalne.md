@@ -5,6 +5,7 @@ description: 'Kategorie, opinie, zdjęcia i spójność danych NAP — szybka li
 date: 2026-11-10
 category: knowledge
 translationKey: google-business-profile
+tags: [SEO lokalne, Profil Firmy w Google]
 services: [local]
 topics: [business:local, country:pl]
 ---

@@ -46,6 +46,7 @@ const Heading = `h${level}` as 'h2' | 'h3';
     </p>
     <Heading class="post__title"><a href={post.href}>{post.title}</a></Heading>
     <p class="post__desc">{post.description}</p>
+    <slot />
   </div>
 </article>
 

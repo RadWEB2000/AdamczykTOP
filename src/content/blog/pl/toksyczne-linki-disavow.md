@@ -5,6 +5,7 @@ description: 'Google w większości ignoruje spamowe linki. Kiedy disavow ma sen
 date: 2026-10-06
 category: knowledge
 translationKey: toxic-links
+tags: [Link building, Audyt SEO]
 services: [links, audit]
 topics: []
 ---

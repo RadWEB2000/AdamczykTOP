@@ -5,6 +5,7 @@ description: 'Ruch, tematyka, profil linków i oznaczenia rel. Lista kontrolna p
 date: 2026-06-16
 category: knowledge
 translationKey: sponsored-articles
+tags: [Link building, Artykuły sponsorowane]
 services: [links]
 topics: [country:pl]
 ---

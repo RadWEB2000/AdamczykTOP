@@ -15,6 +15,7 @@ export interface PostCardData {
     category: BlogCategory;
     categoryLabel: string;
     categoryHref: string;
+    tags: string[];
     readingTime: string;
     cover?: ImageMetadata;
 }
@@ -56,6 +57,7 @@ export const postCard = (locale: Locale, entry: CollectionEntry<'blog'>): PostCa
         category: entry.data.category,
         categoryLabel: category.label,
         categoryHref: category.href,
+        tags: entry.data.tags,
         readingTime: blogPage[locale].readingTime.replace('{n}', String(readingMinutes(entry.body))),
         cover: entry.data.cover,
     };
@@ -63,6 +65,7 @@ export const postCard = (locale: Locale, entry: CollectionEntry<'blog'>): PostCa
 
 /** Czego szukamy we wpisach: usługi (klucze działań) i specjalizacje (klucze stron). */
 export interface PostRelation {
+    tags?: string[];
     services?: string[];
     topics?: string[];
     /** Pominąć wpis (np. bieżący). */
@@ -70,15 +73,16 @@ export interface PostRelation {
 }
 
 /**
- * Wpisy powiązane z daną stroną: specjalizacja liczy się podwójnie, usługa pojedynczo;
+ * Wspólny tag ma wagę 3, specjalizacja 2, usługa 1;
  * przy remisie wygrywa nowszy wpis. Wpisy bez dopasowania są pomijane.
  */
-export const relatedPosts = (posts: CollectionEntry<'blog'>[], { services = [], topics = [], exclude }: PostRelation, limit = 3) =>
+export const relatedPosts = (posts: CollectionEntry<'blog'>[], { tags = [], services = [], topics = [], exclude }: PostRelation, limit = 3) =>
     posts
         .filter((e) => e.id !== exclude)
         .map((e) => ({
             e,
             score:
+                e.data.tags.filter((t) => tags.includes(t)).length * 3 +
                 e.data.topics.filter((t) => topics.includes(t)).length * 2 + e.data.services.filter((s) => services.includes(s)).length,
         }))
         .filter((x) => x.score > 0)

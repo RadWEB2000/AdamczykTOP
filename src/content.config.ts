@@ -30,6 +30,8 @@ const blog = defineCollection({
       updated: z.coerce.date().optional(),
       /** knowledge – Wiedza · news – Newsy · updates – Aktualności */
       category: z.enum(['knowledge', 'news', 'updates']),
+      /** Tagi widoczne na blogu, w języku wpisu. */
+      tags: z.array(z.string().trim().min(1)).default([]).transform((tags) => [...new Set(tags)]),
       translationKey: z.string(),
       cover: image().optional(),
       author: z.string().default('Adamczyk.TOP'),

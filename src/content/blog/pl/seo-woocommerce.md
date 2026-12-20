@@ -5,6 +5,7 @@ description: 'Struktura kategorii, adresy produktów, duplikaty z tagów, warian
 date: 2026-08-12
 category: knowledge
 translationKey: seo-woocommerce
+tags: [E-commerce, WooCommerce, WordPress]
 services: [ecommerce, technical, speed]
 topics: [platform:woocommerce, platform:wordpress, business:ecommerce]
 ---

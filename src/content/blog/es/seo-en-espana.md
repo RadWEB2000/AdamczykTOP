@@ -5,6 +5,7 @@ description: 'Palabras clave reales, diferencias regionales, enlaces desde domin
 date: 2026-09-12
 category: knowledge
 translationKey: seo-spain
+tags: [SEO internacional, España, Marketing de contenidos]
 services: [international, content, links]
 topics: [country:es, city:Q2807]
 ---
