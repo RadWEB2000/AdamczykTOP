@@ -1,7 +1,8 @@
 ---
 /** Strona /case-studies – kolejność sekcji. */
 import type { Locale } from '@configs/i18n';
-import CasesHero from './CasesHero.astro';
+import { caseStudiesPage } from '@static/pages/case-studies';
+import PageHero from '@common/headings/PageHero.astro';
 import CasesGrid from './CasesGrid.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 
@@ -10,8 +11,9 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const t = caseStudiesPage[locale];
 ---
 
-<CasesHero locale={locale} />
+<PageHero eyebrow={t.eyebrow} title={t.title} lede={t.lede} />
 <CasesGrid locale={locale} />
 <FinalCta locale={locale} />
