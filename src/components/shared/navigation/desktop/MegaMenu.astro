@@ -62,7 +62,7 @@ const { item } = Astro.props;
     display: grid;
     grid-template-columns: minmax(250px, 23%) 1fr;
     gap: 8px;
-    max-block-size: calc(100dvh - var(--bar-h) - 3 * var(--edge) - 8px);
+    max-block-size: calc(100dvh - var(--topbar-offset, 0px) - var(--bar-h) - 3 * var(--edge) - 8px);
     padding: 8px;
     overflow: auto;
     border: 1px solid var(--line);

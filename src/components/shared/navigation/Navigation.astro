@@ -8,6 +8,7 @@ import MenuButton from '@buttons/MenuButton.astro';
 import LangSwitcher from './actions/LangSwitcher.astro';
 import PrimaryMenu from './desktop/PrimaryMenu.astro';
 import MobileMenu from './mobile/MobileMenu.astro';
+import SeasonalBar from './SeasonalBar.astro';
 import { ariaCurrent, languageLinks } from '@funcs/nav-context';
 
 interface Props {
@@ -24,6 +25,8 @@ const languages = languageLinks(locale, alternates);
 /* Tło pod menu pokazujemy tylko przy mega menu (nie przy małych dropdownach). */
 const megaIds = nav.items.filter((i) => i.type === 'mega').map((i) => i.id);
 ---
+
+<SeasonalBar locale={locale} />
 
 <header
   class="site-header"
@@ -71,7 +74,7 @@ const megaIds = nav.items.filter((i) => i.type === 'mega').map((i) => i.id);
     --ease: var(--ease-smooth);
 
     position: fixed;
-    inset: 0 0 auto;
+    inset: var(--topbar-offset, 0px) 0 auto;
     z-index: 100;
     padding: var(--edge);
     pointer-events: none;
@@ -105,7 +108,7 @@ const megaIds = nav.items.filter((i) => i.type === 'mega').map((i) => i.id);
     top: var(--edge);
     left: 50%;
     z-index: 2;
-    translate: -50% -200%;
+    translate: -50% calc(-200% - var(--topbar-offset, 0px));
     padding: 1.2rem 2rem;
     border-radius: 999px;
     background: var(--color-midnight-1100);

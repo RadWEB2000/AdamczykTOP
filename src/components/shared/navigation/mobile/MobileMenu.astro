@@ -89,7 +89,7 @@ const { pathname } = Astro.url;
 <style>
   .mobile {
     position: fixed;
-    inset: calc(var(--edge) + var(--bar-h) + 8px) var(--edge) var(--edge);
+    inset: calc(var(--topbar-offset, 0px) + var(--edge) + var(--bar-h) + 8px) var(--edge) var(--edge);
     display: flex;
     flex-direction: column;
     padding: 8px 8px 12px;
