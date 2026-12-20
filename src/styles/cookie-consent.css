@@ -6,7 +6,12 @@
     --cc-bg: var(--color-paper-100);
     --cc-primary-color: var(--color-midnight);
     --cc-secondary-color: var(--color-paper-1200);
-    --cc-btn-primary-color: var(--color-paper-100);
+    --cc-btn-primary-bg: var(--color-paper-200);
+    --cc-btn-primary-color: var(--color-midnight);
+    --cc-btn-primary-border-color: var(--color-paper-500);
+    --cc-btn-primary-hover-bg: var(--cc-btn-primary-bg);
+    --cc-btn-primary-hover-color: var(--cc-btn-primary-color);
+    --cc-btn-primary-hover-border-color: var(--cc-btn-primary-border-color);
     --cc-btn-secondary-bg: var(--color-paper-200);
     --cc-btn-secondary-color: var(--color-midnight);
     --cc-btn-secondary-border-color: var(--color-paper-500);
@@ -71,20 +76,22 @@
 
 #cc-main .cm__btn,
 #cc-main .pm__btn {
-    --cc-btn-primary-border-color: var(--cc-btn-primary-bg);
-    --cc-btn-primary-hover-border-color: var(--cc-btn-primary-hover-bg);
     font: 600 1.5rem/1.2 var(--font-heading), sans-serif;
     min-height: 44px;
 }
 
-#cc-main button[data-role="all"] {
-    --cc-btn-primary-bg: var(--cc-toggle-on-bg);
-    --cc-btn-primary-hover-bg: var(--color-success-dark);
-}
+@media (hover: hover) {
+    #cc-main button[data-role="all"] {
+        --cc-btn-primary-hover-bg: var(--color-success-light);
+        --cc-btn-primary-hover-color: var(--color-success-dark);
+        --cc-btn-primary-hover-border-color: color-mix(in srgb, var(--color-success) 30%, var(--color-success-light));
+    }
 
-#cc-main button[data-role="necessary"] {
-    --cc-btn-primary-bg: var(--cc-toggle-off-bg);
-    --cc-btn-primary-hover-bg: var(--color-error-dark);
+    #cc-main button[data-role="necessary"] {
+        --cc-btn-primary-hover-bg: var(--color-error-light);
+        --cc-btn-primary-hover-color: var(--color-error-dark);
+        --cc-btn-primary-hover-border-color: color-mix(in srgb, var(--color-error) 30%, var(--color-error-light));
+    }
 }
 
 #cc-main :is(button, input):focus-visible {
@@ -200,33 +207,28 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 6px 6px 6px 16px;
-    border: none;
+    padding: 0 16px;
 }
 
-/* Równe przyciski wyboru z kafelkami jak w CTAButton. */
 #cc-main .cm__btn-group:first-child .cm__btn::after {
     content: '';
     flex: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background-color: rgb(255 255 255 / 0.14);
-    background-position: center;
-    background-size: 16px;
-    background-repeat: no-repeat;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
 }
 
 #cc-main .cm__btn[data-role="all"]::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 #cc-main .cm__btn[data-role="necessary"]::after {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 4 8 8m0-8-8 8' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 4 8 8m0-8-8 8' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
 #cc-main .cm--box.cm--wide .cm__btn[data-role="show"] {
     padding: 0;
+    border: none;
     justify-content: center;
     gap: 0.8rem;
     background: transparent;
@@ -247,16 +249,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    #cc-main .cm__btn::after {
-        transition: translate var(--tr-slow), background-color var(--tr-normal);
+    #cc-main .cm__btn[data-role="show"]::after {
+        transition: translate var(--tr-slow);
     }
 
     #cc-main .cm__btn[data-role="show"]:hover::after {
         translate: 3px 0;
-    }
-
-    #cc-main .cm__btn-group:first-child .cm__btn:hover::after {
-        background-color: rgb(255 255 255 / 0.2);
     }
 }
 
@@ -317,7 +315,7 @@
     #cc-main .cm--box.cm--wide .cm__btn-group:first-child .cm__btn {
         margin: 0 !important;
         flex: 1 !important;
-        padding-left: 1.2rem;
+        padding-inline: 1.2rem;
         gap: 0.4rem;
         font-size: 1.4rem;
     }
