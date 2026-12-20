@@ -9,7 +9,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
-import type { aboutPage } from '@static/pages/about';
+import { aboutPage, profile } from '@static/pages/about';
 import { anonymousReview, recommendations, relationshipLabels, type PortraitImage } from '@static/testimonials';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
@@ -23,12 +23,12 @@ import pawel from '@img/testimonials/pawel-barton-portrait.webp';
 
 interface Props {
   locale: Locale;
-  carousel?: (typeof aboutPage)[Locale]['reviews'] & { profile: string };
+  featured?: boolean;
 }
 
-const { locale, carousel } = Astro.props;
+const { locale, featured = false } = Astro.props;
 const { testimonials, about } = home[locale];
-const featured = Boolean(carousel);
+const { reviews } = aboutPage[locale];
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
 const people = recommendations.map((item) => {
   const { relationship, photo, excerptIndex } = item;
@@ -53,32 +53,31 @@ const photos: Record<PortraitImage, ImageMetadata> = {
   class:list={['reviews', { 'reviews--featured': featured }]}
   id="recommendations"
   aria-labelledby="reviews-title"
-  aria-roledescription={carousel?.carousel}
+  aria-roledescription={featured ? reviews.carousel : undefined}
   data-hscroll={!featured || undefined}
 >
   <div class:list={['reviews__panel', { container: featured }]}>
     <div class:list={{ container: !featured }}>
       <SectionHeading id="reviews-title" eyebrow={testimonials.eyebrow} title={testimonials.title}>
-        <Fragment slot="action">
-          {carousel
-            ? <div class="reviews__buttons">
-                {locale === 'pl' && carousel.google && (
-                  <CTAButton href={carousel.google.href} label={carousel.google.label} block external />
-                )}
-                <CTAButton
-                  href={new URL('detail/recommendation/write/', carousel.profile).href}
-                  label={carousel.linkedin}
-                  variant="accent"
-                  block
-                  external
-                />
-              </div>
-            : <div class="reviews__action">
-                <ArrowLink href={`${about.link.href}#recommendations`} label={testimonials.more} />
-                <div class="reviews__progress" aria-hidden="true"><span></span></div>
-              </div>}
-        </Fragment>
+        <div slot="action" class="reviews__buttons">
+          {reviews.google && (
+            <CTAButton href={reviews.google.href} label={reviews.google.label} block external />
+          )}
+          <CTAButton
+            href={new URL('detail/recommendation/write/', profile.linkedin).href}
+            label={reviews.linkedin}
+            variant="accent"
+            block
+            external
+          />
+        </div>
       </SectionHeading>
+      {!featured && (
+        <div class="reviews__action">
+          <div class="reviews__progress" aria-hidden="true"><span></span></div>
+          <ArrowLink href={`${about.link.href}#recommendations`} label={testimonials.more} />
+        </div>
+      )}
     </div>
 
     <ul
@@ -111,7 +110,7 @@ const photos: Record<PortraitImage, ImageMetadata> = {
                     <svg class="review__mark" viewBox="0 0 32 26" aria-hidden="true">
                       <path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z" />
                     </svg>
-                    <blockquote class="review__quote" cite={carousel?.profile}>
+                    <blockquote class="review__quote" cite={featured ? profile.linkedin : undefined}>
                       {person.paragraphs.map((paragraph) => <p>{paragraph.trim()}</p>)}
                     </blockquote>
                   </Fragment>
@@ -131,10 +130,10 @@ const photos: Record<PortraitImage, ImageMetadata> = {
                     </svg>
                     {person.company}
                   </span>
-                  {carousel && person.date && (
+                  {featured && person.date && (
                     <span>
                       <time datetime={person.date}>{dateFormat.format(new Date(person.date))}</time>
-                      {carousel.translation && ` · ${carousel.translation}`}
+                      {reviews.translation && ` · ${reviews.translation}`}
                     </span>
                   )}
                 </div>
@@ -144,12 +143,12 @@ const photos: Record<PortraitImage, ImageMetadata> = {
         ))
       }
     </ul>
-    {carousel && (
+    {featured && (
       <ReviewControls
-        prev={carousel.prev}
-        next={carousel.next}
-        pause={carousel.pause}
-        play={carousel.play}
+        prev={reviews.prev}
+        next={reviews.next}
+        pause={reviews.pause}
+        play={reviews.play}
         authors={people.map(({ name }) => name)}
       />
     )}
@@ -201,14 +200,17 @@ const photos: Record<PortraitImage, ImageMetadata> = {
   }
 
   .reviews__action {
-    display: grid;
-    gap: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2.4rem;
+    margin-block-start: clamp(2.4rem, 3vw, 4rem);
   }
 
   /* Pasek postępu przy nagłówku */
   .reviews__progress {
     display: none;
-    inline-size: clamp(12rem, 16vw, 22rem);
+    flex: 1;
     block-size: 2px;
     border-radius: 2px;
     background: var(--color-paper-600);
@@ -233,7 +235,7 @@ const photos: Record<PortraitImage, ImageMetadata> = {
     grid-auto-flow: column;
     grid-auto-columns: clamp(28rem, 30vw, 42rem);
     gap: 1.6rem;
-    margin-block-start: clamp(4.8rem, 6vw, 8rem);
+    margin-block-start: 1.6rem;
     padding-inline: var(--offset);
     padding-block-end: 2.4rem;
     overflow-x: auto;

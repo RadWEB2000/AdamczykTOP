@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { Locale } from '@configs/i18n';
-import { aboutPage, featuredCases, featuredPosts, profile } from '@static/pages/about';
+import { aboutPage, featuredCases, featuredPosts } from '@static/pages/about';
 import { home } from '@static/pages/home';
 import { caseStudy } from '@static/case-studies';
 import { blogPage } from '@static/pages/blog';
@@ -67,7 +67,7 @@ const posts = featuredPosts.flatMap((key) => {
   </div>
 </section>
 
-<Testimonials locale={locale} carousel={{ ...t.reviews, profile: profile.linkedin }} />
+<Testimonials locale={locale} featured />
 
 {posts.length > 0 && (
   <section class="selection container" aria-labelledby="articles-title">
