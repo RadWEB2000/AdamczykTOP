@@ -72,36 +72,51 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
         <label for={`${p}-website`}>{f.website}</label>
         <input id={`${p}-website`} name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://" />
       </div>
-      <fieldset class="field">
-        <legend>{f.market}</legend>
-        <div class="segmented">
-          {
-            markets.map((m) => (
-              <label>
-                <input type="radio" name="market" value={m.flag} checked={m.flag === defaultMarket} />
-                <span>
-                  {m.flag && <Flag code={m.flag} />}
-                  {m.label}
-                </span>
-              </label>
-            ))
-          }
+      <div class="field">
+        <label for={`${p}-market`}>{f.market}</label>
+        <div class="market" x-data={`{ market: '${defaultMarket}' }`}>
+          <select id={`${p}-market`} name="market" x-model="market">
+            {markets.map((m) => (
+              <option value={m.flag} selected={m.flag === defaultMarket}>{m.label}</option>
+            ))}
+          </select>
+          {markets.map((m) => m.flag && (
+            <span class="market__flag" x-show={`market === '${m.flag}'`} x-cloak>
+              <Flag code={m.flag} />
+            </span>
+          ))}
+          <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
         </div>
-      </fieldset>
+      </div>
     </div>
 
     {
       !quote && (
         <fieldset class="field">
-          <legend>{f.services}</legend>
-          <div class="chips">
-            {services.map((s) => (
-              <label class="chip">
-                <input type="checkbox" name="services" value={s} />
-                <span>{s}</span>
-              </label>
-            ))}
-          </div>
+          <legend id={`${p}-services-label`}>{f.services}</legend>
+          <details
+            class="services"
+            x-data="{ selected: [] }"
+            x-on:click.outside="$el.open = false"
+            x-on:keydown.escape="if ($el.open) { $el.open = false; $refs.trigger.focus() }"
+            x-on:focusout="if ($event.relatedTarget && !$el.contains($event.relatedTarget)) $el.open = false"
+          >
+            <summary x-ref="trigger" aria-labelledby={`${p}-services-label ${p}-services-value`}>
+              <span id={`${p}-services-value`}>
+                <span class="services__hint" x-show="!selected.length">{f.servicesHint}</span>
+                <span x-text="selected.join(', ')"></span>
+              </span>
+              <svg class="chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" /></svg>
+            </summary>
+            <div class="services__options">
+              {services.map((service) => (
+                <label>
+                  <input type="checkbox" name="services" value={service} x-model="selected" />
+                  {service}
+                </label>
+              ))}
+            </div>
+          </details>
         </fieldset>
       )
     }
@@ -308,7 +323,9 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
       margin-block-end: 1rem;
     }
 
-    input:not([type='radio'], [type='checkbox']),
+    input:not([type='checkbox']),
+    select,
+    summary,
     textarea {
       inline-size: 100%;
       padding: 1.5rem 1.8rem;
@@ -359,115 +376,105 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     }
   }
 
-  /* rynek: przełącznik segmentowy */
-  .segmented {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    padding: 0.4rem;
-    border-radius: 1.4rem;
-    background: var(--color-paper-300);
+  .market, .services {
+    position: relative;
+    min-inline-size: 0;
+  }
 
-    label {
-      flex: 1 1 auto;
-      cursor: pointer;
-    }
+  .market select, .services summary {
+    line-height: 1.25;
+    min-block-size: 5.2rem;
+  }
 
-    input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
+  .market__flag[x-cloak] { display: none; }
 
-    span {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.8rem;
-      padding: 1.1rem 1rem;
-      border-radius: 1rem;
-      color: var(--color-midnight-1100);
-      font-size: 1.4rem;
-      font-weight: 600;
-      white-space: nowrap;
-      transition:
-        background-color var(--dur-fast) var(--ease-smooth),
-        box-shadow var(--dur-fast) var(--ease-smooth);
-    }
+  .chevron, .market__flag {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+
+  .chevron {
+    right: 1.6rem;
+    width: 2rem;
+    fill: none;
+    stroke: var(--color-midnight-1100);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .market select {
+    appearance: none;
+    cursor: pointer;
+    padding-inline: 5rem 4.4rem;
+  }
+
+  .market__flag {
+    left: 1.8rem;
 
     :global(.flag) {
-      inline-size: 1.8rem;
-      border-radius: 0.2rem;
-    }
-
-    input:checked + span {
-      background: var(--color-paper-100);
-      box-shadow: 0 0.2rem 0.8rem rgb(14 20 60 / 0.12);
-    }
-
-    input:focus-visible + span {
-      outline: 2px solid var(--color-electric-700);
+      display: block;
+      width: 2rem;
+      border-radius: .2rem;
+      box-shadow: 0 0 0 1px var(--color-paper-500);
     }
   }
 
-  /* usługi: chipsy */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-  }
-
-  .chip {
+  .services summary {
+    display: block;
+    position: relative;
     cursor: pointer;
+    list-style: none;
+    padding-inline-end: 4.8rem;
+    overflow-wrap: anywhere;
+
+    &::-webkit-details-marker { display: none; }
+  }
+
+  .services__hint { color: var(--color-paper-1200); }
+
+  .services[open] .chevron {
+    rotate: 180deg;
+    stroke: var(--color-electric-700);
+  }
+
+  .services__options {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + .8rem) 0 auto;
+    max-block-size: min(28rem, 45dvh);
+    overflow: auto;
+    background: var(--color-paper-100);
+    border: 1px solid var(--color-paper-500);
+    border-radius: 1.4rem;
+    padding: .6rem;
+    box-shadow: 0 1.2rem 3.2rem -.8rem rgb(14 20 60 / 0.18);
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      min-height: 4.6rem;
+      padding: 1rem 1.2rem;
+      border-radius: .9rem;
+      cursor: pointer;
+      font: 500 1.5rem/1.4 var(--font-heading);
+
+      &:hover, &:focus-within { background: var(--color-paper-200); }
+      &:has(:checked) {
+        color: var(--color-electric-800);
+        background: var(--color-lavender-200);
+      }
+    }
 
     input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    span {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.8rem;
-      padding: 1rem 1.6rem;
-      border: 1px solid var(--color-paper-700);
-      border-radius: 99rem;
-      color: var(--color-midnight-1100);
-      font-size: 1.4rem;
-      font-weight: 500;
-      transition:
-        background-color var(--dur-fast) var(--ease-smooth),
-        border-color var(--dur-fast) var(--ease-smooth),
-        color var(--dur-fast) var(--ease-smooth);
-
-      &::before {
-        inline-size: 0.8rem;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: var(--color-paper-800);
-        transition: background-color var(--dur-fast) var(--ease-smooth);
-        content: '';
-      }
-    }
-
-    &:hover span {
-      border-color: var(--color-midnight-1100);
-    }
-
-    input:checked + span {
-      border-color: var(--color-midnight-1100);
-      background: var(--color-midnight-1100);
-      color: var(--color-paper-100);
-
-      &::before {
-        background: var(--color-electric-500);
-      }
-    }
-
-    input:focus-visible + span {
-      outline: 2px solid var(--color-electric-700);
-      outline-offset: 2px;
+      width: 1.8rem;
+      height: 1.8rem;
+      flex: none;
+      accent-color: var(--color-electric-700);
+      cursor: pointer;
     }
   }
 

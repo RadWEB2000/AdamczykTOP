@@ -41,6 +41,7 @@ export interface ContactContent {
         website: string;
         market: string;
         services: string;
+        servicesHint: string;
         message: string;
         messageHint: string;
         consent: string;
@@ -84,6 +85,7 @@ const pl: ContactContent = {
         website: 'Adres strony',
         market: 'Rynek',
         services: 'Czego potrzebujesz?',
+        servicesHint: 'Wybierz jedną lub kilka usług',
         message: 'Wiadomość',
         messageHint: 'Czym się zajmujesz, jaki masz cel, co już było robione?',
         consent: 'Zgadzam się na przetwarzanie danych w celu odpowiedzi na wiadomość.',
@@ -127,6 +129,7 @@ const en: ContactContent = {
         website: 'Website',
         market: 'Market',
         services: 'What do you need?',
+        servicesHint: 'Select one or more services',
         message: 'Message',
         messageHint: 'What do you do, what is your goal, what has been done so far?',
         consent: 'I agree to the processing of my data to reply to this message.',
@@ -170,6 +173,7 @@ const es: ContactContent = {
         website: 'Web',
         market: 'Mercado',
         services: '¿Qué necesitas?',
+        servicesHint: 'Selecciona uno o varios servicios',
         message: 'Mensaje',
         messageHint: '¿A qué te dedicas, qué objetivo tienes, qué se ha hecho hasta ahora?',
         consent: 'Acepto el tratamiento de mis datos para responder a este mensaje.',
