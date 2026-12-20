@@ -8,6 +8,7 @@
  */
 import type { Locale } from '@configs/i18n';
 import { translations } from '@static/translations';
+import { contactPage, CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_HOURS, CONTACT_PHONE } from '@static/pages/contact';
 import { navigation, type NavLink } from '@static/navigation';
 import { languageLinks, megaItem } from '@funcs/nav-context';
 import { MARKET_TIME_ZONES } from '@funcs/market-clocks';
@@ -23,6 +24,7 @@ interface Props {
 
 const { locale, alternates = {} } = Astro.props;
 const t = translations[locale].footer;
+const contact = contactPage[locale];
 const nav = navigation[locale];
 
 const services = megaItem(locale, 'services');
@@ -81,6 +83,32 @@ const year = new Date().getFullYear();
           </ul>
         </div>
       </nav>
+    </div>
+
+    <div class="footer__details">
+      <div>
+        <p class="footer__heading">{contact.eyebrow}</p>
+        <address class="footer__contact">
+          <a href={`tel:${CONTACT_PHONE.replace(/[\s-]/g, '')}`}>{CONTACT_PHONE}</a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <span>{CONTACT_ADDRESS}</span>
+        </address>
+      </div>
+      <div>
+        <p class="footer__heading">{contact.hours.title} <span class="footer__zone">({contact.hours.zone})</span></p>
+        <dl class="footer__hours">
+          {CONTACT_HOURS.map(({ day, start, end }) => {
+            const { label, note } = contact.hours.days[day];
+            return (
+              <div>
+                <dt>{label}</dt>
+                <dd><time datetime={start}>{start}</time>–<time datetime={end}>{end}</time></dd>
+                {note && <dd class="footer__note">{note}</dd>}
+              </div>
+            );
+          })}
+        </dl>
+      </div>
     </div>
 
     <div class="footer__brand" aria-hidden="true">
@@ -150,7 +178,7 @@ const year = new Date().getFullYear();
     --line: rgb(255 255 255 / 0.1);
 
     overflow: hidden;
-    padding-block: clamp(6.4rem, 8vw, 11.2rem) 3.2rem;
+    padding-block: clamp(4.8rem, 5vw, 7.2rem) 3.2rem;
     border-radius: clamp(2.4rem, 3vw, 4rem) clamp(2.4rem, 3vw, 4rem) 0 0;
     background: var(--color-midnight-1100);
     color: var(--color-paper-100);
@@ -176,7 +204,8 @@ const year = new Date().getFullYear();
   }
 
   /* ── Góra: intro + kolumny ── */
-  .footer__top {
+  .footer__top,
+  .footer__details {
     display: grid;
     grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     gap: 6.4rem;
@@ -251,10 +280,62 @@ const year = new Date().getFullYear();
     }
   }
 
+  .footer__details {
+    margin-block-start: 4rem;
+    padding-block-start: 3.2rem;
+    border-block-start: 1px solid var(--line);
+    font: 500 1.5rem/1.4 var(--font-heading);
+  }
+
+  .footer__contact {
+    display: grid;
+    justify-items: start;
+    gap: 1rem;
+    font-style: normal;
+    overflow-wrap: anywhere;
+
+    a:is(:hover, :focus-visible) {
+      color: var(--color-lavender-300);
+      text-decoration: underline;
+      text-underline-offset: .25em;
+    }
+  }
+
+  .footer__zone {
+    color: var(--muted);
+    letter-spacing: normal;
+    text-transform: none;
+    font-size: 1.3rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .footer__hours {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4rem;
+
+    > div {
+      display: grid;
+      align-content: start;
+      gap: .8rem;
+    }
+
+    time {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .footer__note {
+    color: var(--muted);
+    font-size: 1.35rem;
+  }
+
   /* ── Wordmark ── */
   .footer__brand {
     container-type: inline-size;
-    margin-block: clamp(6.4rem, 9vw, 12rem) clamp(2.4rem, 3vw, 4rem);
+    margin-block: clamp(4rem, 4vw, 6.4rem) clamp(2.4rem, 3vw, 4rem);
     overflow: clip;
   }
 
@@ -446,9 +527,35 @@ const year = new Date().getFullYear();
       grid-template-columns: 1fr;
       gap: 4.8rem;
     }
+
+    .footer__details {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 3.2rem;
+    }
+
+    .footer__hours {
+      grid-template-columns: 1fr;
+      gap: 1.6rem;
+
+      > div {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .4rem 1rem;
+      }
+    }
+
+    .footer__note { grid-column: 1 / -1; }
   }
 
   @media (max-width: 720px) {
+    .footer__details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .footer__contact {
+      font-size: 1.45rem;
+      letter-spacing: -.015em;
+    }
+
     .footer__nav {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4rem 2.4rem;
