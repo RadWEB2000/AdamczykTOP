@@ -1,7 +1,7 @@
 ---
 /**
  * Strony usług i specjalizacji – jeden widok, sekcje dobierane wg rodzaju strony:
- *  services   – /uslugi: wstęp, obszary z opisami podusług, opinie, kalkulator, proces
+ *  services   – /uslugi: wstęp, obszary z opisami podusług, opinie, kalkulator, proces, FAQ
  *  service    – hub usługi: wstęp, zakres, artykuł, powiązane usługi (nadrzędna + pokrewne), case studies, wpisy
  *  subservice – podusługa: artykuł ze spisem treści, powiązane usługi (nadrzędna, rodzeństwo, „w parze”), case studies, wpisy
  *  expertise  – /specjalizacje: trzy obszary
@@ -209,15 +209,14 @@ const postRelation =
       : undefined;
 
 /* ── FAQ ── */
-const faq =
-  entry?.data.faq ??
-  (page.kind === 'service'
-    ? t.service.faq
-    : page.kind === 'subservice'
-      ? t.subservice.faq
-      : page.kind === 'topic' && page.topic !== 'city'
-        ? t.topicFaq.map((f) => ({ q: fillTemplate(f.q, { name: page.title }), a: fillTemplate(f.a, { name: page.title }) }))
-        : []);
+const faq = entry?.data.faq ?? (() => {
+  if (page.kind === 'services') return t.servicesIndex.faq;
+  if (page.kind === 'service' || page.kind === 'subservice') return t[page.kind].faq;
+  if (page.kind === 'topic' && page.topic !== 'city') {
+    return t.topicFaq.map((f) => ({ q: fillTemplate(f.q, { name: page.title }), a: fillTemplate(f.a, { name: page.title }) }));
+  }
+  return [];
+})();
 
 const match = page.kind === 'service' || page.kind === 'subservice' || page.kind === 'topic' ? page.match : undefined;
 const isCity = page.kind === 'topic' && page.topic === 'city';

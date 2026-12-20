@@ -28,7 +28,7 @@ interface PageText {
 
 export interface LandingContent {
     cta: string;
-    servicesIndex: PageText;
+    servicesIndex: PageText & { faq: Faq[] };
     expertiseIndex: PageText;
     groups: Record<GroupKind, Omit<PageText, 'title'>>;
     service: Omit<PageText, 'title' | 'lede'> & { scope: string; faq: Faq[] };
@@ -60,6 +60,24 @@ const pl: LandingContent = {
         lede: 'Diagnoza, strategia, wdrożenia i treści — jedna osoba odpowiedzialna za wynik w Polsce, Hiszpanii i USA.',
         metaTitle: 'Usługi SEO: audyty, pozycjonowanie, SEO techniczne | Adamczyk.TOP',
         metaDescription: 'Audyty SEO, pozycjonowanie, SEO techniczne, content marketing i link building — dla firm z Polski, Hiszpanii i USA.',
+        faq: [
+            {
+                q: 'Kiedy wybrać konsultację, a kiedy audyt SEO?',
+                a: 'Jeśli masz konkretne pytanie, na przykład o zmianę adresów w sklepie, zacznij od konsultacji. Gdy ruch spada i nie wiesz dlaczego, audyt pomoże ustalić przyczynę i kolejność poprawek.',
+            },
+            {
+                q: 'Czy mogę zamówić sam audyt?',
+                a: 'Tak. Otrzymasz listę problemów, priorytety i wskazówki do wdrożenia. Zmiany możesz wprowadzić ze swoim zespołem.',
+            },
+            {
+                q: 'Od czego zależy koszt SEO?',
+                a: 'Przy wycenie biorę pod uwagę wielkość serwisu, rynki, na których działasz, i podział prac. Jeśli Twój zespół przygotuje treści lub wdroży poprawki techniczne, uwzględnię to w wycenie.',
+            },
+            {
+                q: 'Co przygotować przed pierwszą rozmową?',
+                a: 'Podeślij adres strony i napisz, do kogo chcesz dotrzeć. Przyda się też konkretny cel, na przykład więcej zapytań o wybraną usługę w Twoim mieście.',
+            },
+        ],
     },
     expertiseIndex: {
         eyebrow: 'Specjalizacje',
@@ -195,6 +213,24 @@ const en: LandingContent = {
         lede: 'Diagnosis, strategy, implementation and content — one person accountable for results across the US, Spain and Poland.',
         metaTitle: 'SEO services: audits, strategy, technical SEO | Adamczyk.TOP',
         metaDescription: 'SEO audits, SEO strategy, technical SEO, content marketing and link building for businesses in the US, Spain and Poland.',
+        faq: [
+            {
+                q: 'Do I need a consultation or an SEO audit?',
+                a: 'Start with a consultation if you have a specific question, such as how to change product URLs. If traffic is dropping and you’re unsure why, an audit can help identify the cause and prioritize fixes.',
+            },
+            {
+                q: 'Can I book a one-time audit?',
+                a: 'Yes. You’ll get a prioritized list of issues and instructions your team can use to make the changes.',
+            },
+            {
+                q: 'What affects the cost of SEO?',
+                a: 'I base my quote on the size of your site, the markets you serve and how we split the work. If your team writes the content or handles technical fixes, I’ll factor that into the quote.',
+            },
+            {
+                q: 'What should I prepare for our first call?',
+                a: 'Send me your website address and tell me who you want to reach. A specific goal helps too, such as getting more inquiries about a particular service in your city.',
+            },
+        ],
     },
     expertiseIndex: {
         eyebrow: 'Expertise',
@@ -330,6 +366,24 @@ const es: LandingContent = {
         lede: 'Diagnóstico, estrategia, implementación y contenidos: una sola persona responsable del resultado en España, EE. UU. y Polonia.',
         metaTitle: 'Servicios SEO: auditorías, posicionamiento, SEO técnico | Adamczyk.TOP',
         metaDescription: 'Auditorías SEO, posicionamiento web, SEO técnico, marketing de contenidos y link building en España, EE. UU. y Polonia.',
+        faq: [
+            {
+                q: '¿Me conviene una consulta o una auditoría SEO?',
+                a: 'Si tienes una duda concreta, por ejemplo sobre cómo cambiar las URLs de los productos, empieza por una consulta. Si el tráfico baja y no sabes por qué, una auditoría ayuda a identificar la causa y decidir qué corregir primero.',
+            },
+            {
+                q: '¿Puedo contratar solo una auditoría?',
+                a: 'Sí. Recibirás una lista de problemas ordenados por prioridad y las indicaciones para que tu equipo pueda aplicar los cambios.',
+            },
+            {
+                q: '¿De qué depende el coste del SEO?',
+                a: 'Para calcular el presupuesto tengo en cuenta el tamaño de la web, los mercados en los que trabajas y el reparto de tareas. Si tu equipo redacta los contenidos o se encarga de los ajustes técnicos, lo tendré en cuenta.',
+            },
+            {
+                q: '¿Qué preparo para la primera llamada?',
+                a: 'Envíame la dirección de tu web y cuéntame a quién quieres llegar. También ayuda tener un objetivo concreto, por ejemplo recibir más consultas sobre un servicio en tu ciudad.',
+            },
+        ],
     },
     expertiseIndex: {
         eyebrow: 'Especialidades',
