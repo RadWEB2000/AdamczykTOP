@@ -94,5 +94,16 @@ const breadcrumbLd = trail.length
       <slot />
     </main>
     <Footer locale={locale} alternates={alternates} />
+    <script
+      async
+      src="https://www.googletagmanager.com/gtm.js?id=GTM-PK2SFRNJ"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+    </script>
   </body>
 </html>
