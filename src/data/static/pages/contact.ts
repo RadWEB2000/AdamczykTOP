@@ -2,17 +2,21 @@ import type { Locale } from '@configs/i18n';
 
 /*
  * Strona kontaktu (PL / EN / ES).
- * DUMMY: adres e-mail i telefon – do podmiany na prawdziwe.
  * Wysyłka formularza: CONTACT_ENDPOINT (pusty = tryb demonstracyjny, patrz @funcs/contact-form).
  */
 
 /** Adres, na który formularz wysyła dane (POST, FormData). TODO: podłączyć (np. Formspree, własne API). */
 export const CONTACT_ENDPOINT = '';
 
-/** DUMMY */
-export const CONTACT_EMAIL = 'kontakt@adamczyk.top';
-/** DUMMY */
-export const CONTACT_PHONE = '+48 500 000 000';
+export const CONTACT_EMAIL = 'radoslaw.adamczyk2000@gmail.com';
+export const CONTACT_PHONE = '+48 794-100-413';
+export const CONTACT_ADDRESS = 'Donatowo 53, 64-020 Czempiń';
+
+export const CONTACT_HOURS = [
+    { day: 'weekdays', start: '06:00', end: '20:30' },
+    { day: 'saturday', start: '09:00', end: '13:00' },
+    { day: 'holidays', start: '10:00', end: '12:00' },
+] as const;
 
 export interface ContactContent {
     metaTitle: string;
@@ -23,6 +27,12 @@ export interface ContactContent {
     direct: string;
     email: string;
     phone: string;
+    address: string;
+    hours: {
+        title: string;
+        zone: string;
+        days: Record<(typeof CONTACT_HOURS)[number]['day'], { label: string; note?: string }>;
+    };
     markets: string;
     steps: { title: string; items: string[] };
     form: {
@@ -53,6 +63,16 @@ const pl: ContactContent = {
     direct: 'Wolisz bezpośrednio?',
     email: 'E-mail',
     phone: 'Telefon',
+    address: 'Adres',
+    hours: {
+        title: 'Godziny pracy',
+        zone: 'Czas w Polsce',
+        days: {
+            weekdays: { label: 'Poniedziałek–piątek' },
+            saturday: { label: 'Sobota', note: 'Tylko dla obecnych klientów' },
+            holidays: { label: 'Niedziele i święta', note: 'Tylko w sprawach priorytetowych obecnych klientów' },
+        },
+    },
     markets: 'Rynki',
     steps: {
         title: 'Co dalej?',
@@ -86,6 +106,16 @@ const en: ContactContent = {
     direct: 'Prefer to reach out directly?',
     email: 'Email',
     phone: 'Phone',
+    address: 'Address',
+    hours: {
+        title: 'Working hours',
+        zone: 'Polish time',
+        days: {
+            weekdays: { label: 'Monday–Friday' },
+            saturday: { label: 'Saturday', note: 'Existing clients only' },
+            holidays: { label: 'Sundays and public holidays', note: 'Priority issues for existing clients only' },
+        },
+    },
     markets: 'Markets',
     steps: {
         title: 'What happens next?',
@@ -119,6 +149,16 @@ const es: ContactContent = {
     direct: '¿Prefieres escribir directamente?',
     email: 'Correo',
     phone: 'Teléfono',
+    address: 'Dirección',
+    hours: {
+        title: 'Horario de atención',
+        zone: 'Hora de Polonia',
+        days: {
+            weekdays: { label: 'Lunes a viernes' },
+            saturday: { label: 'Sábados', note: 'Solo para clientes actuales' },
+            holidays: { label: 'Domingos y festivos', note: 'Solo para asuntos prioritarios de clientes actuales' },
+        },
+    },
     markets: 'Mercados',
     steps: {
         title: '¿Qué pasa después?',

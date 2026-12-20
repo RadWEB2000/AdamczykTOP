@@ -1,11 +1,10 @@
 ---
 /**
  * Kontakt: nagłówek, formularz (Alpine `contactForm`) i kolumna z kontaktem bezpośrednim,
- * rynkami z zegarami lokalnymi oraz krokami „co dalej”.
- * DUMMY: e-mail, telefon i tryb demonstracyjny wysyłki (CONTACT_ENDPOINT pusty) – patrz @static/pages/contact.
+ * godzinami pracy, rynkami z zegarami lokalnymi oraz krokami „co dalej”.
  */
 import type { Locale } from '@configs/i18n';
-import { contactPage, CONTACT_EMAIL, CONTACT_PHONE } from '@static/pages/contact';
+import { contactPage, CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_HOURS, CONTACT_PHONE } from '@static/pages/contact';
 import { megaItem } from '@funcs/nav-context';
 import { MARKET_TIME_ZONES } from '@funcs/market-clocks';
 import PageHero from '@common/headings/PageHero.astro';
@@ -31,8 +30,47 @@ const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ??
     <aside class="contact__aside">
       <div class="aside__block">
         <p class="aside__label">{t.direct}</p>
-        <a class="aside__big" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
-        <a class="aside__phone" href={`tel:${CONTACT_PHONE.replace(/\s/g, '')}`}>{CONTACT_PHONE}</a>
+        <address class="direct">
+          <a href={`tel:${CONTACT_PHONE.replace(/[\s-]/g, '')}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C10 20 4 14 3 5a2 2 0 0 1 2-2Z" />
+            </svg>
+            <span><span class="visually-hidden">{t.phone} </span>{CONTACT_PHONE}</span>
+          </a>
+          <a href={`mailto:${CONTACT_EMAIL}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="3" />
+              <path d="m3 7 9 6 9-6" />
+            </svg>
+            <span><span class="visually-hidden">{t.email} </span>{CONTACT_EMAIL}</span>
+          </a>
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            <span><span class="visually-hidden">{t.address} </span>{CONTACT_ADDRESS}</span>
+          </p>
+        </address>
+      </div>
+
+      <div class="aside__block">
+        <div class="hours__header">
+          <h2 class="aside__label">{t.hours.title}</h2>
+          <span>{t.hours.zone}</span>
+        </div>
+        <dl class="hours">
+          {CONTACT_HOURS.map(({ day, start, end }) => {
+            const { label, note } = t.hours.days[day];
+            return (
+              <div>
+                <dt>{label}</dt>
+                <dd><time datetime={start}>{start}</time>–<time datetime={end}>{end}</time></dd>
+                {note && <dd class="hours__note">{note}</dd>}
+              </div>
+            );
+          })}
+        </dl>
       </div>
 
       <div class="aside__block">
@@ -86,8 +124,6 @@ const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ??
   .contact__aside {
     display: grid;
     gap: 4rem;
-    position: sticky;
-    top: 12rem;
   }
 
   .aside__block {
@@ -104,30 +140,74 @@ const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ??
     text-transform: uppercase;
   }
 
-  .aside__big {
-    color: var(--color-midnight-1100);
-    font-family: var(--font-display);
-    font-size: clamp(2.2rem, 1.6rem + 1vw, 3rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    overflow-wrap: anywhere;
-    text-decoration: none;
-    background: linear-gradient(currentColor 0 0) 0 100% / 0 2px no-repeat;
-    transition: background-size 0.5s var(--ease-smooth);
+  .direct {
+    display: grid;
+    container-type: inline-size;
+    font-style: normal;
+    gap: .4rem;
 
-    &:hover {
-      background-size: 100% 2px;
+    a, p {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-block: .8rem;
+      width: fit-content;
+      max-width: 100%;
+      color: var(--color-midnight-1100);
+      font: 600 clamp(1.45rem, 4.65cqi, 1.8rem)/1.45 var(--font-heading);
+      overflow-wrap: anywhere;
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      color: var(--color-electric-700);
+      text-decoration: underline;
+      text-underline-offset: .2em;
+    }
+
+    svg {
+      flex: none;
+      width: 2rem;
+      fill: none;
+      stroke: var(--color-electric-700);
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
   }
 
-  .aside__phone {
-    color: var(--color-paper-1200);
-    font-size: 1.7rem;
-    text-decoration: none;
+  @container (max-width: 30rem) {
+    .direct svg { display: none; }
+    .direct a, .direct p { letter-spacing: -0.015em; }
+  }
 
-    &:hover {
-      color: var(--color-midnight-1100);
-    }
+  .hours__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+    color: var(--color-paper-1200);
+    font-size: 1.4rem;
+  }
+
+  .hours > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .4rem 1.2rem;
+    padding-block: 1.2rem;
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    border-block-end: 1px dashed var(--color-paper-700);
+  }
+
+  .hours__note {
+    grid-column: 1 / -1;
+    color: var(--color-paper-1200);
+    font-size: 1.45rem;
+    font-weight: 400;
   }
 
   .markets a {
@@ -195,11 +275,7 @@ const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ??
 
   @media (max-width: 1000px) {
     .contact__inner {
-      grid-template-columns: 1fr;
-    }
-
-    .contact__aside {
-      position: static;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>
