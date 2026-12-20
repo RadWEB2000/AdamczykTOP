@@ -32,7 +32,7 @@ const { data } = entry;
 /* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
 const others = all.filter((e) => e.id !== entry.id);
-const byTopic = relatedPosts(all, { tags: data.tags, services: data.services, topics: data.topics, exclude: entry.id });
+const byTopic = relatedPosts(all, { tags: card.tags, services: data.services, topics: data.topics, exclude: entry.id });
 const related = [...new Set([...byTopic, ...others.filter((e) => e.data.category === data.category), ...others])]
   .slice(0, 3)
   .map((e) => postCard(locale, e));
@@ -74,7 +74,7 @@ const ld = JSON.stringify({
     </p>
     <h1 class="article__title">{data.title}</h1>
     <p class="article__lede">{data.description}</p>
-    <PostTags tags={data.tags} href={nav.href} label={t.tags} />
+    <PostTags tags={card.tags} href={nav.href} label={t.tags} />
     {
       data.cover && (
         <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />

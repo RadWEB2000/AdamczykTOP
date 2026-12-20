@@ -45,6 +45,10 @@ export const formatDate = (locale: Locale, date: Date) =>
 export const postHref = (locale: Locale, entry: CollectionEntry<'blog'>) =>
     `${normalizePath(blogItem(locale).href)}/${entry.id.slice(locale.length + 1)}`;
 
+// Wpisy wczytane przed dodaniem pola do kolekcji mogą jeszcze nie mieć tagów.
+const postTags = (entry: CollectionEntry<'blog'>): string[] =>
+    Array.isArray(entry.data.tags) ? entry.data.tags : [];
+
 export const postCard = (locale: Locale, entry: CollectionEntry<'blog'>): PostCardData => {
     const nav = blogNav(locale);
     const category = nav.categories.find((c) => c.id === entry.data.category)!;
@@ -57,7 +61,7 @@ export const postCard = (locale: Locale, entry: CollectionEntry<'blog'>): PostCa
         category: entry.data.category,
         categoryLabel: category.label,
         categoryHref: category.href,
-        tags: entry.data.tags,
+        tags: postTags(entry),
         readingTime: blogPage[locale].readingTime.replace('{n}', String(readingMinutes(entry.body))),
         cover: entry.data.cover,
     };
@@ -82,7 +86,7 @@ export const relatedPosts = (posts: CollectionEntry<'blog'>[], { tags = [], serv
         .map((e) => ({
             e,
             score:
-                e.data.tags.filter((t) => tags.includes(t)).length * 3 +
+                postTags(e).filter((t) => tags.includes(t)).length * 3 +
                 e.data.topics.filter((t) => topics.includes(t)).length * 2 + e.data.services.filter((s) => services.includes(s)).length,
         }))
         .filter((x) => x.score > 0)
