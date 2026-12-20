@@ -20,6 +20,7 @@ export default {
         localTime: 'czas lokalny',
         rights: 'Wszelkie prawa zastrzeżone.',
         privacy: { label: 'Polityka prywatności', href: '/polityka-prywatnosci' },
+        cookies: 'Ustawienia cookies',
         language: 'Język',
         top: 'Do góry',
     },

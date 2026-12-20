@@ -116,6 +116,9 @@ const year = new Date().getFullYear();
       </ul>
 
       <a class="footer__privacy" href={t.privacy.href}>{t.privacy.label}</a>
+      <button class="footer__cookies" type="button" data-cc="show-preferencesModal" aria-haspopup="dialog">
+        {t.cookies}
+      </button>
 
       <button class="footer__top-btn" type="button" data-scroll-top>
         {t.top}
@@ -393,6 +396,12 @@ const year = new Date().getFullYear();
         color: var(--color-paper-100);
       }
     }
+  }
+
+  .footer__cookies {
+    font: inherit;
+    color: inherit;
+    min-block-size: 4.4rem;
   }
 
   .footer__top-btn {

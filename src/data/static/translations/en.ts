@@ -22,6 +22,7 @@ export default {
         localTime: 'local time',
         rights: 'All rights reserved.',
         privacy: { label: 'Privacy policy', href: '/en/privacy-policy' },
+        cookies: 'Cookie settings',
         language: 'Language',
         top: 'Back to top',
     },

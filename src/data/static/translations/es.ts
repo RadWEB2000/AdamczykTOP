@@ -22,6 +22,7 @@ export default {
         localTime: 'hora local',
         rights: 'Todos los derechos reservados.',
         privacy: { label: 'Política de privacidad', href: '/es/politica-de-privacidad' },
+        cookies: 'Configurar cookies',
         language: 'Idioma',
         top: 'Volver arriba',
     },
