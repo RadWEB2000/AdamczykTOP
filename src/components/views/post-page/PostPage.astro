@@ -15,7 +15,7 @@ import PostCard from '@cards/PostCard.astro';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import Article from '@common/article/Article.astro';
-import PostTags from '@views/blog-page/PostTags.astro';
+import PostTags from '@cards/PostTags.astro';
 
 interface Props {
   locale: Locale;
@@ -55,7 +55,7 @@ const ld = JSON.stringify({
 <article class="article">
   <header class="article__head container">
     <ArrowLink class="article__back" href={nav.href} label={t.back} />
-    <p class="article__meta">
+    <div class="article__meta">
       <a href={card.categoryHref}>{card.categoryLabel}</a>
       <span aria-hidden="true">·</span>
       <span>{t.published} <time datetime={data.date.toISOString()}>{card.dateLabel}</time></span>
@@ -71,10 +71,10 @@ const ld = JSON.stringify({
       }
       <span aria-hidden="true">·</span>
       <span>{t.readingTime.replace('{n}', String(readingMinutes(entry.body)))}</span>
-    </p>
+      <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
+    </div>
     <h1 class="article__title">{data.title}</h1>
     <p class="article__lede">{data.description}</p>
-    <PostTags tags={card.tags} href={nav.href} label={t.tags} />
     {
       data.cover && (
         <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />
@@ -150,15 +150,24 @@ const ld = JSON.stringify({
   .article__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem 0.8rem;
+    align-items: center;
+    gap: 1.2rem .8rem;
     margin-block-start: 1.6rem;
     color: var(--color-paper-1200);
     font-size: 1.5rem;
 
-    a {
+    > a {
       color: var(--color-electric-700);
       font-weight: 600;
       text-decoration: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .article__meta :global(.post-tags) {
+      margin-inline-start: 1rem;
+      padding-inline-start: 1.8rem;
+      border-inline-start: 1px solid var(--color-paper-700);
     }
   }
 

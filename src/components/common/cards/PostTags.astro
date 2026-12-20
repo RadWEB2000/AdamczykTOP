@@ -3,24 +3,36 @@ interface Props {
   tags: string[];
   href: string;
   label: string;
+  showLabel?: boolean;
 }
 
-const { tags, href, label } = Astro.props;
+const { tags, href, label, showLabel = false } = Astro.props;
 ---
 
 {tags.length > 0 && (
-  <ul class="post-tags" role="list" aria-label={label}>
-    {tags.map((tag) => (
-      <li><a href={`${href}?tag=${encodeURIComponent(tag)}#blog-list`}>{tag}</a></li>
-    ))}
-  </ul>
+  <div class="post-tags">
+    {showLabel && <span aria-hidden="true">{label}</span>}
+    <ul role="list" aria-label={label}>
+      {tags.map((tag) => (
+        <li><a href={`${href}?tag=${encodeURIComponent(tag)}#blog-list`}>{tag}</a></li>
+      ))}
+    </ul>
+  </div>
 )}
 
 <style>
-  .post-tags {
+  .post-tags, ul {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: .6rem;
+    min-inline-size: 0;
+  }
+
+  span {
+    margin-inline-end: .4rem;
+    color: var(--color-paper-1200);
+    font: 600 1.4rem/1.35 var(--font-heading);
   }
 
   a {
@@ -29,6 +41,7 @@ const { tags, href, label } = Astro.props;
     display: block;
     padding: .65rem 1rem;
     border-radius: .8rem;
+    border: 1px solid var(--color-lavender-300);
     background: var(--color-lavender-200);
     color: var(--color-electric-900);
     font: 600 1.3rem/1.35 var(--font-heading);

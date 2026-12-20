@@ -7,7 +7,6 @@ import { normalizePath } from '@funcs/nav-context';
 import PageHero from '@common/headings/PageHero.astro';
 import PostCard from '@cards/PostCard.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
-import PostTags from './PostTags.astro';
 
 interface Props {
   locale: Locale;
@@ -91,9 +90,7 @@ const preview = 6;
       <ul class="blog__grid" role="list">
         {posts.map((post, index) => (
           <li class:list={{ featured: index === 0 }} data-tags={JSON.stringify(post.tags)} data-date={post.date.valueOf()} data-title={post.title}>
-            <PostCard post={post} featured={index === 0} eager={index === 0} level={2}>
-              <PostTags tags={post.tags} href={here} label={t.tags} />
-            </PostCard>
+            <PostCard post={post} tagsHref={here} featured={index === 0} eager={index === 0} level={2} />
           </li>
         ))}
       </ul>

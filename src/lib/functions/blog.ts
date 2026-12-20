@@ -15,6 +15,8 @@ export interface PostCardData {
     category: BlogCategory;
     categoryLabel: string;
     categoryHref: string;
+    blogHref: string;
+    tagsLabel: string;
     tags: string[];
     readingTime: string;
     cover?: ImageMetadata;
@@ -61,6 +63,8 @@ export const postCard = (locale: Locale, entry: CollectionEntry<'blog'>): PostCa
         category: entry.data.category,
         categoryLabel: category.label,
         categoryHref: category.href,
+        blogHref: nav.href,
+        tagsLabel: blogPage[locale].tags,
         tags: postTags(entry),
         readingTime: blogPage[locale].readingTime.replace('{n}', String(readingMinutes(entry.body))),
         cover: entry.data.cover,

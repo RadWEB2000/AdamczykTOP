@@ -1,20 +1,22 @@
 ---
 /**
  * Karta wpisu: okładka (zdjęcie albo generowana plansza z kategorią i znakiem marki),
- * kategoria · data · czas czytania, tytuł i zajawka.
+ * kategoria · data · czas czytania, tytuł, zajawka i tagi.
  * featured – szeroka karta (okładka obok treści) dla najnowszego wpisu.
  */
 import { Image } from 'astro:assets';
 import type { PostCardData } from '@funcs/blog';
+import PostTags from './PostTags.astro';
 
 interface Props {
   post: PostCardData;
+  tagsHref?: string;
   featured?: boolean;
   level?: 2 | 3;
   eager?: boolean;
 }
 
-const { post, featured = false, level = 3, eager = false } = Astro.props;
+const { post, tagsHref = post.blogHref, featured = false, level = 3, eager = false } = Astro.props;
 const Heading = `h${level}` as 'h2' | 'h3';
 ---
 
@@ -46,7 +48,7 @@ const Heading = `h${level}` as 'h2' | 'h3';
     </p>
     <Heading class="post__title"><a href={post.href}>{post.title}</a></Heading>
     <p class="post__desc">{post.description}</p>
-    <slot />
+    <PostTags tags={post.tags} href={tagsHref} label={post.tagsLabel} />
   </div>
 </article>
 
