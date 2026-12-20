@@ -1,14 +1,8 @@
 ---
-/**
- * Lista case studies z filtrami: typ klienta, branża, język strony, kraj działania, działania.
- * Pasek z rozwijanymi panelami (wielokrotny wybór), pod nim aktywne filtry jako usuwalne chipsy.
- * Logika: komponent Alpine `caseFilters` (@funcs/case-filters). Bez JS widać wszystkie projekty.
- * Grupa pojawia się, gdy choć jeden projekt ma w niej wartość (np. „Działania” – po uzupełnieniu danych).
- */
 import type { Locale } from '@configs/i18n';
 import { caseStudiesPage } from '@static/pages/case-studies';
 import { FILTER_GROUPS, FILTER_LABELS, caseStudies } from '@static/case-studies';
-import CaseCard from '@cards/CaseCard.astro';
+import ProjectCard from './ProjectCard.astro';
 
 interface Props {
   locale: Locale;
@@ -16,551 +10,401 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = caseStudiesPage[locale];
+const f = t.filters;
 const items = caseStudies(locale);
+const preview = 6;
 
-/** Grupy z opcjami występującymi w projektach (kolejność opcji wg słownika). */
 const groups = FILTER_GROUPS.map((id) => ({
   id,
-  label: t.filters.groups[id],
+  label: f.groups[id],
   options: Object.entries(FILTER_LABELS[id])
-    .map(([value, labels]) => ({
-      value,
-      label: labels[locale],
-      count: items.filter((c) => c.filters[id].includes(value)).length,
-    }))
-    .filter((o) => o.count > 0),
-})).filter((g) => g.options.length > 0);
+    .filter(([value]) => items.some((item) => item.filters[id].includes(value)))
+    .map(([value, labels]) => ({ value, label: labels[locale] })),
+})).filter((group) => group.options.length);
 
 const config = JSON.stringify({
-  groups: groups.map((g) => g.id),
-  items: items.map((c) => c.filters),
-  slugs: items.map((c) => c.slug),
+  groups: ['analysis', ...groups.map((group) => group.id)],
+  items: items.map((item) => ({ ...item.filters, analysis: item.expanded ? ['1'] : [] })),
+  slugs: items.map((item) => item.slug),
+  texts: items.map((item) => [
+    item.name, item.slug, item.focus,
+    ...FILTER_GROUPS.flatMap((id) => item.filters[id].map((value) => FILTER_LABELS[id][value][locale])),
+  ].join(' ')),
 });
-const js = (s: string) => `'${s}'`;
+
+const sections = [
+  { id: 'analysis', label: f.analysis, options: [{ value: '1', label: f.analysis }] },
+  ...groups,
+];
 ---
 
-<section class="cgrid" aria-label={t.title} x-data={`caseFilters(${config})`} x-on:hashchange.window="revealLinked()">
-  <div class="cgrid__inner container">
-    {
-      groups.length > 0 && (
-        <div class="filters">
-          <div
-            class="filters__bar"
-            role="group"
-            aria-label={t.filters.label}
-            x-on:click.outside="close()"
-            x-on:keydown.escape="close()"
-          >
-            {groups.map((g) => (
-              <div class="fgroup">
-                <button
-                  class="fgroup__trigger"
-                  type="button"
-                  aria-expanded="false"
-                  aria-controls={`filter-${g.id}`}
-                  x-bind:aria-expanded={`open === ${js(g.id)}`}
-                  x-bind:class={`{ 'is-active': selected(${js(g.id)}) > 0 }`}
-                  x-on:click={`toggleOpen(${js(g.id)})`}
-                >
-                  <span>{g.label}</span>
-                  <span
-                    class="fgroup__badge"
-                    style="display: none"
-                    x-show={`selected(${js(g.id)}) > 0`}
-                    x-text={`selected(${js(g.id)})`}
-                  />
-                  <svg viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M3 4.5 6 7.5 9 4.5" />
-                  </svg>
-                </button>
-
-                <div
-                  class="fpanel"
-                  id={`filter-${g.id}`}
-                  role="group"
-                  aria-label={g.label}
-                  style="display: none"
-                  x-show={`open === ${js(g.id)}`}
-                  x-transition:enter="fpanel--enter"
-                  x-transition:enter-start="fpanel--from"
-                  x-transition:leave="fpanel--leave"
-                  x-transition:leave-end="fpanel--from"
-                >
-                  <ul class="fpanel__list" role="list">
-                    {g.options.map((o) => (
-                      <li>
-                        <label
-                          class="fopt"
-                          x-bind:class={`{ 'is-empty': !isOn(${js(g.id)}, ${js(o.value)}) && facet(${js(g.id)}, ${js(o.value)}) === 0 }`}
-                        >
-                          <input
-                            type="checkbox"
-                            value={o.value}
-                            x-bind:checked={`isOn(${js(g.id)}, ${js(o.value)})`}
-                            x-on:change={`toggle(${js(g.id)}, ${js(o.value)})`}
-                          />
-                          <span class="fopt__box" aria-hidden="true">
-                            <svg viewBox="0 0 12 12">
-                              <path d="M2.5 6.2 5 8.5l4.5-5" />
-                            </svg>
-                          </span>
-                          <span class="fopt__label">{o.label}</span>
-                          <span class="fopt__count" x-text={`facet(${js(g.id)}, ${js(o.value)})`}>
-                            {o.count}
-                          </span>
-                        </label>
-                      </li>
-                    ))}
-                  </ul>
-                  <button
-                    class="fpanel__clear"
-                    type="button"
-                    x-bind:disabled={`selected(${js(g.id)}) === 0`}
-                    x-on:click={`clear(${js(g.id)})`}
-                  >
-                    {t.filters.clear}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div class="filters__foot">
-            <ul class="filters__active" role="list" aria-label={t.filters.active}>
-              {groups.flatMap((g) =>
-                g.options.map((o) => (
-                  <li style="display: none" x-show={`isOn(${js(g.id)}, ${js(o.value)})`}>
-                    <button
-                      class="tag"
-                      type="button"
-                      aria-label={`${t.filters.remove}: ${g.label} – ${o.label}`}
-                      x-on:click={`toggle(${js(g.id)}, ${js(o.value)})`}
-                    >
-                      <span class="tag__group">{g.label}:</span> {o.label}
-                      <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <path d="M3 3l6 6M9 3l-6 6" />
-                      </svg>
-                    </button>
-                  </li>
-                )),
-              )}
-            </ul>
-
-            <button class="filters__reset" type="button" style="display: none" x-show="dirty" x-on:click="reset()">
-              {t.filters.reset}
-            </button>
-          </div>
-        </div>
-      )
-    }
-
-    <ul class="cgrid__list" role="list" id="case-list">
-      {
-        items.map((item, i) => (
-          <li id={item.slug} class="cgrid__item" style={`view-transition-name: case-${item.slug}`} x-show={`show(${i})`}>
-            <CaseCard item={item} level={2} eager={i < 4} permalink={t.permalink} />
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="cgrid__more" style="display: none" x-show="visible > 0">
-      <span aria-live="polite" x-text="Math.min(limit, visible) + ' / ' + visible"></span>
-      <button class="fgroup__trigger" type="button" aria-controls="case-list" x-show="limit < visible" x-on:click="loadMore()">
-        {t.loadMore}
-        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v10M1 6h10" /></svg>
+<section class="catalog container" aria-label={t.title} x-data={'caseFilters(' + config + ')'} x-on:hashchange.window="revealLinked()">
+  <aside class="sidebar" aria-label={f.label} x-cloak x-bind:class="{ open: panelOpen }">
+    <div class="tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" /></svg>
+        <input type="search" aria-label={f.search} placeholder={f.search} x-bind:value="query" x-on:input="search($event.target.value)" />
+      </label>
+      <button class="mobile" type="button" aria-controls="filters" x-ref="togglePanel"
+        x-bind:aria-expanded="panelOpen" x-on:click="panelOpen = !panelOpen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+        {f.label} <span x-show="selectedCount" x-text="selectedCount"></span>
       </button>
     </div>
 
-    <div class="cgrid__empty" style="display: none" x-show="visible === 0">
-      <p>{t.filters.empty}</p>
-      <button class="tag" type="button" x-on:click="reset()">{t.filters.reset}</button>
+    <div id="filters">
+      <div class="filter-head">
+        <h2>{f.label}</h2>
+        <button type="button" class="link" x-show="dirty" x-on:click="reset()">{f.clear}</button>
+      </div>
+      {sections.map(({ id, label, options }) => {
+        const Tag = id === 'analysis' ? 'div' : 'details';
+        return (
+          <Tag class="group" open={id !== 'analysis'} x-data="{ expanded: false }">
+            {id !== 'analysis' && (
+              <summary>
+                {label}
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+            )}
+            {options.map(({ value, label }, i) => {
+              const args = `'${id}', '${value}'`;
+              return (
+                <label class="option" x-show={i >= preview ? `expanded || isOn(${args})` : undefined}>
+                  <input type="checkbox" name={id} value={value}
+                    x-bind:checked={`isOn(${args})`}
+                    x-bind:disabled={`!isOn(${args}) && !facet(${args})`}
+                    x-on:change={`toggle(${args})`} />
+                  <span>{label}</span>
+                  <span class="number" x-text={`facet(${args})`}></span>
+                </label>
+              );
+            })}
+            {options.length > preview && (
+              <button type="button" class="link more" x-bind:aria-expanded="expanded" x-on:click="expanded = !expanded">
+                <span x-show="!expanded">+ {f.more}</span>
+                <span x-show="expanded">− {f.less}</span>
+              </button>
+            )}
+          </Tag>
+        );
+      })}
+      <button class="mobile apply" type="button"
+        x-on:click="panelOpen = false; $nextTick(() => { $refs.togglePanel.focus(); $refs.togglePanel.scrollIntoView({block:'start'}) })">
+        {f.show} <span x-text="visible"></span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="results" x-ref="results">
+    <div class="toolbar">
+      <p role="status" aria-atomic="true">{f.results} <span x-text="visible">{items.length}</span></p>
+      <div class="views" x-cloak>
+        <button type="button" aria-label={f.grid} title={f.grid} x-bind:aria-pressed="!listView" x-on:click="listView = false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            {[3, 14].flatMap(x => [3, 14].map(y => <rect x={x} y={y} width="7" height="7" rx="1.5" />))}
+          </svg>
+        </button>
+        <button type="button" aria-label={f.list} title={f.list} x-bind:aria-pressed="listView" x-on:click="listView = true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chips" role="group" aria-label={f.active} x-cloak x-show="selectedCount">
+      {sections.flatMap((group) => group.options.map(({ value, label }) => (
+        <button type="button" aria-label={`${f.remove} ${group.label} – ${label}`}
+          x-show={`isOn('${group.id}', '${value}')`} x-on:click={`toggle('${group.id}', '${value}')`}>
+          {label}
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+        </button>
+      )))}
+      <button type="button" class="link" x-on:click="reset()">{f.reset}</button>
+    </div>
+
+    <ul class="cards" role="list" id="case-list" x-bind:class="{ list: listView }">
+      {items.map((item, i) => (
+        <li id={item.slug} x-show={`show(${i})`} x-bind:class={item.expanded ? `{ wide: unpaired === ${i} }` : undefined}>
+          <ProjectCard item={item} permalink={t.permalink} />
+        </li>
+      ))}
+    </ul>
+
+    <div class="empty" x-cloak x-show="!visible">
+      <p>{f.empty}</p>
+      <button type="button" class="link" x-on:click="reset()">{f.reset}</button>
+    </div>
+    <div class="pagination" x-cloak x-show="visible">
+      <span aria-live="polite" x-text="Math.min(limit, visible) + ' / ' + visible"></span>
+      <button class="load" type="button" x-show="limit < visible" aria-controls="case-list" x-on:click="loadMore()">
+        {t.loadMore}
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+      </button>
     </div>
   </div>
 </section>
 
 <style>
-  .cgrid {
-    --ease: var(--ease-smooth);
+  [x-cloak] { display: none !important; }
 
-    padding-block: 0 clamp(9.6rem, 12vw, 16rem);
-  }
-
-  /* ═════════════ Pasek filtrów ═════════════ */
-  .filters {
+  .catalog {
+    --line: 1px solid var(--color-paper-500);
+    --surface: var(--color-paper-100);
     display: grid;
-    gap: 1.6rem;
-    margin-block-end: clamp(4.8rem, 6vw, 8rem);
+    grid-template-columns: clamp(25rem, 22vw, 30rem) minmax(0, 1fr);
+    gap: clamp(2.4rem, 3vw, 4.8rem);
+    align-items: start;
+    color: var(--color-midnight);
+    padding-bottom: clamp(6rem, 8vw, 12rem);
+    font-size: 1.5rem;
   }
 
-  .filters__bar {
-    position: relative;
-    z-index: 5;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.8rem;
-  }
+  .sidebar[x-cloak] + .results { grid-column: 1 / -1; }
+  .results { scroll-margin-top: 10rem; }
+  .sidebar { position: sticky; top: 10rem; }
 
-  .fgroup {
-    position: relative;
-  }
-
-  .fgroup__trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.8rem;
-    block-size: 4.4rem;
-    padding: 0 1.4rem 0 1.8rem;
-    border: 1px solid var(--color-paper-700);
-    border-radius: 999px;
-    background: var(--color-paper-100);
-    color: var(--color-midnight-1100);
-    font: 500 1.5rem/1 var(--font-heading);
-    transition:
-      background 0.35s var(--ease),
-      border-color 0.35s var(--ease),
-      color 0.35s var(--ease);
-
-    svg {
-      inline-size: 1.2rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: rotate 0.45s var(--ease);
-    }
-
-    &:hover {
-      border-color: var(--color-midnight-1100);
-    }
-
-    &[aria-expanded='true'] {
-      border-color: var(--color-midnight-1100);
-
-      svg {
-        rotate: 180deg;
-      }
-    }
-
-    &.is-active {
-      border-color: var(--color-midnight-1100);
-      background: var(--color-midnight-1100);
-      color: var(--color-paper-100);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-electric-600);
-      outline-offset: 3px;
-    }
-  }
-
-  .fgroup__badge {
-    display: grid;
-    place-items: center;
-    min-inline-size: 2rem;
-    block-size: 2rem;
-    padding-inline: 0.5rem;
-    border-radius: 999px;
-    background: var(--color-electric-700);
-    color: #fff;
-    font-size: 1.2rem;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* ── Panel z opcjami ── */
-  .fpanel {
-    position: absolute;
-    top: calc(100% + 0.8rem);
-    left: 0;
-    display: grid;
-    gap: 0.8rem;
-    min-inline-size: 28rem;
-    padding: 0.8rem;
-    border: 1px solid var(--color-paper-600);
-    border-radius: 1.8rem;
-    background: var(--color-paper-100);
-    box-shadow: 0 32px 64px -32px rgb(18 21 39 / 0.35);
-    transform-origin: top left;
-  }
-
-  /* klasy przejścia Alpine (x-transition) */
-  .fpanel--enter {
-    transition:
-      opacity 0.25s ease,
-      translate 0.45s var(--ease),
-      scale 0.45s var(--ease);
-  }
-
-  .fpanel--leave {
-    transition:
-      opacity 0.18s ease,
-      translate 0.2s ease,
-      scale 0.2s ease;
-  }
-
-  .fpanel--from {
-    opacity: 0;
-    translate: 0 -0.8rem;
-    scale: 0.97;
-  }
-
-  .fpanel__list {
-    display: grid;
-    max-block-size: min(42rem, 50svh);
-    overflow-y: auto;
-  }
-
-  .fopt {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 1.2rem;
-    padding: 1rem 1.2rem;
-    border-radius: 1rem;
+  button, summary, .option {
     cursor: pointer;
-    font: 500 1.5rem/1.2 var(--font-heading);
-    transition:
-      background 0.25s ease,
-      opacity 0.25s ease;
-
-    &:hover {
-      background: var(--color-paper-300);
-    }
-
-    &.is-empty {
-      opacity: 0.4;
-    }
-
-    input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
+    display: flex;
+    align-items: center;
+    gap: .9rem;
   }
 
-  .fopt__box {
+  button, summary {
+    font: 600 1.5rem/1.35 var(--font-heading);
+    color: inherit;
+  }
+
+  :is(button, summary, input[type="checkbox"]):focus-visible {
+    outline: 2px solid var(--color-electric);
+    outline-offset: 2px;
+  }
+
+  svg {
+    width: 2rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .tools, .search, .filter-head, .toolbar, .toolbar p, .views, .chips {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .tools, .toolbar { min-height: 5.2rem; margin-bottom: 2rem; }
+  .filter-head, .toolbar, summary { justify-content: space-between; }
+
+  .search {
+    flex: 1;
+    min-width: 0;
+    height: 5.2rem;
+    padding-inline: 1.6rem;
+    border-radius: 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--color-paper-700);
+  }
+
+  .search:focus-within {
+    border-color: var(--color-electric);
+    box-shadow: 0 0 0 .3rem var(--color-electric-100);
+  }
+
+  .search svg { color: var(--color-electric); width: 2.2rem; }
+  .search input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: inherit;
+    font: 400 1.6rem var(--font-regular);
+  }
+
+  .search input::placeholder { color: var(--color-paper-1200); }
+
+  #filters {
+    background: var(--surface);
+    border: var(--line);
+    border-radius: 2rem;
+    padding: 0 2rem;
+    max-height: calc(100dvh - 19rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-paper-600) transparent;
+  }
+
+  .filter-head { padding-top: 2rem; }
+  .filter-head h2, .toolbar p {
+    font: 650 2.4rem/1.2 var(--font-display);
+    letter-spacing: -.035em;
+  }
+
+  .link {
+    font-size: 1.4rem;
+    color: var(--color-electric-800);
+  }
+
+  .link:hover { text-decoration: underline; }
+  .more { margin-top: .6rem; padding: .5rem 0; }
+  .group { padding: 1.3rem 0; }
+  .group + .group { border-top: var(--line); }
+  summary { list-style: none; font-size: 1.6rem; min-height: 3rem; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary { margin-bottom: .6rem; }
+  details[open] summary svg { transform: rotate(180deg); }
+  .option { min-height: 3.5rem; line-height: 1.4; padding-block: .4rem; }
+  .option input {
+    appearance: none;
+    flex: none;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: .5rem;
+    border: 1px solid var(--color-paper-900);
     display: grid;
     place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border: 1.5px solid var(--color-paper-800);
-    border-radius: 0.6rem;
-    transition:
-      background 0.25s ease,
-      border-color 0.25s ease;
-
-    svg {
-      inline-size: 1.2rem;
-      fill: none;
-      stroke: #fff;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      stroke-dasharray: 12;
-      stroke-dashoffset: 12;
-      transition: stroke-dashoffset 0.35s var(--ease);
-    }
-
-    .fopt:has(:checked) & {
-      border-color: var(--color-electric-700);
-      background: var(--color-electric-700);
-
-      svg {
-        stroke-dashoffset: 0;
-      }
-    }
-
-    .fopt:has(:focus-visible) & {
-      outline: 2px solid var(--color-electric-600);
-      outline-offset: 2px;
-    }
+    cursor: inherit;
   }
 
-  .fopt__count {
-    color: var(--color-paper-1200);
+  .option input:checked { background: var(--color-electric); border-color: transparent; }
+  .option input:checked::after {
+    content: "";
+    width: .5rem;
+    height: .95rem;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+
+  .option:has(:disabled) { color: var(--color-paper-1100); cursor: default; }
+  .option:has(:checked), .option:hover:has(:enabled), summary:hover { color: var(--color-electric-800); }
+  .option:hover input:enabled { border-color: currentColor; }
+  .number {
+    margin-left: auto;
     font-size: 1.3rem;
-  }
-
-  .fpanel__clear {
-    justify-self: end;
-    padding: 0.8rem 1.2rem;
-    border-radius: 999px;
-    color: var(--color-electric-700);
-    font: 600 1.3rem/1 var(--font-heading);
-    transition:
-      background 0.25s ease,
-      opacity 0.25s ease;
-
-    &:hover:not(:disabled) {
-      background: var(--color-electric-100);
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-  }
-
-  /* ── Aktywne filtry + licznik ── */
-  .filters__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.6rem 2.4rem;
-    min-block-size: 4rem;
-  }
-
-  .filters__active {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-  }
-
-  .tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.8rem 1rem 0.8rem 1.4rem;
-    border-radius: 999px;
-    background: var(--color-electric-100);
-    color: var(--color-electric-900);
-    font: 500 1.4rem/1 var(--font-heading);
-    animation: tag-in 0.4s var(--ease) both;
-    transition: background 0.25s ease;
-
-    svg {
-      inline-size: 1.2rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-    }
-
-    &:hover {
-      background: var(--color-lavender-300);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--color-electric-600);
-      outline-offset: 2px;
-    }
-  }
-
-  .tag__group {
-    opacity: 0.65;
-  }
-
-  @keyframes tag-in {
-    from {
-      opacity: 0;
-      scale: 0.8;
-    }
-  }
-
-  .filters__reset {
-    color: var(--color-electric-700);
-    font: 600 1.4rem/1 var(--font-heading);
-    text-decoration: underline;
-    text-underline-offset: 0.3em;
-
-    &:hover {
-      color: var(--color-midnight-1100);
-    }
-  }
-
-  /* ═════════════ Siatka ═════════════ */
-  /* Max 2 karty w rzędzie; 1 – gdy kontener węższy niż 600px. */
-  .cgrid__inner {
-    container-type: inline-size;
-  }
-
-  .cgrid__list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 2rem 2.4rem;
-  }
-
-  @container (min-width: 600px) {
-    .cgrid__list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .cgrid__item {
-    view-transition-class: case;
-    scroll-margin-top: 12rem;
-  }
-
-  .cgrid__item:has(:global(.ccard__frame)) {
-    margin-block-end: 2.4rem;
-  }
-
-  .cgrid__more {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 2rem;
-    margin-block-start: 4rem;
-    font: 600 1.5rem/1.3 var(--font-heading);
     font-variant-numeric: tabular-nums;
     color: var(--color-paper-1200);
   }
 
-  .cgrid__empty {
-    display: grid;
-    justify-items: start;
-    gap: 2rem;
-    padding-block: 6.4rem;
+  .toolbar p { font-size: 2.8rem; }
+  .toolbar span {
+    font: 600 1.45rem/1 var(--font-regular);
+    letter-spacing: 0;
+    padding: .65rem 1rem;
+    border-radius: 2rem;
+    background: var(--color-lavender-200);
+    color: var(--color-electric-800);
+  }
+
+  .views {
+    padding: .4rem;
+    gap: .3rem;
+    background: var(--color-paper-300);
+    border-radius: 1.4rem;
+  }
+
+  .views button {
+    justify-content: center;
+    width: 4.2rem;
+    height: 4rem;
+    border-radius: 1rem;
     color: var(--color-paper-1200);
-    font-size: 1.8rem;
   }
 
-  /* ═════════════ Telefon ═════════════ */
-  @media (max-width: 640px) {
-    /* przyciski w dwóch kolumnach, panel na całą szerokość paska */
-    .filters__bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .fgroup {
-      position: static;
-    }
-
-    .fgroup__trigger {
-      inline-size: 100%;
-
-      svg {
-        margin-inline-start: auto;
-      }
-    }
-
-    .fpanel {
-      left: 0;
-      right: 0;
-      min-inline-size: 0;
-    }
-
+  .views button:hover { color: var(--color-electric); }
+  .views button[aria-pressed="true"] { background: var(--color-electric); color: white; }
+  .chips { flex-wrap: wrap; margin-bottom: 2rem; }
+  .chips button:not(.link) {
+    padding: .8rem 1.2rem;
+    border-radius: 3rem;
+    background: var(--color-lavender-200);
+    color: var(--color-electric-800);
+    font-size: 1.4rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .cgrid * {
-      transition-duration: 1ms !important;
-      animation: none !important;
+  .chips button:hover:not(.link) { background: var(--color-lavender-300); }
+  .chips svg { width: 1.6rem; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.6rem, 1.6vw, 2.4rem);
+  }
+
+  .cards > li { container-type: inline-size; scroll-margin-top: 12rem; }
+  .cards > .wide { grid-column: 1 / -1; }
+  .cards.list { grid-template-columns: minmax(0, 1fr); }
+
+  .empty {
+    display: grid;
+    justify-items: center;
+    padding: 5rem 2rem;
+    text-align: center;
+    gap: 1.5rem;
+    border-radius: 2rem;
+    border: var(--line);
+    background: var(--surface);
+  }
+
+  .load, .mobile {
+    justify-content: center;
+    padding: 1.4rem 2rem;
+    border-radius: 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--color-paper-700);
+  }
+
+  .pagination {
+    display: grid;
+    justify-items: center;
+    gap: 1.2rem;
+    margin-top: 3.2rem;
+  }
+
+  .pagination span { font-size: 1.4rem; color: var(--color-paper-1200); }
+  .load:hover, .mobile[aria-expanded="true"], .apply {
+    background: var(--color-electric);
+    border-color: transparent;
+    color: white;
+  }
+
+  .mobile { display: none; }
+
+  @media (max-width: 960px), (max-height: 420px) {
+    .catalog { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .sidebar { position: static; }
+    .tools { margin: 0; gap: .8rem; }
+    .search { padding-inline: 1.2rem; gap: .7rem; }
+    .mobile { display: flex; padding-inline: 1.4rem; height: 5.2rem; scroll-margin-top: 10rem; }
+    .sidebar:not(.open) #filters { display: none; }
+    #filters { margin-top: 1.2rem; max-height: none; overflow: visible; }
+    .option { min-height: 4rem; scroll-margin-bottom: 8rem; }
+    .apply {
+      position: sticky;
+      bottom: 1.2rem;
+      width: 100%;
+      margin: 1rem 0 2rem;
+      box-shadow: 0 0 0 .8rem var(--surface), 0 0 1.6rem #171c5026;
     }
-  }
-</style>
-
-<style is:global>
-  /* Przestawianie kart przy filtrowaniu (View Transitions). */
-  ::view-transition-group(.case) {
-    animation-duration: 0.6s;
-    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    .toolbar { min-height: 0; margin-bottom: 1.6rem; }
   }
 
-  ::view-transition-old(.case),
-  ::view-transition-new(.case) {
-    animation-duration: 0.35s;
+  @media (max-width: 620px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+    .views { display: none; }
+    .toolbar p { font-size: 2.4rem; }
+  }
+
+  @media (max-width: 400px) {
+    .mobile svg { display: none; }
+    .mobile { padding-inline: 1rem; gap: .5rem; }
+  }
+
+  @media (max-width: 360px) {
+    .search svg { display: none; }
   }
 </style>

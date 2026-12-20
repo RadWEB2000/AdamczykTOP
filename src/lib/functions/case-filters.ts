@@ -2,12 +2,10 @@ import type { AlpineComponent } from 'alpinejs';
 
 /**
  * Filtry listy case studies.
- * Użycie: x-data="caseFilters({ groups: ['client', …], items: [{ client: ['local'], country: ['pl', 'ro'], … }, …] })"
  *
  * - w grupie można zaznaczyć kilka opcji (LUB), grupy łączą się ze sobą (I),
  * - liczniki opcji są „fasetowe”: ile projektów zostanie po dodaniu opcji do pozostałych filtrów,
- * - stan w adresie (?client=local&country=pl,ro) – link z filtrem można komuś wysłać,
- * - zmiana układu animowana przez View Transitions API (gdy przeglądarka wspiera i ruch nie jest ograniczony).
+ * - filtry i wyszukiwanie w adresie, np. ?country=pl&q=warszawa.
  */
 
 type Values = Record<string, string[]>;
@@ -16,11 +14,17 @@ interface Options {
     groups: string[];
     items: Values[];
     slugs: string[];
+    texts: string[];
 }
 
 interface CaseFiltersState {
     active: Values;
-    open: string;
+    query: string;
+    panelOpen: boolean;
+    listView: boolean;
+    candidates: number[];
+    unpaired: number;
+    readonly selectedCount: number;
     limit: number;
     matched: number[];
     loadMore(): void;
@@ -29,31 +33,34 @@ interface CaseFiltersState {
     readonly dirty: boolean;
     init(): void;
     isOn(group: string, value: string): boolean;
-    selected(group: string): number;
     facet(group: string, value: string): number;
     show(index: number): boolean;
     toggle(group: string, value: string): void;
-    clear(group: string): void;
+    search(value: string): void;
+    update(active: Values, query: string, sync?: boolean): void;
     reset(): void;
-    toggleOpen(group: string): void;
-    close(): void;
 }
 
 const PAGE_SIZE = 12;
 
-export default function caseFilters({ groups, items, slugs }: Options): AlpineComponent<CaseFiltersState> {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const normalize = (text: string) => text.toLowerCase().normalize('NFD')
+    .replace(/\p{M}/gu, '').replace(/ł/g, 'l').replace(/[-–]/g, '');
+
+export default function caseFilters({ groups, items, slugs, texts }: Options): AlpineComponent<CaseFiltersState> {
+    const index = texts.map(normalize);
     const empty = (): Values => Object.fromEntries(groups.map((g) => [g, []]));
 
     /** Czy projekt pasuje do filtrów (z pominięciem grupy `skip`). */
     const matches = (item: Values, active: Values, skip?: string) =>
         groups.every((g) => g === skip || !active[g].length || active[g].some((v) => item[g].includes(v)));
 
-    const filtered = (active: Values) => items.flatMap((item, index) => matches(item, active) ? [index] : []);
-
     return {
         active: empty(),
-        open: '',
+        query: '',
+        panelOpen: false,
+        listView: false,
+        candidates: [],
+        unpaired: -1,
         limit: PAGE_SIZE,
         matched: [],
 
@@ -61,17 +68,21 @@ export default function caseFilters({ groups, items, slugs }: Options): AlpineCo
             return this.matched.length;
         },
 
+        get selectedCount() {
+            return groups.reduce((count, g) => count + this.active[g].length, 0);
+        },
+
         get dirty() {
-            return groups.some((g) => this.active[g].length > 0);
+            return this.selectedCount > 0 || this.query.length > 0;
         },
 
         init() {
             const params = new URLSearchParams(location.search);
             groups.forEach((g) => {
                 const values = params.get(g)?.split(',') ?? [];
-                this.active[g] = values.filter((value) => items.some((item) => item[g].includes(value)));
+                this.active[g] = [...new Set(values)].filter((value) => items.some((item) => item[g].includes(value)));
             });
-            this.matched = filtered(this.active);
+            this.update(this.active, params.get('q') ?? '', false);
             this.revealLinked();
         },
 
@@ -91,12 +102,8 @@ export default function caseFilters({ groups, items, slugs }: Options): AlpineCo
             return this.active[group].includes(value);
         },
 
-        selected(group) {
-            return this.active[group].length;
-        },
-
         facet(group, value) {
-            return items.filter((item) => item[group].includes(value) && matches(item, this.active, group)).length;
+            return this.candidates.filter((i) => items[i][group].includes(value) && matches(items[i], this.active, group)).length;
         },
 
         show(index) {
@@ -106,45 +113,45 @@ export default function caseFilters({ groups, items, slugs }: Options): AlpineCo
 
         toggle(group, value) {
             const list = this.active[group];
-            this.update({ ...this.active, [group]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
+            const next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+            this.update({ ...this.active, [group]: next }, this.query);
         },
 
-        clear(group) {
-            this.update({ ...this.active, [group]: [] });
+        search(value) {
+            this.update(this.active, value);
         },
 
         reset() {
-            this.open = '';
-            this.update(empty());
+            this.update(empty(), '');
         },
 
-        toggleOpen(group) {
-            this.open = this.open === group ? '' : group;
-        },
+        update(active, query, sync = true) {
+            this.active = active;
+            this.query = query;
+            const words = normalize(query).trim().split(/\s+/);
+            this.candidates = index.flatMap((text, i) => words.every((word) => text.includes(word)) ? [i] : []);
+            this.matched = this.candidates.filter((i) => matches(items[i], active));
+            this.limit = PAGE_SIZE;
 
-        close() {
-            this.open = '';
-        },
+            // Ostatnia analiza bez pary zajmuje cały rząd nad krótkimi kartami.
+            const articles = this.matched.filter((i) => items[i].analysis.length);
+            this.unpaired = articles.length % 2 ? articles[articles.length - 1] : -1;
+            if (!sync) return;
 
-        /** Zmiana filtrów + adres + animacja przejścia. */
-        update(next: Values) {
-            const apply = () => {
-                this.active = next;
-                this.matched = filtered(next);
-                this.limit = PAGE_SIZE;
-                const url = new URL(location.href);
-                groups.forEach((g) =>
-                    next[g].length ? url.searchParams.set(g, next[g].join(',')) : url.searchParams.delete(g),
-                );
-                history.replaceState(history.state, '', url.pathname + url.search.replaceAll('%2C', ','));
-                return this.$nextTick();
-            };
-
-            if (!document.startViewTransition || reduced.matches) {
-                apply();
-                return;
+            const url = new URL(location.href);
+            for (const g of groups) {
+                if (active[g].length) url.searchParams.set(g, active[g].join(','));
+                else url.searchParams.delete(g);
             }
-            document.startViewTransition(apply);
+            if (query.trim()) url.searchParams.set('q', query.trim());
+            else url.searchParams.delete('q');
+            history.replaceState(history.state, '', url.pathname + url.search.replaceAll('%2C', ','));
+
+            // Po zmianie w przyklejonym panelu wróć do początku wyników.
+            const results = this.$refs.results;
+            if (!this.panelOpen && results.getBoundingClientRect().top < 0) {
+                results.scrollIntoView({ block: 'start', behavior: 'instant' });
+            }
         },
-    } as AlpineComponent<CaseFiltersState>;
+    };
 }

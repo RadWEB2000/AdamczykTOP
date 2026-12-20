@@ -1,0 +1,185 @@
+---
+import { Image } from 'astro:assets';
+import type { CaseCardData } from '@static/case-studies';
+
+interface Props {
+  item: CaseCardData;
+  permalink: string;
+}
+
+const { item, permalink } = Astro.props;
+---
+
+<a
+  class:list={['project', { 'project--feature': item.expanded }]}
+  href={item.expanded ? item.href : '#' + item.slug}
+  title={item.expanded ? undefined : permalink}
+>
+  {item.expanded && (
+    <div class="art">
+      <Image src={item.image} alt="" loading="eager" />
+    </div>
+  )}
+  <div class="body">
+    <div class="meta">
+      <span class="industry">
+        <svg viewBox="0 0 32 26" aria-hidden="true"><path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z" /></svg>
+        {item.activity}
+      </span>
+      <span>{item.focus}</span>
+    </div>
+    <div class="heading">
+      <h2>{item.name}</h2>
+      <span class="icon">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          {item.expanded ? (
+            <path d="M5 19 19 5M6 5h13v13" />
+          ) : (
+            <path d="m10 14 4-4M7.5 10.5l-3 3a4.25 4.25 0 0 0 6 6l3-3m-3-9 3-3a4.25 4.25 0 0 1 6 6l-3 3" />
+          )}
+        </svg>
+      </span>
+    </div>
+    {item.actions.length > 0 && (
+      <ul role="list">
+        {item.actions.map((action) => <li>{action}</li>)}
+      </ul>
+    )}
+  </div>
+</a>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2rem;
+    border: 1px solid var(--color-paper-500);
+    background: var(--color-paper-100);
+    color: var(--color-midnight);
+    text-decoration: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+
+  .art {
+    overflow: hidden;
+    aspect-ratio: 1.92;
+    flex: none;
+  }
+
+  .art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .45s var(--ease-smooth);
+  }
+
+  .body {
+    display: grid;
+    gap: 1.4rem;
+    align-content: center;
+    padding: clamp(1.8rem, 5cqi, 2.6rem);
+    flex: 1;
+  }
+
+  .meta, .heading, .industry, ul {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+  }
+
+  .meta, .heading {
+    justify-content: space-between;
+  }
+
+  .meta {
+    font-size: 1.3rem;
+    color: var(--color-paper-1200);
+    flex-wrap: wrap;
+  }
+
+  .industry {
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--color-electric-800);
+  }
+
+  .industry svg {
+    width: 1.6rem;
+    fill: currentColor;
+  }
+
+  h2 {
+    font: 650 clamp(2rem, 5.3cqi, 2.5rem)/1.16 var(--font-display);
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .project--feature h2 {
+    font-size: clamp(2.4rem, 6.3cqi, 3.2rem);
+  }
+
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    flex: none;
+    background: var(--color-paper-300);
+    color: var(--color-paper-1200);
+    transition: background .2s, color .2s;
+  }
+
+  .icon svg {
+    width: 1.9rem;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .project--feature .icon {
+    color: var(--color-electric);
+    background: var(--color-lavender-100);
+    width: 4.2rem;
+  }
+
+  ul {
+    flex-wrap: wrap;
+    gap: .6rem;
+  }
+
+  li {
+    padding: .5rem 1rem;
+    font-size: 1.25rem;
+    line-height: 1.4;
+    border-radius: .8rem;
+    background: var(--color-paper-300);
+  }
+
+  :global(:target) > .project, .project:is(:hover, :focus-visible) {
+    border-color: var(--color-electric);
+    box-shadow: 0 .6rem 2rem #1723650c;
+  }
+
+  .project:is(:hover, :focus-visible) .icon {
+    background: var(--color-electric);
+    color: white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .project:hover img { transform: scale(1.035); }
+  }
+
+  @container (min-width: 60rem) {
+    .project { flex-direction: row; }
+    .art { width: 36%; position: relative; aspect-ratio: 1.85; }
+    .art img { position: absolute; inset: 0; }
+  }
+</style>

@@ -12,6 +12,14 @@ export interface CaseStudiesContent {
     permalink: string;
     filters: {
         label: string;
+        search: string;
+        results: string;
+        analysis: string;
+        more: string;
+        less: string;
+        show: string;
+        grid: string;
+        list: string;
         /** Nazwy grup – klucze jak FILTER_GROUPS w @static/case-studies. */
         groups: Record<FilterGroupId, string>;
         active: string;
@@ -44,11 +52,19 @@ const pl: CaseStudiesContent = {
     },
     eyebrow: 'Case studies',
     title: 'Case studies',
-    lede: 'Każda karta przedstawia osobną współpracę. Wybierz branżę, żeby znaleźć interesujące Cię projekty. Przy wybranych realizacjach opisuję też, jak podchodzę do analizy SEO.',
+    lede: 'Wyszukaj projekt lub wybierz branżę. Przy wybranych realizacjach pokazuję, jak podchodzę do analizy SEO.',
     loadMore: 'Pokaż więcej projektów',
     permalink: 'Link do projektu',
     filters: {
-        label: 'Filtruj projekty',
+        label: 'Filtry',
+        search: 'Szukaj projektów',
+        results: 'Projekty',
+        analysis: 'Tylko z analizą SEO',
+        more: 'Pokaż więcej',
+        less: 'Pokaż mniej',
+        show: 'Pokaż wyniki',
+        grid: 'Widok siatki',
+        list: 'Widok listy',
         groups: {
             client: 'Typ klienta',
             industry: 'Branża',
@@ -59,8 +75,8 @@ const pl: CaseStudiesContent = {
         active: 'Aktywne filtry',
         remove: 'Usuń filtr',
         clear: 'Wyczyść',
-        empty: 'Brak projektów dla wybranych filtrów.',
-        reset: 'Wyczyść filtry',
+        empty: 'Nie znaleziono pasujących projektów.',
+        reset: 'Wyczyść wszystko',
     },
     detail: {
         metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
@@ -85,11 +101,19 @@ const en: CaseStudiesContent = {
     },
     eyebrow: 'Case studies',
     title: 'Case studies',
-    lede: 'Each card represents a separate engagement. Filter the projects by industry. Selected cards also show how I approach SEO analysis.',
+    lede: 'Search for a project or browse by industry. Selected projects show how I approach SEO analysis.',
     loadMore: 'Show more projects',
     permalink: 'Project link',
     filters: {
-        label: 'Filter projects',
+        label: 'Filters',
+        search: 'Search projects',
+        results: 'Projects',
+        analysis: 'Only with SEO analysis',
+        more: 'Show more',
+        less: 'Show less',
+        show: 'Show results',
+        grid: 'Grid view',
+        list: 'List view',
         groups: {
             client: 'Client type',
             industry: 'Industry',
@@ -100,8 +124,8 @@ const en: CaseStudiesContent = {
         active: 'Active filters',
         remove: 'Remove filter',
         clear: 'Clear',
-        empty: 'No projects match the selected filters.',
-        reset: 'Clear filters',
+        empty: 'No matching projects found.',
+        reset: 'Clear all',
     },
     detail: {
         metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
@@ -126,11 +150,19 @@ const es: CaseStudiesContent = {
     },
     eyebrow: 'Casos de éxito',
     title: 'Casos de éxito',
-    lede: 'Cada ficha representa una colaboración distinta. Puedes filtrar los proyectos por sector. En algunos casos, explico también cómo planteo el análisis SEO.',
+    lede: 'Busca un proyecto o explora por sector. En algunos proyectos explico cómo planteo el análisis SEO.',
     loadMore: 'Mostrar más proyectos',
     permalink: 'Enlace al proyecto',
     filters: {
-        label: 'Filtrar proyectos',
+        label: 'Filtros',
+        search: 'Buscar proyectos',
+        results: 'Proyectos',
+        analysis: 'Solo con análisis SEO',
+        more: 'Mostrar más',
+        less: 'Mostrar menos',
+        show: 'Ver resultados',
+        grid: 'Vista de cuadrícula',
+        list: 'Vista de lista',
         groups: {
             client: 'Tipo de cliente',
             industry: 'Sector',
@@ -141,8 +173,8 @@ const es: CaseStudiesContent = {
         active: 'Filtros activos',
         remove: 'Quitar filtro',
         clear: 'Limpiar',
-        empty: 'Ningún proyecto coincide con los filtros elegidos.',
-        reset: 'Quitar filtros',
+        empty: 'No se encontraron proyectos.',
+        reset: 'Borrar todo',
     },
     detail: {
         metaTitle: '{name} · {focus} — SEO | Adamczyk.TOP',
