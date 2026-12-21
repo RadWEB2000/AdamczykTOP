@@ -1,7 +1,7 @@
 ---
 /**
  * Artykuł ze spisem treści: przyklejony spis z nagłówków H2 po lewej (aktywna sekcja podświetlona),
- * treść (.prose) po prawej. Opcjonalny slot sidebar trafia nad spis, na małym ekranie pod artykuł.
+ * treść (.prose) po prawej. Opcjonalny slot sidebar trafia pod spis, na małym ekranie pod artykuł.
  * Wspólny dla wpisów bloga, stron usług / specjalizacji (kolekcja `pages`) i case studies.
  */
 import type { MarkdownHeading } from 'astro';
@@ -28,7 +28,6 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
     hasAside && (
       <aside class:list={['article-layout__aside', { 'article-layout__aside--extended': hasSidebar }]}>
         {label && <p class="article-layout__label">{label}</p>}
-        {hasSidebar && <div class="article-layout__extra"><slot name="sidebar" /></div>}
         {hasToc && (
           <nav class="toc" aria-labelledby={id} data-toc>
             <p class="toc__title" id={id}>
@@ -43,6 +42,7 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
             </ol>
           </nav>
         )}
+        {hasSidebar && <div class="article-layout__extra"><slot name="sidebar" /></div>}
       </aside>
     )
   }
