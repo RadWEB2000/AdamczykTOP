@@ -5,6 +5,11 @@ description: '¿Schema.org aumenta las opciones de aparecer citado en AI Overvie
 date: 2026-12-08
 category: knowledge
 translationKey: schema-ai-search
+faq:
+  - q: "¿Hace falta un marcado especial para las respuestas de IA de Google?"
+    a: "Google no exige un tipo de schema específico para estas respuestas. Comprueba que se pueda acceder al contenido y que los datos coincidan con lo que ve el lector."
+  - q: "¿Cómo compruebo los datos de un producto?"
+    a: "Selecciona una variante y compara el precio, la moneda y la disponibilidad con los datos del JSON-LD. Repite la prueba cuando cambie el precio."
 tags: [IA, Datos estructurados]
 services: [schema, ai]
 topics: []

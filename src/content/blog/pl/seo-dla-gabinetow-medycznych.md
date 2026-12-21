@@ -5,6 +5,11 @@ description: 'YMYL i E-E-A-T w praktyce: profile lekarzy, treści medyczne, opin
 date: 2026-08-04
 category: knowledge
 translationKey: seo-medical
+faq:
+  - q: "Co umieścić na stronie lekarza?"
+    a: "Podaj specjalizację, doświadczenie, języki konsultacji i miejsca przyjęć. Ułatw przejście do rezerwacji wizyty u tej osoby."
+  - q: "Jak ułatwić wybór placówki?"
+    a: "Na każdej stronie lokalizacji pokaż adres, godziny otwarcia, dostępne usługi oraz specjalistów, którzy przyjmują na miejscu."
 tags: [SEO lokalne, Branża medyczna, Content marketing]
 services: [local, content, schema]
 topics: [industry:0, business:local]

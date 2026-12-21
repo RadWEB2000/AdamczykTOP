@@ -5,6 +5,11 @@ description: 'Kategorie, opinie, zdjęcia i spójność danych NAP — szybka li
 date: 2026-11-10
 category: knowledge
 translationKey: google-business-profile
+faq:
+  - q: "Jak wybrać kategorię główną wizytówki?"
+    a: "Wybierz kategorię najlepiej opisującą podstawową działalność firmy. Pozostałe usługi uwzględnij w kategoriach dodatkowych, jeśli pasują do oferty."
+  - q: "Dokąd powinien prowadzić link z wizytówki?"
+    a: "Do strony, na której klient znajdzie ofertę, godziny i kontakt do wybranego oddziału. Przy kilku lokalizacjach sprawdź każdy link osobno."
 tags: [SEO lokalne, Profil Firmy w Google]
 services: [local]
 topics: [business:local, country:pl]

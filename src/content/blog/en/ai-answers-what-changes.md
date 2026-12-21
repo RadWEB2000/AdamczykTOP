@@ -5,6 +5,11 @@ description: 'Fewer clicks on simple questions, more value in expert content. Ho
 date: 2026-11-24
 category: news
 translationKey: ai-answers
+faq:
+  - q: "Why are impressions rising while clicks fall?"
+    a: "Check which queries changed. For simple definitions, people may get their entire answer on the search results page."
+  - q: "What content should I improve first?"
+    a: "Start with pages that help people make a decision. Add a comparison, original test results or a cost calculator."
 tags: [AI, AI Overviews, Content marketing]
 services: [ai, content, schema]
 topics: []

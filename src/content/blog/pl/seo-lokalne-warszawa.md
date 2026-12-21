@@ -5,6 +5,11 @@ description: 'Dzielnice, wizytówka Google, podstrony lokalizacji i opinie. Co d
 date: 2026-11-04
 category: knowledge
 translationKey: local-seo-big-city
+faq:
+  - q: "Czy tworzyć stronę dla każdej dzielnicy Warszawy?"
+    a: "Zacznij od miejsc, dla których masz konkretną ofertę, realizacje lub informacje o dojeździe. Sama podmiana nazwy dzielnicy daje czytelnikowi niewiele."
+  - q: "Co porównać w wizytówce i na stronie?"
+    a: "Sprawdź nazwę, numer telefonu, adres i godziny otwarcia. Upewnij się, że link z wizytówki prowadzi do właściwej lokalizacji."
 tags: [SEO lokalne, Warszawa]
 services: [local, schema]
 topics: [city:Q270, country:pl, business:local]

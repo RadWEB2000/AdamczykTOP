@@ -5,6 +5,11 @@ description: 'Jak nawigacja fasetowa potrafi wygenerować miliony adresów i jak
 date: 2026-09-22
 category: knowledge
 translationKey: faceted-navigation
+faq:
+  - q: "Które filtry zasługują na własny adres w Google?"
+    a: "Wybierz kombinacje, których klienci faktycznie szukają i dla których sklep regularnie oferuje wybór produktów. Porównaj je z istniejącymi kategoriami."
+  - q: "Jak znaleźć zbędne adresy filtrów?"
+    a: "Poszukaj w logach serwera powtarzających się zestawów parametrów. Sprawdź, czy różne kolejności filtrów prowadzą do identycznej listy produktów."
 tags: [E-commerce, SEO techniczne, Indeksowanie]
 services: [technical, ecommerce]
 topics: [business:ecommerce, platform:prestashop, platform:idosell, platform:shoper]

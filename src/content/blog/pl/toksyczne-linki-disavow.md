@@ -5,6 +5,11 @@ description: 'Google w większości ignoruje spamowe linki. Kiedy disavow ma sen
 date: 2026-10-06
 category: knowledge
 translationKey: toxic-links
+faq:
+  - q: "Czy wysoki wynik toksyczności w narzędziu wystarczy do usunięcia linku?"
+    a: "Potraktuj ocenę jako wskazówkę do sprawdzenia strony. Zobacz, w jakim kontekście znalazł się tam link i jak został pozyskany."
+  - q: "Od czego zacząć przegląd linków po spadku ruchu?"
+    a: "Sprawdź raport działań ręcznych w Search Console. Następnie porównaj historię pozyskiwania linków z datami spadków i zmian w serwisie."
 tags: [Link building, Audyt SEO]
 services: [links, audit]
 topics: []

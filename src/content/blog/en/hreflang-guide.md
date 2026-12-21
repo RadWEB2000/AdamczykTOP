@@ -5,6 +5,11 @@ description: 'Language and region codes, return links, x-default and the common 
 date: 2026-09-30
 category: knowledge
 translationKey: hreflang-guide
+faq:
+  - q: "Should each page link to itself in hreflang?"
+    a: "Yes. Each version should reference itself and all equivalent translations."
+  - q: "What if a page has no translation yet?"
+    a: "Leave that language out of the set. Once the translation is live, add reciprocal references on all versions."
 tags: [International SEO, Hreflang, Technical SEO]
 services: [international, technical]
 topics: [country:es, country:us, country:pl]

@@ -5,6 +5,11 @@ description: 'Graf encji krok po kroku: Organization, logo, kontakt, sameAs i @i
 date: 2026-11-28
 category: knowledge
 translationKey: schema-organization
+faq:
+  - q: "Jakie profile podać w sameAs?"
+    a: "Wybierz adresy, które jednoznacznie identyfikują Twoją firmę, na przykład jej oficjalny profil na LinkedIn. Pomiń strony zbiorcze z listą firm."
+  - q: "Po co firmie stały identyfikator @id?"
+    a: "Dzięki niemu możesz odwoływać się do tej samej organizacji w opisach usług, produktów i artykułów w całym serwisie."
 tags: [Dane strukturalne, AI]
 services: [schema, ai]
 topics: [business:b2b, business:personal]

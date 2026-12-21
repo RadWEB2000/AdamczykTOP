@@ -5,6 +5,11 @@ description: 'Interaction to Next Paint replaced FID in Core Web Vitals. Where p
 date: 2026-10-30
 category: knowledge
 translationKey: core-web-vitals-inp
+faq:
+  - q: "Which interaction should I test first?"
+    a: "Try a common task on a phone, such as selecting a size and adding a product to the cart. Record the steps in your browser’s performance tools."
+  - q: "Why can a fast-loading page feel slow?"
+    a: "Scripts can keep the browser busy after the interface appears. A button can be visible well before it responds to a tap."
 tags: [Core Web Vitals, Technical SEO, INP]
 services: [speed, technical]
 topics: [platform:wordpress, platform:nextjs]

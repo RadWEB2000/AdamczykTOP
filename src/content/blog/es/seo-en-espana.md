@@ -5,6 +5,11 @@ description: 'Palabras clave reales, diferencias regionales, enlaces desde domin
 date: 2026-09-12
 category: knowledge
 translationKey: seo-spain
+faq:
+  - q: "¿Cómo compruebo si he traducido bien las palabras clave?"
+    a: "Compara los términos que usan los clientes en España con las categorías de las tiendas locales. Revisa qué páginas aparecen en los resultados para cada variante."
+  - q: "¿Qué información ayuda a comprar en España?"
+    a: "Muestra los precios en euros, las formas de pago, los plazos de entrega y las opciones de contacto en español."
 tags: [SEO internacional, España, Marketing de contenidos]
 services: [international, content, links]
 topics: [country:es, city:Q2807]

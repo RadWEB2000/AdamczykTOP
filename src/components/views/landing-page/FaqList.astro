@@ -10,9 +10,10 @@ interface Props {
   eyebrow: string;
   title: string;
   items: Faq[];
+  compact?: boolean;
 }
 
-const { eyebrow, title, items } = Astro.props;
+const { eyebrow, title, items, compact = false } = Astro.props;
 const ld = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -22,10 +23,10 @@ const ld = JSON.stringify({
 
 {
   items.length > 0 && (
-    <section class="faq" aria-labelledby="faq-title">
-      <div class="faq__inner container">
+    <section class:list={['faq', { 'faq--compact': compact }]} aria-labelledby="faq-title">
+      <div class:list={['faq__inner', { container: !compact }]}>
         <div class="faq__aside">
-          <SectionHeading id="faq-title" eyebrow={eyebrow} title={title} />
+          {compact ? <h2 id="faq-title">{title}</h2> : <SectionHeading id="faq-title" eyebrow={eyebrow} title={title} />}
         </div>
 
         <div class="faq__list">
@@ -40,7 +41,7 @@ const ld = JSON.stringify({
           ))}
         </div>
       </div>
-      <script type="application/ld+json" set:html={ld} />
+      <script type="application/ld+json" set:html={ld.replaceAll('<', '\\u003c')} />
     </section>
   )
 }
@@ -60,6 +61,19 @@ const ld = JSON.stringify({
   .faq__aside {
     position: sticky;
     top: 12rem;
+  }
+
+  .faq--compact {
+    padding-block: 0;
+
+    .faq__inner { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
+    .faq__aside { position: static; }
+    h2 {
+      color: var(--color-midnight-1100);
+      font: 600 clamp(2.8rem, 2rem + 1.4vw, 4rem)/1.1 var(--font-display);
+      letter-spacing: -.03em;
+    }
+    summary { font-size: 1.8rem; padding-block: 2rem; }
   }
 
   .faq__list {

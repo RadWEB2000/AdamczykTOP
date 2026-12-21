@@ -43,6 +43,16 @@ Google oficjalnie podkreśla, że do funkcji AI w wyszukiwarce nie potrzeba spec
 3. **Wdrożenie w szablonach.** Dane generowane są automatycznie z CMS-a albo sklepu: nowy produkt czy wpis dostaje poprawne znaczniki bez ręcznej pracy.
 4. **Walidacja i monitoring.** Testuję w Rich Results Test i walidatorze schema.org, a po wdrożeniu śledzę raporty „Ulepszenia” w Google Search Console i reaguję na nowe ostrzeżenia.
 
+<aside class="article-cta dark">
+
+**Masz już dane strukturalne na stronie?**
+
+Podeślij adres przykładowej oferty i opisz, co chcesz poprawić. Ustalimy, które szablony warto sprawdzić w pierwszej kolejności.
+
+[Porozmawiajmy o wdrożeniu](/kontakt)
+
+</aside>
+
 ## Najczęstsze typy schema, które wdrażam
 
 - **Organization / LocalBusiness** — nazwa, logo, dane kontaktowe, adres, godziny, obszar działania, profile `sameAs`. Podstawa [SEO lokalnego](/uslugi/pozycjonowanie/lokalne).

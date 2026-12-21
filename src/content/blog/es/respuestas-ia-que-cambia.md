@@ -5,6 +5,11 @@ description: 'Menos clics en preguntas simples, más valor en contenido experto.
 date: 2026-11-24
 category: news
 translationKey: ai-answers
+faq:
+  - q: "¿Por qué suben las impresiones y bajan los clics?"
+    a: "Revisa qué consultas han cambiado. En las búsquedas de definiciones sencillas, el usuario puede encontrar la respuesta completa en el buscador."
+  - q: "¿Qué contenidos conviene mejorar primero?"
+    a: "Empieza por las páginas que ayudan a tomar una decisión. Añade comparativas, pruebas propias o una calculadora de costes."
 tags: [IA, AI Overviews, Marketing de contenidos]
 services: [ai, content, schema]
 topics: []

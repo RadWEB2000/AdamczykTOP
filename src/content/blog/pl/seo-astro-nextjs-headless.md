@@ -5,6 +5,11 @@ description: 'Renderowanie, meta tagi, mapy witryny, przekierowania, hreflang i 
 date: 2026-11-12
 category: knowledge
 translationKey: seo-headless
+faq:
+  - q: "Jak sprawdzić, co zwraca serwer przed uruchomieniem JavaScriptu?"
+    a: "Otwórz źródło dokumentu i wyszukaj fragment treści, tytuł oraz adres kanoniczny. Porównaj je z tym, co widzisz po załadowaniu aplikacji."
+  - q: "Co przetestować po zmianie adresu w CMS-ie?"
+    a: "Wejdź na stary adres, sprawdź przekierowanie i porównaj nowy adres z linkami wewnętrznymi, mapą witryny i znacznikiem canonical."
 tags: [SEO techniczne, Astro, Core Web Vitals]
 services: [technical, speed, schema]
 topics: [platform:astro, platform:nextjs, platform:strapi, platform:sanity, platform:payload, business:b2b]

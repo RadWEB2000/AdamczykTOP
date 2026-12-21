@@ -5,6 +5,11 @@ description: 'Skala konkurencji, stany zamiast jednego rynku, rola opinii i Goog
 date: 2026-08-26
 category: knowledge
 translationKey: seo-usa
+faq:
+  - q: "Jak wybrać pierwszy region w USA?"
+    a: "Porównaj popyt, lokalną konkurencję i możliwości obsługi klientów w kilku miastach. Zacznij tam, gdzie możesz sprawnie realizować zamówienia."
+  - q: "Co zmienić w angielskiej wersji oferty?"
+    a: "Sprawdź amerykańską pisownię, jednostki, walutę i zapis dat. Wyjaśnij zasady dostawy i zwrotów dla klientów w USA."
 tags: [SEO międzynarodowe, USA, SEO lokalne]
 services: [international, local, content]
 topics: [country:us, city:Q61]

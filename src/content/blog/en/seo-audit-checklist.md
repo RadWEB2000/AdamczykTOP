@@ -5,6 +5,11 @@ description: 'Indexing, structure, content and links — the order I review a si
 date: 2026-12-02
 category: knowledge
 translationKey: seo-audit-checklist
+faq:
+  - q: "What should I prepare for an SEO audit?"
+    a: "List your main products or services, export your Search Console data and note the dates of recent site changes."
+  - q: "Which issues should I fix first?"
+    a: "Check that search engines can reach the pages that generate leads or sales. Rank the remaining fixes by likely impact and the work involved."
 tags: [SEO audit, Technical SEO, Core Web Vitals]
 services: [audit, technical, speed]
 topics: []

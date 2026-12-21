@@ -5,6 +5,11 @@ description: 'Interaction to Next Paint zastąpił FID w Core Web Vitals. Skąd 
 date: 2026-10-30
 category: knowledge
 translationKey: core-web-vitals-inp
+faq:
+  - q: "Którą interakcję sprawdzić najpierw?"
+    a: "Powtórz na telefonie typowe zadanie klienta, na przykład wybór rozmiaru i dodanie produktu do koszyka. Nagraj przebieg w narzędziach deweloperskich."
+  - q: "Dlaczego szybkie ładowanie strony nie wystarcza?"
+    a: "Po załadowaniu strony skrypty mogą nadal zajmować przeglądarkę. Użytkownik widzi już przycisk, ale musi czekać na reakcję po kliknięciu."
 tags: [Core Web Vitals, SEO techniczne, INP]
 services: [speed, technical]
 topics: [platform:wordpress, platform:nextjs]

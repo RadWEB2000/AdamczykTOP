@@ -5,6 +5,11 @@ description: 'Słowa kluczowe, które Hiszpanie naprawdę wpisują, regionalne r
 date: 2026-09-12
 category: knowledge
 translationKey: seo-spain
+faq:
+  - q: "Jak zweryfikować tłumaczenie słów kluczowych?"
+    a: "Porównaj określenia używane przez hiszpańskich klientów z nazwami kategorii w lokalnych sklepach. Sprawdź, jakie strony pojawiają się dla każdego wariantu."
+  - q: "Co ułatwia zakupy klientom w Hiszpanii?"
+    a: "Pokaż ceny w euro, dostępne metody płatności, terminy dostawy i sposób kontaktu po hiszpańsku."
 tags: [SEO międzynarodowe, Hiszpania, Content marketing]
 services: [international, content, links]
 topics: [country:es, city:Q2807]

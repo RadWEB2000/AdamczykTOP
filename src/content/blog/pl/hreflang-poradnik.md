@@ -5,6 +5,11 @@ description: 'Kody języków i krajów, wzajemne odwołania, x-default i najczę
 date: 2026-09-30
 category: knowledge
 translationKey: hreflang-guide
+faq:
+  - q: "Czy każda wersja powinna wskazywać też na siebie?"
+    a: "Tak. Każda strona w zestawie powinna wskazywać na siebie i na wszystkie odpowiadające jej wersje językowe."
+  - q: "Co zrobić, gdy wpis nie ma tłumaczenia?"
+    a: "Pomiń brakującą wersję w zestawie. Gdy opublikujesz tłumaczenie, dodaj wzajemne odwołania na wszystkich powiązanych stronach."
 tags: [SEO międzynarodowe, Hreflang, SEO techniczne]
 services: [international, technical]
 topics: [country:es, country:us, country:pl]

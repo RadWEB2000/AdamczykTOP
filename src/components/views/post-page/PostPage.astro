@@ -16,6 +16,12 @@ import SectionHeading from '@common/headings/SectionHeading.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import Article from '@common/article/Article.astro';
 import PostTags from '@cards/PostTags.astro';
+import FaqList from '@views/landing-page/FaqList.astro';
+import { landing } from '@static/pages/landing';
+import { aboutPage, profile } from '@static/pages/about';
+import { navigation } from '@static/navigation';
+import portrait from '@img/me/suit-03.webp';
+import PostActions from './PostActions.astro';
 
 interface Props {
   locale: Locale;
@@ -28,6 +34,14 @@ const nav = blogNav(locale);
 const { Content, headings } = await render(entry);
 const card = postCard(locale, entry);
 const { data } = entry;
+const url = new URL(card.href, Astro.site).href;
+const faqTitle = landing[locale].sections.faq;
+const toc = data.faq.length ? [...headings, { depth: 2, slug: 'faq-title', text: faqTitle }] : headings;
+const owner = `${profile.givenName} ${profile.familyName}`;
+const author = data.author ?? owner;
+const isOwner = author === owner;
+const about = navigation[locale].items.find((item) => item.id === 'about');
+const bio = data.authorBio ?? (isOwner ? aboutPage[locale].intro : undefined);
 
 /* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
@@ -44,9 +58,9 @@ const ld = JSON.stringify({
   description: data.description,
   datePublished: data.date.toISOString(),
   dateModified: (data.updated ?? data.date).toISOString(),
-  author: { '@type': 'Person', name: data.author },
+  author: { '@type': 'Person', name: author, url: isOwner && about ? new URL(about.href, Astro.site) : undefined },
   inLanguage: locale,
-  mainEntityOfPage: new URL(card.href, Astro.site).href,
+  mainEntityOfPage: url,
 });
 ---
 
@@ -71,10 +85,10 @@ const ld = JSON.stringify({
       }
       <span aria-hidden="true">·</span>
       <span>{t.readingTime.replace('{n}', String(readingMinutes(entry.body)))}</span>
-      <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
     </div>
     <h1 class="article__title">{data.title}</h1>
     <p class="article__lede">{data.description}</p>
+    <PostActions {locale} {url} title={data.title} />
     {
       data.cover && (
         <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />
@@ -83,11 +97,25 @@ const ld = JSON.stringify({
   </header>
 
   <div class="article__layout container">
-    <Article headings={headings} tocLabel={t.toc}>
+    <Article headings={toc} tocLabel={t.toc}>
       <Content />
+      <footer slot="after" class="article__end">
+        <FaqList compact eyebrow="FAQ" title={faqTitle} items={data.faq} />
+        <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
+        <div class="author">
+          {isOwner && <Image src={portrait} widths={[112, 224]} sizes="112px" alt="" loading="lazy" />}
+          <div>
+            <p class="author__name">
+              {isOwner && about ? <a href={about.href} rel="author">{author} <span aria-hidden="true">↗</span></a> : author}
+              {isOwner && <span>{aboutPage[locale].role}</span>}
+            </p>
+            {bio && <p>{bio}</p>}
+          </div>
+        </div>
+      </footer>
     </Article>
   </div>
-  <script type="application/ld+json" set:html={ld} />
+  <script type="application/ld+json" set:html={ld.replaceAll('<', '\\u003c')} />
 </article>
 
 {
@@ -142,6 +170,7 @@ const ld = JSON.stringify({
 
   .article__head {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: 2.4rem;
     padding-block: clamp(4.8rem, 8vh, 8rem) clamp(4.8rem, 6vw, 8rem);
@@ -163,16 +192,63 @@ const ld = JSON.stringify({
     }
   }
 
-  @media (min-width: 900px) {
-    .article__meta :global(.post-tags) {
-      margin-inline-start: 1rem;
-      padding-inline-start: 1.8rem;
-      border-inline-start: 1px solid var(--color-paper-700);
+  .article__end {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3.2rem;
+    margin-block-start: clamp(5.6rem, 6vw, 9.6rem);
+  }
+
+  .author {
+    display: flex;
+    gap: 2.4rem;
+    align-items: center;
+    padding: clamp(2rem, 3vw, 3.2rem);
+    border-radius: 2rem;
+    background: var(--color-paper-100);
+    border: 1px solid var(--color-paper-500);
+    color: var(--color-midnight-800);
+    font-size: 1.5rem;
+    line-height: 1.6;
+
+    img {
+      flex: none;
+      inline-size: 11.2rem;
+      block-size: 11.2rem;
+      object-fit: cover;
+      object-position: center top;
+      background: var(--color-lavender-200);
+      border-radius: 50%;
+    }
+  }
+
+  .author__name {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .4rem 1.6rem;
+    margin-block-end: .8rem;
+    color: var(--color-midnight-1100);
+    font: 650 2.2rem/1.2 var(--font-display);
+    letter-spacing: -.02em;
+
+    a:hover, span { color: var(--color-electric-700); }
+    > span { font: 600 1.4rem/1.4 var(--font-heading); letter-spacing: 0; }
+  }
+
+  @media (max-width: 560px) {
+    .author {
+      align-items: start;
+      flex-direction: column;
+      gap: 1.6rem;
+
+      img { inline-size: 8rem; block-size: 8rem; }
     }
   }
 
   .article__title {
     max-inline-size: 22ch;
+    overflow-wrap: anywhere;
     color: var(--color-midnight-1100);
     font-family: var(--font-display);
     font-size: clamp(4rem, 1.8rem + 4.4vw, 8.8rem);

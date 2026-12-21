@@ -5,6 +5,11 @@ description: 'Jak wybrać wpisy do aktualizacji, co w nich zmienić i kiedy lepi
 date: 2026-07-02
 category: knowledge
 translationKey: content-refresh
+faq:
+  - q: "Który wpis warto odświeżyć najpierw?"
+    a: "Poszukaj artykułu, który nadal często pojawia się w wynikach, ale traci kliknięcia. Porównaj te same miesiące rok do roku, żeby uwzględnić sezonowość."
+  - q: "Kiedy połączyć dwa artykuły?"
+    a: "Gdy oba odpowiadają na to samo pytanie i konkurują o te same zapytania. Zachowaj przydatne fragmenty obu tekstów pod jednym adresem i przekieruj drugi."
 tags: [Content marketing, AI]
 services: [content, ai]
 topics: []

@@ -5,6 +5,11 @@ description: 'Códigos de idioma y país, enlaces recíprocos, x-default y los e
 date: 2026-09-30
 category: knowledge
 translationKey: hreflang-guide
+faq:
+  - q: "¿Cada versión debe incluir su propia URL en hreflang?"
+    a: "Sí. Cada página debe hacer referencia a sí misma y a todas sus traducciones equivalentes."
+  - q: "¿Qué hago si falta una traducción?"
+    a: "Omite ese idioma hasta que publiques la traducción. Después añade las referencias recíprocas en todas las versiones."
 tags: [SEO internacional, Hreflang, SEO técnico]
 services: [international, technical]
 topics: [country:es, country:us, country:pl]

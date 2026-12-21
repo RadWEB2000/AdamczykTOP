@@ -43,8 +43,9 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
       </aside>
     )
   }
-  <div class="article-layout__body prose">
-    <slot />
+  <div class="article-layout__body">
+    <div class="prose"><slot /></div>
+    <slot name="after" />
   </div>
 </div>
 
@@ -160,6 +161,7 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
 
   .article-layout__body {
     min-inline-size: 0;
+    max-inline-size: 76rem;
 
     :global(h2) {
       scroll-margin-top: 10rem;

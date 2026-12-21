@@ -5,6 +5,11 @@ description: 'Jak wdrożyć Product i Offer, żeby Google pokazywał cenę i dos
 date: 2026-11-18
 category: knowledge
 translationKey: schema-product
+faq:
+  - q: "Dlaczego cena w kodzie różni się od ceny na stronie?"
+    a: "Sprawdź wybrany wariant, walutę i daty promocji. Zobacz też, czy pamięć podręczna nie przechowuje starszej wersji danych."
+  - q: "Co sprawdzić po zmianie dostępności produktu?"
+    a: "Porównaj stan widoczny na karcie produktu z informacją w Offer oraz w pliku produktowym. Sprawdź każdy wariant osobno."
 tags: [E-commerce, Dane strukturalne]
 services: [schema, ecommerce]
 topics: [business:ecommerce, platform:woocommerce, platform:shopify, platform:prestashop]

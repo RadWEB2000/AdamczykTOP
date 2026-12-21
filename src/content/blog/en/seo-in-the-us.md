@@ -5,6 +5,11 @@ description: 'The scale of competition, states instead of one market, the weight
 date: 2026-08-26
 category: knowledge
 translationKey: seo-usa
+faq:
+  - q: "Which US region should I start with?"
+    a: "Compare demand, competition and your ability to serve customers in each location. Start where you can reliably deliver."
+  - q: "What should I localize beyond spelling?"
+    a: "Review units, prices, dates and contact details. Explain US shipping and return options before checkout."
 tags: [International SEO, USA, Local SEO]
 services: [international, local, content]
 topics: [country:us, city:Q61]

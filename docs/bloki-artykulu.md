@@ -1,0 +1,94 @@
+# Bloki w treści artykułu
+
+Pełny przykład znajdziesz we [wpisie o audycie SEO](../src/content/blog/pl/audyt-seo-checklista.md). Bloki działają też w Markdownie [usług](../src/content/pages/pl/uslugi/seo-techniczne/dane-strukturalne.md) i [case studies](../src/content/case-studies/pl/p-002.md).
+
+Zostaw pustą linię między znacznikami HTML a tekstem w Markdownie. Ścieżki do zdjęć są względne wobec pliku artykułu, a adresy stron wskazują właściwą wersję językową.
+
+## FAQ, tagi i autor wpisu
+
+Pytania i tagi wpisz na początku pliku, między liniami `---`, obok tytułu i daty.
+
+```yaml
+faq:
+  - q: "Od czego zacząć audyt?"
+    a: "Wybierz strony, które przynoszą najwięcej zapytań lub zamówień."
+tags: [Audyt SEO, SEO techniczne]
+```
+
+Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi oraz bio pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie. Domyślne bio i zdjęcie pochodzą ze strony „O mnie”. Dla autora gościnnego podaj `author` i `authorBio`.
+
+W nagłówku wpisu udostępnianie i narzędzia AI korzystają z publicznego adresu kanonicznego. Przy sprawdzaniu szkicu lokalnie wybierz „Kopiuj polecenie z artykułem”, żeby przekazać również tekst.
+
+## Cytat i tabela
+
+```md
+> Krótki cytat z publikacji.
+>
+> <cite>Autor, tytuł publikacji</cite>
+
+| Problem | Pierwszy krok |
+| --- | --- |
+| Błąd 404 | Sprawdź adres w menu. |
+| Wolna interakcja | Zmierz INP. |
+```
+
+## Wyróżniony link PMA
+
+Wpleć fragment frazy w opis tego, co czytelnik znajdzie po kliknięciu.
+
+```md
+<aside class="pma">
+
+Zobacz, [jak ograniczyć indeksowanie filtrów](/blog/crawl-budget-duze-sklepy) w sklepie.
+
+</aside>
+```
+
+## Komentarz specjalisty lub właściciela
+
+Zdjęcie można pominąć. Podpis i stanowisko są niezależne od autora wpisu.
+
+```md
+<aside class="expert">
+
+Przy audycie sklepu sprawdzam na telefonie całą drogę od kategorii do koszyka.
+
+<footer>
+
+![](../../../assets/images/me/suit-03.webp) <span><strong>Radosław Adamczyk</strong>Konsultant SEO</span>
+
+</footer>
+</aside>
+```
+
+## Wezwanie do działania
+
+Użyj klasy `article-cta` dla niebieskiego tła albo `article-cta dark` dla granatowego. Etykieta w `<small>` jest opcjonalna. Wyróżnij tytuł pogrubieniem i dodaj jeden link w osobnym akapicie.
+
+```md
+<aside class="article-cta dark">
+
+<small>Audyt SEO</small>
+
+**Co poprawić w sklepie?**
+
+Sprawdzę, gdzie klienci napotykają przeszkody podczas zakupów.
+
+[Zobacz zakres audytu](/uslugi/audyt/seo)
+
+</aside>
+```
+
+## Źródła
+
+Każdy element listy to jeden link. Umieść blok za tekstem wpisu, a FAQ pojawi się pod nim.
+
+```md
+<aside class="sources">
+
+**Źródła**
+
+1. [web.dev · Wskaźniki Web Vitals](https://web.dev/articles/vitals?hl=pl)
+
+</aside>
+```

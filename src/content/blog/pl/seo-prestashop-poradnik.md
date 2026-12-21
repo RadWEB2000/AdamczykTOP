@@ -5,6 +5,11 @@ description: 'Jak skonfigurować PrestaShop pod wyszukiwarki: przyjazne URL, kan
 date: 2026-07-14
 category: knowledge
 translationKey: seo-prestashop
+faq:
+  - q: "Czy warto usuwać identyfikatory z adresów produktów?"
+    a: "Najpierw sprawdź, czy produkty mają unikalne nazwy i czy potrafisz przekierować stare adresy. Przy działającym sklepie uwzględnij koszt migracji."
+  - q: "Jak znaleźć moduł spowalniający sklep?"
+    a: "Na kopii testowej wyłączaj po jednym module i powtarzaj pomiary dla tych samych kart produktów i kategorii."
 tags: [E-commerce, PrestaShop, SEO techniczne]
 services: [ecommerce, technical, speed]
 topics: [platform:prestashop, business:ecommerce]

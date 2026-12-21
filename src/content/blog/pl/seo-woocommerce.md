@@ -5,6 +5,11 @@ description: 'Struktura kategorii, adresy produktów, duplikaty z tagów, warian
 date: 2026-08-12
 category: knowledge
 translationKey: seo-woocommerce
+faq:
+  - q: "Czy indeksować wszystkie tagi produktów?"
+    a: "Przejrzyj, które tagi pomagają znaleźć produkty inaczej niż kategorie. Oceń szczególnie te, które powielają istniejące listy."
+  - q: "Czy każdy kolor produktu potrzebuje osobnej strony?"
+    a: "Zwykle wystarczy wybór wariantu na karcie produktu. Osobną stronę rozważ, gdy klienci szukają konkretnego koloru i masz dla nich odrębną ofertę."
 tags: [E-commerce, WooCommerce, WordPress]
 services: [ecommerce, technical, speed]
 topics: [platform:woocommerce, platform:wordpress, business:ecommerce]

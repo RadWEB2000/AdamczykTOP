@@ -5,6 +5,11 @@ description: 'Startuje nowa wersja strony: case studies z filtrami, kalkulatory 
 date: 2026-12-10
 category: updates
 translationKey: new-website
+faq:
+  - q: "Jak znaleźć projekty podobne do mojego?"
+    a: "W case studies wybierz branżę i rynek. Możesz też zawęzić listę do konkretnych działań, na przykład SEO technicznego."
+  - q: "Który kalkulator wybrać?"
+    a: "Kalkulator SEO pomaga oszacować miesięczny budżet. Jeśli planujesz publikację artykułów sponsorowanych, skorzystaj z kalkulatora link buildingu."
 tags: [Adamczyk.TOP, Astro, Wielojęzyczność]
 services: []
 topics: [platform:astro]

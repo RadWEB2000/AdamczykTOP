@@ -5,6 +5,11 @@ description: 'Indexación, estructura, contenidos y enlaces: el orden en que rev
 date: 2026-12-02
 category: knowledge
 translationKey: seo-audit-checklist
+faq:
+  - q: "¿Qué preparo para una auditoría SEO?"
+    a: "Haz una lista de tus productos o servicios principales, reúne los datos de Search Console y anota las fechas de los últimos cambios en la web."
+  - q: "¿Qué problemas soluciono primero?"
+    a: "Comprueba que los buscadores puedan acceder a las páginas que generan consultas o ventas. Ordena el resto de las mejoras por impacto y esfuerzo."
 tags: [Auditoría SEO, SEO técnico, Core Web Vitals]
 services: [audit, technical, speed]
 topics: []

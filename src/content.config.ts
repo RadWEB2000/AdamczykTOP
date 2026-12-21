@@ -2,6 +2,8 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
+const faq = z.array(z.object({ q: z.string().trim().min(1), a: z.string().trim().min(1) }));
+
 /**
  * Opisy case studies (Markdown), osobno dla każdego języka:
  *   src/content/case-studies/<język>/<slug>.md   (slug = projekt z @static/case-studies)
@@ -34,7 +36,10 @@ const blog = defineCollection({
       tags: z.array(z.string().trim().min(1)).default([]).transform((tags) => [...new Set(tags)]),
       translationKey: z.string(),
       cover: image().optional(),
-      author: z.string().default('Adamczyk.TOP'),
+      /** Bez nadpisania korzystamy z profilu właściciela strony. */
+      author: z.string().trim().min(1).optional(),
+      authorBio: z.string().optional(),
+      faq: faq.default([]),
       draft: z.boolean().default(false),
       /** Usługi, których dotyczy wpis (klucze działań: audit, technical, speed, schema, migration, content, links, local, international, ecommerce, ai). */
       services: z.array(z.string()).default([]),
@@ -56,7 +61,7 @@ const pages = defineCollection({
     /** Opis do meta description. */
     description: z.string().optional(),
     /** FAQ strony – zastępuje szablonowe. */
-    faq: z.array(z.object({ q: z.string(), a: z.string() })).optional(),
+    faq: faq.optional(),
   }),
 });
 

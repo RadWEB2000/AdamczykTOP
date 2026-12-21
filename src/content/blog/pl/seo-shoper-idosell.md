@@ -5,6 +5,11 @@ description: 'Ograniczenia i możliwości polskich platform sklepowych: adresy, 
 date: 2026-07-28
 category: knowledge
 translationKey: seo-shoper-idosell
+faq:
+  - q: "Co mogę poprawić bez edycji szablonu?"
+    a: "Zacznij od nazw kategorii, tytułów, opisów, zdjęć i linków między poradnikami a produktami."
+  - q: "Kiedy rozważyć zmianę platformy?"
+    a: "Najpierw nazwij konkretne ograniczenie i sprawdź, ilu produktów dotyczy. Porównaj koszt jego obejścia z kosztem migracji i obsługi nowego sklepu."
 tags: [E-commerce, Shoper, IdoSell]
 services: [ecommerce, technical, content]
 topics: [platform:shoper, platform:idosell, business:ecommerce, country:pl]

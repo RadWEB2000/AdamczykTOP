@@ -5,6 +5,11 @@ description: 'Does schema.org raise your chances of being cited in AI Overviews 
 date: 2026-12-08
 category: knowledge
 translationKey: schema-ai-search
+faq:
+  - q: "Do I need special markup for Google’s AI answers?"
+    a: "Google requires no special schema type for AI answers. Start by checking that the page is accessible and that its markup matches what readers see."
+  - q: "How can I check product data?"
+    a: "Select a product variant and compare its price, currency and availability with the JSON-LD. Repeat after a price change."
 tags: [AI, Structured data]
 services: [schema, ai]
 topics: []

@@ -5,6 +5,11 @@ description: 'Zmiana domeny, platformy albo struktury adresów. Co przygotować 
 date: 2026-10-14
 category: knowledge
 translationKey: site-migration
+faq:
+  - q: "Skąd wziąć listę adresów przed migracją?"
+    a: "Połącz mapę witryny z listą stron z Search Console, analityki i skanowania serwisu. Uwzględnij też starsze adresy, do których prowadzą linki z innych stron."
+  - q: "Co przetestować tuż po starcie?"
+    a: "Przejdź ze starych adresów najważniejszych ofert na nowe. Sprawdź, gdzie kończą się przekierowania i czy docelowe strony są dostępne dla robotów."
 tags: [Migracja strony, SEO techniczne, Indeksowanie]
 services: [migration, technical]
 topics: [platform:wordpress, platform:shopify, platform:astro]

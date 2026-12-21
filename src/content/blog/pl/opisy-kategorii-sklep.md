@@ -5,6 +5,11 @@ description: 'Opis kategorii, który pomaga w SEO i nie przeszkadza w zakupach. 
 date: 2026-06-24
 category: knowledge
 translationKey: category-descriptions
+faq:
+  - q: "Ile znaków powinien mieć opis kategorii?"
+    a: "Długość zależy od tego, co klient musi wiedzieć przed zakupem. Zacznij od dwóch lub trzech pytań o różnice między produktami."
+  - q: "Gdzie umieścić dłuższy poradnik zakupowy?"
+    a: "Nad listą produktów zostaw krótki wstęp. Szczegóły wyboru modelu i porównania możesz przenieść pod listę lub do osobnego poradnika."
 tags: [E-commerce, Content marketing]
 services: [content, ecommerce]
 topics: [business:ecommerce, platform:shopify, platform:woocommerce]

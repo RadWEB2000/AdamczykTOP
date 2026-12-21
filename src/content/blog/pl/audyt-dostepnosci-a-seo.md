@@ -5,6 +5,11 @@ description: 'Europejski Akt o Dostępności, WCAG 2.2 i SEO. Które poprawki do
 date: 2026-06-08
 category: news
 translationKey: accessibility-seo
+faq:
+  - q: "Jak samodzielnie sprawdzić dostępność menu?"
+    a: "Odłóż mysz i spróbuj przejść klawiszem Tab od logo do formularza kontaktowego. Sprawdź, czy przez cały czas widzisz, który element jest aktywny."
+  - q: "Co sprawdzić w nagłówkach artykułu?"
+    a: "Przeczytaj same nagłówki po kolei. Powinny opisywać zawartość sekcji i pokazywać, które tematy są częścią większego zagadnienia."
 tags: [Audyt SEO, Dostępność, SEO techniczne]
 services: [audit, technical]
 topics: [business:ecommerce]

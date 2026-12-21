@@ -5,6 +5,11 @@ description: 'GPTBot, Google-Extended, ClaudeBot, PerplexityBot. Jak decydować,
 date: 2026-12-04
 category: news
 translationKey: ai-crawlers
+faq:
+  - q: "Czy llms.txt zastępuje robots.txt?"
+    a: "Pliki mają różne zadania. W robots.txt opisujesz zasady dostępu dla robotów, a w llms.txt możesz wskazać wybrane materiały do przeczytania."
+  - q: "Jak sprawdzić, które roboty odwiedzają witrynę?"
+    a: "Przejrzyj logi serwera. Porównaj nazwy robotów, odwiedzane adresy i częstotliwość żądań z informacjami od dostawców."
 tags: [AI, Indeksowanie, SEO techniczne]
 services: [ai, technical]
 topics: []
