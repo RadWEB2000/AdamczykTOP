@@ -30,7 +30,6 @@ export interface BlogContent {
     toc: string;
     authorBio: string;
     related: string;
-    back: string;
     numberLocale: string;
 }
 
@@ -57,7 +56,6 @@ const pl: BlogContent = {
     toc: 'Spis treści',
     authorBio: 'Łączę SEO z programowaniem. Dla firm z Polski, Hiszpanii i USA analizuję ruch z wyszukiwarek, planuję treści i sam wdrażam poprawki w kodzie.',
     related: 'Czytaj dalej',
-    back: 'Wszystkie wpisy',
     numberLocale: 'pl-PL',
 };
 
@@ -84,7 +82,6 @@ const en: BlogContent = {
     toc: 'Contents',
     authorBio: 'I combine SEO and web development. I analyse search traffic, plan content and implement technical fixes for businesses in the US, Spain and Poland.',
     related: 'Keep reading',
-    back: 'All posts',
     numberLocale: 'en-US',
 };
 
@@ -111,7 +108,6 @@ const es: BlogContent = {
     toc: 'Índice',
     authorBio: 'Combino SEO y programación. Analizo el tráfico orgánico, planifico contenidos e implemento mejoras en el código para empresas de España, Polonia y EE. UU.',
     related: 'Sigue leyendo',
-    back: 'Todas las entradas',
     numberLocale: 'es-ES',
 };
 

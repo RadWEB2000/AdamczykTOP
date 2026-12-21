@@ -75,7 +75,6 @@ const ld = JSON.stringify({
 
 <article class="article">
   <header class="article__head container">
-    <ArrowLink class="article__back" href={nav.href} label={t.back} />
     <div class="article__meta">
       <a href={card.categoryHref}>{card.categoryLabel}</a>
       <span aria-hidden="true">·</span>
@@ -148,9 +147,7 @@ const ld = JSON.stringify({
   related.length > 0 && (
     <section class="more" aria-labelledby="more-title">
       <div class="container">
-        <SectionHeading id="more-title" eyebrow={nav.label} title={t.related}>
-          <ArrowLink slot="action" href={nav.href} label={t.back} />
-        </SectionHeading>
+        <SectionHeading id="more-title" eyebrow={nav.label} title={t.related} />
         <ul class="more__grid">
           {related.map((post) => (
             <li>
@@ -207,7 +204,6 @@ const ld = JSON.stringify({
     flex-wrap: wrap;
     align-items: center;
     gap: 1.2rem .8rem;
-    margin-block-start: 1.6rem;
     color: var(--color-paper-1200);
     font-size: 1.5rem;
 
