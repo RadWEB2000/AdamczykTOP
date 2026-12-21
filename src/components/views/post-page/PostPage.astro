@@ -41,7 +41,7 @@ const owner = `${profile.givenName} ${profile.familyName}`;
 const author = data.author ?? owner;
 const isOwner = author === owner;
 const about = navigation[locale].items.find((item) => item.id === 'about');
-const bio = data.authorBio ?? (isOwner ? aboutPage[locale].intro : undefined);
+const bio = data.authorBio ?? (isOwner ? t.authorBio : undefined);
 
 /* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
@@ -102,15 +102,28 @@ const ld = JSON.stringify({
       <footer slot="after" class="article__end">
         <FaqList compact eyebrow="FAQ" title={faqTitle} items={data.faq} />
         <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
-        <div class="author">
-          {isOwner && <Image src={portrait} widths={[112, 224]} sizes="112px" alt="" loading="lazy" />}
-          <div>
-            <p class="author__name">
-              {isOwner && about ? <a href={about.href} rel="author">{author} <span aria-hidden="true">↗</span></a> : author}
-              {isOwner && <span>{aboutPage[locale].role}</span>}
-            </p>
-            {bio && <p>{bio}</p>}
+        <div class:list={['author', { 'author--owner': isOwner }]}>
+          {isOwner && (
+            <div class="author__portrait">
+              <svg viewBox="0 0 32 26" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 26 15 0h8L8 26z" fill="var(--color-lavender-400)" />
+                <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
+                <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
+              </svg>
+              <Image src={portrait} widths={[100, 220, 440]} sizes="(max-width: 600px) 88px, 210px" alt="" loading="lazy" />
+            </div>
+          )}
+          <div class="author__identity">
+            <p class="author__name">{author}</p>
+            {isOwner && <p class="author__role">{aboutPage[locale].role}</p>}
           </div>
+          {bio && <p class="author__bio">{bio}</p>}
+          {isOwner && (
+            <div class="author__links">
+              {about && <ArrowLink href={about.href} label={about.label} rel="author" />}
+              <ArrowLink href={profile.linkedin} label="LinkedIn" external />
+            </div>
+          )}
         </div>
       </footer>
     </Article>
@@ -196,54 +209,90 @@ const ld = JSON.stringify({
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 3.2rem;
-    margin-block-start: clamp(5.6rem, 6vw, 9.6rem);
+    margin-block-start: var(--article-section-gap);
   }
 
   .author {
-    display: flex;
-    gap: 2.4rem;
-    align-items: center;
-    padding: clamp(2rem, 3vw, 3.2rem);
+    --pad: clamp(2rem, 3vw, 3.2rem);
+    display: grid;
+    align-content: center;
+    gap: 1.2rem var(--pad);
+    padding: var(--pad);
+    overflow: clip;
     border-radius: 2rem;
-    background: var(--color-paper-100);
-    border: 1px solid var(--color-paper-500);
+    background: var(--color-lavender-200);
     color: var(--color-midnight-800);
+    overflow-wrap: anywhere;
     font-size: 1.5rem;
     line-height: 1.6;
+  }
+
+  .author--owner {
+    grid-template-columns: 28% minmax(0, 1fr);
+    padding-inline-start: 0;
+  }
+
+  .author__portrait {
+    position: relative;
+    grid-row: 1 / span 3;
+    margin-block: calc(-1 * var(--pad));
+    min-block-size: 20rem;
+
+    svg,
+    img {
+      position: absolute;
+      inset: auto auto 0 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
 
     img {
-      flex: none;
-      inline-size: 11.2rem;
-      block-size: 11.2rem;
-      object-fit: cover;
-      object-position: center top;
-      background: var(--color-lavender-200);
-      border-radius: 50%;
+      block-size: 94%;
+      object-fit: contain;
+      object-position: center bottom;
+      filter: drop-shadow(0 .8rem 1rem #12152720);
     }
   }
 
   .author__name {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: .4rem 1.6rem;
-    margin-block-end: .8rem;
     color: var(--color-midnight-1100);
-    font: 650 2.2rem/1.2 var(--font-display);
-    letter-spacing: -.02em;
-
-    a:hover, span { color: var(--color-electric-700); }
-    > span { font: 600 1.4rem/1.4 var(--font-heading); letter-spacing: 0; }
+    font: 650 clamp(2.2rem, 1.6rem + 1vw, 2.8rem)/1.12 var(--font-display);
+    letter-spacing: -.035em;
   }
 
-  @media (max-width: 560px) {
-    .author {
-      align-items: start;
-      flex-direction: column;
-      gap: 1.6rem;
+  .author__role {
+    margin-block-start: .5rem;
+    color: var(--color-electric-800);
+    font: 600 1.4rem/1.4 var(--font-heading);
+  }
 
-      img { inline-size: 8rem; block-size: 8rem; }
+  .author__bio { text-wrap: pretty; }
+
+  .author__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .8rem 2.4rem;
+    color: var(--color-midnight-1100);
+
+    :global(a:is(:hover, :focus-visible)) { color: var(--color-electric-800); }
+  }
+
+  @media (max-width: 600px) {
+    .author--owner {
+      grid-template-columns: min(25%, 8.8rem) minmax(0, 1fr);
+      align-items: center;
+      padding-inline-start: var(--pad);
+      gap: 1.6rem;
     }
+    .author__portrait {
+      grid-row: 1;
+      margin: 0;
+      overflow: clip;
+      aspect-ratio: 1 / 1.12;
+      min-block-size: 0;
+      border-radius: 1.2rem;
+    }
+    .author__bio, .author__links { grid-column: 1 / -1; }
   }
 
   .article__title {

@@ -81,11 +81,11 @@ Sprawdzę, jak klienci trafiają do Twojej oferty i gdzie napotykają przeszkody
 
 </aside>
 
-<aside class="sources">
+<section class="sources">
 
-**Źródła**
+## Źródła
 
-1. [Google Search Central · Podstawy SEO](https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pl)
-2. [web.dev · Wskaźniki Web Vitals](https://web.dev/articles/vitals?hl=pl)
+1. [*Google Search Central* Podstawy SEO](https://developers.google.com/search/docs/fundamentals/seo-starter-guide?hl=pl)
+2. [*web.dev* Wskaźniki Web Vitals](https://web.dev/articles/vitals?hl=pl)
 
-</aside>
+</section>

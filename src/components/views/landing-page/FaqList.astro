@@ -63,19 +63,6 @@ const ld = JSON.stringify({
     top: 12rem;
   }
 
-  .faq--compact {
-    padding-block: 0;
-
-    .faq__inner { grid-template-columns: minmax(0, 1fr); gap: 2.4rem; }
-    .faq__aside { position: static; }
-    h2 {
-      color: var(--color-midnight-1100);
-      font: 600 clamp(2.8rem, 2rem + 1.4vw, 4rem)/1.1 var(--font-display);
-      letter-spacing: -.03em;
-    }
-    summary { font-size: 1.8rem; padding-block: 2rem; }
-  }
-
   .faq__list {
     border-block-start: 1px solid var(--color-paper-700);
   }
@@ -175,6 +162,68 @@ const ld = JSON.stringify({
 
     .faq__aside {
       position: static;
+    }
+  }
+
+  .faq--compact {
+    --inset: clamp(1.6rem, 3vw, 2.4rem);
+    padding-block: 0;
+
+    .faq__inner { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .faq__aside { position: static; }
+    h2 {
+      color: var(--color-midnight-1100);
+      font: var(--article-section-title);
+      letter-spacing: -.035em;
+    }
+
+    .faq__list {
+      background: var(--color-paper-100);
+      border: 1px solid var(--color-paper-500);
+      border-radius: 2rem;
+      overflow: clip;
+    }
+
+    .faq__item {
+      border-color: var(--color-paper-500);
+      overflow-wrap: anywhere;
+      &:last-child { border: 0; }
+      &[open] { background: var(--color-lavender-100); }
+
+      summary {
+        padding: 1.6rem var(--inset);
+        gap: 1.6rem;
+        font-size: clamp(1.6rem, 1.45rem + .35vw, 1.8rem);
+        line-height: 1.45;
+        text-wrap: pretty;
+        &:focus-visible {
+          outline: 2px solid var(--color-electric-700);
+          outline-offset: -4px;
+          border-radius: 1.2rem;
+        }
+      }
+
+      p {
+        max-inline-size: 70ch;
+        padding: 0 var(--inset) 2.4rem;
+        color: var(--color-midnight-800);
+        font-size: 1.6rem;
+        text-wrap: pretty;
+      }
+    }
+
+    .faq__icon {
+      inline-size: 3.2rem;
+      border: none;
+      border-radius: .9rem;
+    }
+    .faq__item:where(:not([open])) .faq__icon {
+      background: var(--color-lavender-200);
+      color: var(--color-electric-700);
+    }
+    summary:is(:hover, :focus-visible) .faq__icon {
+      background: var(--color-electric-700);
+      color: white;
     }
   }
 

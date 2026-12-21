@@ -15,7 +15,7 @@ faq:
 tags: [Audyt SEO, SEO techniczne]
 ```
 
-Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi oraz bio pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie. Domyślne bio i zdjęcie pochodzą ze strony „O mnie”. Dla autora gościnnego podaj `author` i `authorBio`.
+Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi oraz bio pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie. Krótkie bio znajdziesz w [tekstach bloga](../src/data/static/pages/blog.ts). Zdjęcie i stanowisko pochodzą ze strony „O mnie”. Dla autora gościnnego podaj `author` i `authorBio`.
 
 W nagłówku wpisu udostępnianie i narzędzia AI korzystają z publicznego adresu kanonicznego. Przy sprawdzaniu szkicu lokalnie wybierz „Kopiuj polecenie z artykułem”, żeby przekazać również tekst.
 
@@ -81,14 +81,14 @@ Sprawdzę, gdzie klienci napotykają przeszkody podczas zakupów.
 
 ## Źródła
 
-Każdy element listy to jeden link. Umieść blok za tekstem wpisu, a FAQ pojawi się pod nim.
+Każdy element listy to jeden link. Nazwę wydawcy otocz gwiazdkami, a po niej wpisz tytuł publikacji. Nagłówek drugiego poziomu dodaje źródła do spisu treści. Umieść blok za tekstem wpisu, przed FAQ.
 
 ```md
-<aside class="sources">
+<section class="sources">
 
-**Źródła**
+## Źródła
 
-1. [web.dev · Wskaźniki Web Vitals](https://web.dev/articles/vitals?hl=pl)
+1. [*web.dev* Wskaźniki Web Vitals](https://web.dev/articles/vitals?hl=pl)
 
-</aside>
+</section>
 ```

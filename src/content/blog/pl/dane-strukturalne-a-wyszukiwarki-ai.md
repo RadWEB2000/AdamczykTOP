@@ -71,11 +71,11 @@ Sprawdzę znaczniki na Twojej stronie, znajdę duplikaty i połączę informacje
 
 </aside>
 
-<aside class="sources">
+<section class="sources">
 
-**Źródła**
+## Źródła
 
-1. [Google Search Central · Funkcje AI w wyszukiwarce](https://developers.google.com/search/docs/appearance/ai-features?hl=pl)
-2. [Google Search Central · Wprowadzenie do danych strukturalnych](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data?hl=pl)
+1. [*Google Search Central* Funkcje AI w wyszukiwarce](https://developers.google.com/search/docs/appearance/ai-features?hl=pl)
+2. [*Google Search Central* Wprowadzenie do danych strukturalnych](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data?hl=pl)
 
-</aside>
+</section>

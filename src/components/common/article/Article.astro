@@ -160,6 +160,8 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
   }
 
   .article-layout__body {
+    --article-section-gap: clamp(4.8rem, 5vw, 6.4rem);
+    --article-section-title: 600 clamp(2.6rem, 2.1rem + 1vw, 3.4rem)/1.12 var(--font-display);
     min-inline-size: 0;
     max-inline-size: 76rem;
 
