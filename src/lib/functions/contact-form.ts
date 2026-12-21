@@ -1,17 +1,9 @@
 import type { AlpineComponent } from 'alpinejs';
 
-/*
- * Formularz kontaktowy (komponent Alpine `contactForm`).
- * Walidacja przy opuszczeniu pola i przy wysyłce, wysyłka POST (FormData) na `endpoint`.
- * DUMMY: pusty `endpoint` = tryb demonstracyjny – udaje wysyłkę i pokazuje podziękowanie.
- * Bez JS formularz wysyła się zwykłym POST-em na `action` (gdy jest ustawiony).
- */
-
 type Field = 'name' | 'email' | 'message' | 'consent';
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
 interface ContactFormOptions {
-    endpoint: string;
     messages: { required: string; invalidEmail: string };
 }
 
@@ -27,7 +19,7 @@ interface ContactFormState {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export default function contactForm({ endpoint, messages }: ContactFormOptions): AlpineComponent<ContactFormState> {
+export default function contactForm({ messages }: ContactFormOptions): AlpineComponent<ContactFormState> {
     return {
         status: 'idle',
         errors: {},
@@ -64,6 +56,7 @@ export default function contactForm({ endpoint, messages }: ContactFormOptions):
         },
 
         async submit() {
+            if (this.status === 'sending' || this.status === 'sent') return;
             const form = this.$refs.form as HTMLFormElement;
             const fields: Field[] = ['name', 'email', 'message', 'consent'];
             const results = fields.map((f) => this.validate(f));
@@ -78,13 +71,13 @@ export default function contactForm({ endpoint, messages }: ContactFormOptions):
 
             this.status = 'sending';
             try {
-                if (endpoint) {
-                    const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
-                    if (!res.ok) throw new Error(String(res.status));
-                } else {
-                    // DUMMY: brak endpointu – symulacja wysyłki
-                    await new Promise((resolve) => setTimeout(resolve, 900));
-                }
+                const res = await fetch(form.action, {
+                    method: 'POST',
+                    body: data,
+                    headers: { Accept: 'application/json' },
+                    signal: AbortSignal.timeout(30000),
+                });
+                if (!res.ok || (await res.json()).ok !== true) throw new Error('Mail submission failed');
                 this.status = 'sent';
                 form.reset();
                 this.$nextTick(() => (this.$root.querySelector('[role="status"]') as HTMLElement | null)?.focus());

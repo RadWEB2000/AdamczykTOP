@@ -4,10 +4,9 @@
  *  contact – strona kontaktu: ogólne zapytanie (rynek, usługi, wiadomość),
  *  quote   – strona kalkulatora: zapytanie o wycenę. Przycisk „Zapytaj o tę wycenę” w kalkulatorze
  *            przenosi jego ustawienia i wynik do podsumowania, ukrytego pola `quote` i treści wiadomości.
- * DUMMY: tryb demonstracyjny wysyłki, gdy CONTACT_ENDPOINT jest pusty (@static/pages/contact).
  */
 import type { Locale } from '@configs/i18n';
-import { contactPage, CONTACT_ENDPOINT } from '@static/pages/contact';
+import { contactPage, CONTACT_EMAIL, CONTACT_ENDPOINT } from '@static/pages/contact';
 import { calculatorPage } from '@static/pages/calculator';
 import { translations } from '@static/translations';
 import { megaItem } from '@funcs/nav-context';
@@ -30,13 +29,15 @@ const p = quote ? 'qf' : 'cf';
 
 const services = megaItem(locale, 'services').columns.map((c) => c.title);
 const markets = megaItem(locale, 'expertise').columns.flatMap((c) => c.groups ?? []).find((g) => g.display === 'flags')?.links ?? [];
-const options = JSON.stringify({ endpoint: CONTACT_ENDPOINT, messages: { required: f.required, invalidEmail: f.invalidEmail } });
+const options = JSON.stringify({ messages: { required: f.required, invalidEmail: f.invalidEmail } });
 const defaultMarket = { pl: 'pl', en: 'us', es: 'es' }[locale];
 const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
 ---
 
 <div class:list={['cform', { 'cform--quote': quote }, className]} x-data={`contactForm(${options})`} id={id} data-quote-form={quote ? quoteTexts : undefined}>
-  <form class="form" x-ref="form" x-on:submit.prevent="submit" action={CONTACT_ENDPOINT || undefined} method="post" novalidate x-show="status !== 'sent'">
+  <form class="form" x-ref="form" x-on:submit.prevent="submit" action={CONTACT_ENDPOINT} method="post" x-bind:novalidate="true" x-show="status !== 'sent'">
+    <input type="hidden" name="mode" value={mode} />
+    <input type="hidden" name="locale" value={locale} />
     {
       quote && (
         <div class="summary" data-quote-summary aria-live="polite">
@@ -57,12 +58,12 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     <div class="form__row">
       <div class="field">
         <label for={`${p}-name`}>{f.name} <span aria-hidden="true">*</span></label>
-        <input id={`${p}-name`} name="name" type="text" autocomplete="name" required aria-describedby={`${p}-name-error`} x-on:blur="blur('name')" x-on:input="input('name')" />
+        <input id={`${p}-name`} name="name" type="text" autocomplete="name" maxlength="160" required aria-describedby={`${p}-name-error`} x-on:blur="blur('name')" x-on:input="input('name')" />
         <p class="field__error" id={`${p}-name-error`} x-text="errors.name" aria-live="polite"></p>
       </div>
       <div class="field">
         <label for={`${p}-email`}>{f.email} <span aria-hidden="true">*</span></label>
-        <input id={`${p}-email`} name="email" type="email" autocomplete="email" required aria-describedby={`${p}-email-error`} x-on:blur="blur('email')" x-on:input="input('email')" />
+        <input id={`${p}-email`} name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby={`${p}-email-error`} x-on:blur="blur('email')" x-on:input="input('email')" />
         <p class="field__error" id={`${p}-email-error`} x-text="errors.email" aria-live="polite"></p>
       </div>
     </div>
@@ -70,7 +71,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     <div class="form__row">
       <div class="field">
         <label for={`${p}-website`}>{f.website}</label>
-        <input id={`${p}-website`} name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://" />
+        <input id={`${p}-website`} name="website" type="url" inputmode="url" autocomplete="url" maxlength="2048" placeholder="https://" />
       </div>
       <div class="field">
         <label for={`${p}-market`}>{f.market}</label>
@@ -127,6 +128,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
         id={`${p}-message`}
         name="message"
         rows="6"
+        maxlength="10000"
         required
         placeholder={f.messageHint}
         aria-describedby={`${p}-message-error`}
@@ -155,7 +157,9 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
         <span x-text={`status === 'sending' ? '${f.sending.replace(/'/g, "\\'")}' : '${(quote ? q.submit : f.submit).replace(/'/g, "\\'")}'`}>{quote ? q.submit : f.submit}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
       </button>
-      <p class="form__error" role="alert" x-show="status === 'error'" x-cloak>{f.error}</p>
+      <p class="form__error" role="alert" x-show="status === 'error'" x-cloak>
+        {f.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+      </p>
     </div>
   </form>
 
@@ -386,7 +390,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     min-block-size: 5.2rem;
   }
 
-  .market__flag[x-cloak] { display: none; }
+  [x-cloak] { display: none !important; }
 
   .chevron, .market__flag {
     position: absolute;
@@ -553,6 +557,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
   .form__error {
     color: var(--color-error-dark);
     font-size: 1.4rem;
+    overflow-wrap: anywhere;
   }
 
   .thanks {
