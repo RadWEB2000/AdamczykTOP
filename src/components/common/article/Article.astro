@@ -80,7 +80,7 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
   }
 
   .article-layout--toc {
-    grid-template-columns: minmax(0, var(--article-aside-width, 28rem)) minmax(0, 76rem);
+    grid-template-columns: var(--article-aside-track, minmax(0, 28rem)) minmax(0, 76rem);
     justify-content: space-between;
     gap: 6.4rem;
   }
