@@ -32,7 +32,7 @@ function prepareMail(data) {
         website.length > 2048 || market.length > 32 || quote.length > 4000 ||
         services.length > 20 || services.some(s => s.length > 200) ||
         [name, email, website, market, ...services].some(s => /[\x00-\x1f\x7f]/.test(s)) ||
-        read('consent') !== 'on' || read('company_fax')
+        read('consent') !== 'on' || read('verification_note') || read('company_fax')
     ) return null;
 
     const type = mode === 'quote' ? 'Wycena z kalkulatora' : 'Kontakt';

@@ -35,7 +35,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
 ---
 
 <div class:list={['cform', { 'cform--quote': quote }, className]} x-data={`contactForm(${options})`} id={id} data-quote-form={quote ? quoteTexts : undefined}>
-  <form class="form" x-ref="form" x-on:submit.prevent="submit" action={CONTACT_ENDPOINT} method="post" x-bind:novalidate="true" x-show="status !== 'sent'">
+  <form class="form" x-ref="form" x-on:submit.prevent="send()" action={CONTACT_ENDPOINT} method="post" x-bind:novalidate="true" x-show="status !== 'sent'">
     <input type="hidden" name="mode" value={mode} />
     <input type="hidden" name="locale" value={locale} />
     {
@@ -138,10 +138,9 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
       <p class="field__error" id={`${p}-message-error`} x-text="errors.message" aria-live="polite"></p>
     </div>
 
-    <!-- honeypot -->
-    <div class="visually-hidden" aria-hidden="true">
-      <label for={`${p}-fax`}>Fax</label>
-      <input id={`${p}-fax`} name="company_fax" type="text" tabindex="-1" autocomplete="off" />
+    <!-- Neutralna nazwa pułapki, żeby autouzupełnianie nie wstawiało numeru telefonu. -->
+    <div class="visually-hidden" inert aria-hidden="true">
+      <input name="verification_note" type="text" tabindex="-1" autocomplete="off" />
     </div>
 
     <div class="field">
@@ -153,11 +152,12 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     </div>
 
     <div class="form__foot">
-      <button class="submit" type="submit" x-bind:disabled="status === 'sending'" x-bind:aria-busy="status === 'sending'">
+      <button class="submit" type="submit" x-bind:disabled="status === 'sending'" x-bind:aria-busy="status === 'sending'" aria-live="polite">
         <span x-text={`status === 'sending' ? '${f.sending.replace(/'/g, "\\'")}' : '${(quote ? q.submit : f.submit).replace(/'/g, "\\'")}'`}>{quote ? q.submit : f.submit}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"></path></svg>
       </button>
-      <p class="form__error" role="alert" x-show="status === 'error'" x-cloak>
+      <p class="form__error" role="alert" x-show="status === 'invalid'" x-cloak>{f.invalidForm}</p>
+      <p class="form__error" role="alert" x-ref="sendError" tabindex="-1" x-show="status === 'error'" x-cloak>
         {f.error} <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
       </p>
     </div>
@@ -380,6 +380,10 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
     }
   }
 
+  [aria-invalid='true'] {
+    scroll-margin-block-start: calc(12rem + var(--topbar-offset, 0px));
+  }
+
   .market, .services {
     position: relative;
     min-inline-size: 0;
@@ -557,6 +561,7 @@ const quoteTexts = JSON.stringify({ intro: q.intro, yes: q.yes, no: q.no });
   .form__error {
     color: var(--color-error-dark);
     font-size: 1.4rem;
+    line-height: 1.5;
     overflow-wrap: anywhere;
   }
 

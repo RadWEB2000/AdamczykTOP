@@ -42,6 +42,7 @@ export interface ContactContent {
         sending: string;
         required: string;
         invalidEmail: string;
+        invalidForm: string;
         success: { title: string; text: string };
         error: string;
     };
@@ -86,6 +87,7 @@ const pl: ContactContent = {
         sending: 'Wysyłam…',
         required: 'To pole jest wymagane.',
         invalidEmail: 'Podaj poprawny adres e-mail.',
+        invalidForm: 'Sprawdź zaznaczone pola i wyślij wiadomość ponownie.',
         success: { title: 'Dziękuję!', text: 'Wiadomość została wysłana. Odezwę się z konkretami.' },
         error: 'Nie udało się wysłać wiadomości. Spróbuj ponownie albo napisz bezpośrednio na e-mail.',
     },
@@ -130,6 +132,7 @@ const en: ContactContent = {
         sending: 'Sending…',
         required: 'This field is required.',
         invalidEmail: 'Enter a valid email address.',
+        invalidForm: 'Check the highlighted fields and send your message again.',
         success: { title: 'Thank you!', text: "Your message has been sent. I'll get back to you with specifics." },
         error: 'The message could not be sent. Please try again or email me directly.',
     },
@@ -174,6 +177,7 @@ const es: ContactContent = {
         sending: 'Enviando…',
         required: 'Este campo es obligatorio.',
         invalidEmail: 'Introduce un correo válido.',
+        invalidForm: 'Revisa los campos marcados y vuelve a enviar el mensaje.',
         success: { title: '¡Gracias!', text: 'Tu mensaje se ha enviado. Te responderé con propuestas concretas.' },
         error: 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme directamente.',
     },

@@ -36,7 +36,8 @@ test('kontakt i kalkulator wysyłają tylko na ustalony adres, bez połączenia 
     process.env.GMAIL_APP_PASSWORD = 'test only';
     for (const fields of [
         { name: ' ' }, { email: 'invalid' }, { message: ' ' }, { consent: '' },
-        { company_fax: 'spam' }, { email: 'jan@example.com\r\nCc: test@example.com' },
+        { company_fax: 'spam' }, { verification_note: 'spam' },
+        { email: 'jan@example.com\r\nCc: test@example.com' },
     ]) assert.equal((await submit(fields)).status, 400);
     assert.equal((await submit({}, { origin: 'https://example.org' })).status, 403);
     assert.equal(smtp.mock.callCount(), 0);

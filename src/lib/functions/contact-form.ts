@@ -1,7 +1,7 @@
 import type { AlpineComponent } from 'alpinejs';
 
 type Field = 'name' | 'email' | 'message' | 'consent';
-type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Status = 'idle' | 'invalid' | 'sending' | 'sent' | 'error';
 
 interface ContactFormOptions {
     messages: { required: string; invalidEmail: string };
@@ -14,7 +14,7 @@ interface ContactFormState {
     validate(field: Field): boolean;
     blur(field: Field): void;
     input(field: Field): void;
-    submit(): Promise<void>;
+    send(): Promise<void>;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -40,6 +40,7 @@ export default function contactForm({ messages }: ContactFormOptions): AlpineCom
             }
 
             this.errors = { ...this.errors, [field]: error || undefined };
+            if (this.status === 'invalid' && !Object.values(this.errors).some(Boolean)) this.status = 'idle';
             input.setAttribute('aria-invalid', String(Boolean(error)));
             return !error;
         },
@@ -55,25 +56,23 @@ export default function contactForm({ messages }: ContactFormOptions): AlpineCom
             if (this.errors[field]) this.validate(field);
         },
 
-        async submit() {
+        async send() {
             if (this.status === 'sending' || this.status === 'sent') return;
             const form = this.$refs.form as HTMLFormElement;
-            const fields: Field[] = ['name', 'email', 'message', 'consent'];
-            const results = fields.map((f) => this.validate(f));
-            const firstInvalid = fields.find((_, i) => !results[i]);
-            if (firstInvalid) {
-                (form.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
-                return;
-            }
-
-            const data = new FormData(form);
-            if (data.get('company_fax')) return; // honeypot – wypełniają go tylko boty
-
-            this.status = 'sending';
             try {
+                const fields: Field[] = ['name', 'email', 'message', 'consent'];
+                const results = fields.map((f) => this.validate(f));
+                const firstInvalid = fields.find((_, i) => !results[i]);
+                if (firstInvalid) {
+                    this.status = 'invalid';
+                    this.$nextTick(() => (form.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus());
+                    return;
+                }
+
+                this.status = 'sending';
                 const res = await fetch(form.action, {
                     method: 'POST',
-                    body: data,
+                    body: new FormData(form),
                     headers: { Accept: 'application/json' },
                     signal: AbortSignal.timeout(30000),
                 });
@@ -83,6 +82,7 @@ export default function contactForm({ messages }: ContactFormOptions): AlpineCom
                 this.$nextTick(() => (this.$root.querySelector('[role="status"]') as HTMLElement | null)?.focus());
             } catch {
                 this.status = 'error';
+                this.$nextTick(() => this.$refs.sendError.focus());
             }
         },
     };
