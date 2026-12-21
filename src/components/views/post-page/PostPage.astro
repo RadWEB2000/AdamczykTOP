@@ -102,30 +102,30 @@ const ld = JSON.stringify({
       <footer slot="after" class="article__end">
         <FaqList compact eyebrow="FAQ" title={faqTitle} items={data.faq} />
         <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
-        <div class:list={['author', { 'author--owner': isOwner }]}>
-          {isOwner && (
-            <div class="author__portrait">
-              <svg viewBox="0 0 32 26" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 26 15 0h8L8 26z" fill="var(--color-lavender-400)" />
-                <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
-                <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
-              </svg>
-              <Image src={portrait} widths={[100, 220, 440]} sizes="(max-width: 600px) 88px, 210px" alt="" loading="lazy" />
-            </div>
-          )}
-          <div class="author__identity">
-            <p class="author__name">{author}</p>
-            {isOwner && <p class="author__role">{aboutPage[locale].role}</p>}
-          </div>
-          {bio && <p class="author__bio">{bio}</p>}
-          {isOwner && (
-            <div class="author__links">
-              {about && <ArrowLink href={about.href} label={about.label} rel="author" />}
-              <ArrowLink href={profile.linkedin} label="LinkedIn" external />
-            </div>
-          )}
-        </div>
       </footer>
+      <div slot="sidebar" class:list={['author', { 'author--owner': isOwner }]}>
+        {isOwner && (
+          <div class="author__portrait">
+            <svg viewBox="0 0 32 26" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 26 15 0h8L8 26z" fill="var(--color-lavender-400)" />
+              <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
+              <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
+            </svg>
+            <Image src={portrait} widths={[100, 220, 440]} sizes="(max-width: 600px) 88px, (max-width: 1000px) 210px, 64px" alt="" loading="lazy" />
+          </div>
+        )}
+        <div class="author__identity">
+          <p class="author__name">{author}</p>
+          {isOwner && <p class="author__role">{aboutPage[locale].role}</p>}
+        </div>
+        {bio && <p class="author__bio">{bio}</p>}
+        {isOwner && (
+          <div class="author__links">
+            {about && <ArrowLink href={about.href} label={about.label} rel="author" />}
+            <ArrowLink href={profile.linkedin} label="LinkedIn" external />
+          </div>
+        )}
+      </div>
     </Article>
   </div>
   <script type="application/ld+json" set:html={ld.replaceAll('<', '\\u003c')} />
@@ -277,7 +277,7 @@ const ld = JSON.stringify({
     :global(a:is(:hover, :focus-visible)) { color: var(--color-electric-800); }
   }
 
-  @media (max-width: 600px) {
+  @container article-extra (max-width: 56rem) {
     .author--owner {
       grid-template-columns: min(25%, 8.8rem) minmax(0, 1fr);
       align-items: center;
@@ -293,6 +293,21 @@ const ld = JSON.stringify({
       border-radius: 1.2rem;
     }
     .author__bio, .author__links { grid-column: 1 / -1; }
+  }
+
+  @container article-extra (max-width: 30rem) {
+    .author {
+      --pad: 2rem;
+      gap: 1.2rem;
+      font-size: 1.4rem;
+      line-height: 1.55;
+    }
+    .author__name { font-size: 2rem; }
+    .author__role { font-size: 1.3rem; }
+    .author__links {
+      column-gap: 1.6rem;
+      :global(a) { font-size: 1.4rem; gap: .6rem; }
+    }
   }
 
   .article__title {

@@ -1,7 +1,7 @@
 ---
 /**
  * Artykuł ze spisem treści: przyklejony spis z nagłówków H2 po lewej (aktywna sekcja podświetlona),
- * treść (.prose) po prawej. Przy jednym nagłówku albo bez nich – sama treść, wyśrodkowana.
+ * treść (.prose) po prawej. Opcjonalny slot sidebar trafia pod spis, na małym ekranie pod artykuł.
  * Wspólny dla wpisów bloga, stron usług / specjalizacji (kolekcja `pages`) i case studies.
  */
 import type { MarkdownHeading } from 'astro';
@@ -18,13 +18,15 @@ interface Props {
 const { headings, tocLabel, label, class: className } = Astro.props;
 const toc = headings.filter((h) => h.depth === 2);
 const hasToc = toc.length > 1;
+const hasSidebar = Astro.slots.has('sidebar');
+const hasAside = hasToc || label || hasSidebar;
 const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
-<div class:list={['article-layout', { 'article-layout--toc': hasToc || label }, className]}>
+<div class:list={['article-layout', { 'article-layout--toc': hasAside }, className]}>
   {
-    (hasToc || label) && (
-      <aside class="article-layout__aside">
+    hasAside && (
+      <aside class:list={['article-layout__aside', { 'article-layout__aside--extended': hasSidebar }]}>
         {label && <p class="article-layout__label">{label}</p>}
         {hasToc && (
           <nav class="toc" aria-labelledby={id} data-toc>
@@ -40,6 +42,7 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
             </ol>
           </nav>
         )}
+        {hasSidebar && <div class="article-layout__extra"><slot name="sidebar" /></div>}
       </aside>
     )
   }
@@ -92,6 +95,17 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
     overflow: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+  }
+
+  .article-layout__aside--extended {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+    overscroll-behavior: auto;
+  }
+
+  .article-layout__extra {
+    container: article-extra / inline-size;
+    max-inline-size: 76rem;
   }
 
   .article-layout__label {
@@ -181,5 +195,8 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
       max-block-size: none;
       overflow: visible;
     }
+
+    .article-layout__aside--extended { display: contents; }
+    .article-layout__extra { order: 1; }
   }
 </style>
