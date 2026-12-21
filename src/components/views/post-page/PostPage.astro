@@ -20,8 +20,9 @@ import FaqList from '@views/landing-page/FaqList.astro';
 import { landing } from '@static/pages/landing';
 import { aboutPage, profile } from '@static/pages/about';
 import { navigation } from '@static/navigation';
-import portrait from '@img/me/suit-03.webp';
+import portrait from '@img/me/suit-05.webp';
 import PostActions from './PostActions.astro';
+import SocialIcon from '@ui/SocialIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -42,6 +43,12 @@ const author = data.author ?? owner;
 const isOwner = author === owner;
 const about = navigation[locale].items.find((item) => item.id === 'about');
 const bio = data.authorBio ?? (isOwner ? t.authorBio : undefined);
+const socials = [
+  { name: 'Facebook', href: profile.facebook },
+  { name: 'YouTube', href: profile.youtube },
+  { name: 'Instagram', href: profile.instagram },
+  { name: 'LinkedIn', href: profile.linkedin },
+] as const;
 
 /* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
@@ -111,7 +118,7 @@ const ld = JSON.stringify({
               <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
               <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
             </svg>
-            <Image src={portrait} widths={[100, 220, 440]} sizes="(max-width: 600px) 88px, (max-width: 1000px) 210px, 64px" alt="" loading="lazy" />
+            <Image src={portrait} widths={[100, 220, 440]} sizes="(max-width: 600px) 88px, (max-width: 1000px) 210px, 72px" alt="" loading="lazy" />
           </div>
         )}
         <div class="author__identity">
@@ -122,7 +129,13 @@ const ld = JSON.stringify({
         {isOwner && (
           <div class="author__links">
             {about && <ArrowLink href={about.href} label={about.label} rel="author" />}
-            <ArrowLink href={profile.linkedin} label="LinkedIn" external />
+            <div class="author__socials">
+              {socials.map(({ name, href }) => (
+                <a {href} target="_blank" rel="noopener noreferrer" aria-label={`${author} · ${name}`} title={name}>
+                  <SocialIcon {name} />
+                </a>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -271,10 +284,38 @@ const ld = JSON.stringify({
   .author__links {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
     gap: .8rem 2.4rem;
     color: var(--color-midnight-1100);
 
-    :global(a:is(:hover, :focus-visible)) { color: var(--color-electric-800); }
+    > :global(a:is(:hover, :focus-visible)) { color: var(--color-electric-800); }
+  }
+
+  .author__socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+
+    a {
+      display: grid;
+      place-items: center;
+      inline-size: 3.8rem;
+      aspect-ratio: 1;
+      background: var(--color-paper-100);
+      border-radius: 1rem;
+      transition: background-color var(--tr-fast), color var(--tr-fast);
+
+      &:is(:hover, :focus-visible) {
+        background: var(--color-electric-700);
+        color: white;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-electric-700);
+        outline-offset: 2px;
+      }
+    }
   }
 
   @container article-extra (max-width: 56rem) {
@@ -295,7 +336,7 @@ const ld = JSON.stringify({
     .author__bio, .author__links { grid-column: 1 / -1; }
   }
 
-  @container article-extra (max-width: 30rem) {
+  @container article-extra (max-width: 34rem) {
     .author {
       --pad: 2rem;
       gap: 1.2rem;
@@ -305,8 +346,8 @@ const ld = JSON.stringify({
     .author__name { font-size: 2rem; }
     .author__role { font-size: 1.3rem; }
     .author__links {
-      column-gap: 1.6rem;
-      :global(a) { font-size: 1.4rem; gap: .6rem; }
+      column-gap: 1.2rem;
+      > :global(a) { font-size: 1.4rem; gap: .6rem; }
     }
   }
 
@@ -340,6 +381,7 @@ const ld = JSON.stringify({
   }
 
   .article__layout {
+    --article-aside-width: 32rem;
     padding-block-end: clamp(9.6rem, 12vw, 16rem);
   }
 

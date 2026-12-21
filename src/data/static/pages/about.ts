@@ -12,6 +12,9 @@ export const profile = {
   givenName: 'Radosław',
   familyName: 'Adamczyk',
   useme: 'https://useme.com/pl/roles/contractor/radoslaw-adamczyk%2C159563/',
+  facebook: 'https://www.facebook.com/profile.php?id=61563233255885',
+  youtube: 'https://www.youtube.com/@adamczyk-top',
+  instagram: 'https://www.instagram.com/adamczyk.top_pl/',
   linkedin: 'https://www.linkedin.com/in/rados%C5%82aw-adamczyk-853948195/',
 };
 export const featuredCases = ['p-001', 'p-002', 'p-003'];

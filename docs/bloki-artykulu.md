@@ -17,7 +17,7 @@ tags: [Audyt SEO, SEO techniczne]
 
 Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie.
 
-Bio autora znajduje się pod spisem treści w lewej kolumnie. W układzie jednokolumnowym trafia pod tagi na końcu wpisu. Krótkie bio znajdziesz w [tekstach bloga](../src/data/static/pages/blog.ts). Zdjęcie i stanowisko pochodzą ze strony „O mnie”. Dla autora gościnnego podaj `author` i `authorBio`.
+Bio autora znajduje się nad spisem treści w lewej kolumnie. W układzie jednokolumnowym trafia pod tagi na końcu wpisu. Krótkie bio znajdziesz w [tekstach bloga](../src/data/static/pages/blog.ts), zdjęcie w [szablonie wpisu](../src/components/views/post-page/PostPage.astro), a linki do profili w [danych autora](../src/data/static/pages/about.ts). Dla autora gościnnego podaj `author` i `authorBio`.
 
 W nagłówku wpisu udostępnianie i narzędzia AI korzystają z publicznego adresu kanonicznego. Przy sprawdzaniu szkicu lokalnie wybierz „Kopiuj polecenie z artykułem”, żeby przekazać również tekst.
 

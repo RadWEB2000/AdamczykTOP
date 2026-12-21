@@ -1,5 +1,6 @@
 ---
 import type { Locale } from '@configs/i18n';
+import SocialIcon from '@ui/SocialIcon.astro';
 
 interface Props {
   locale: Locale;
@@ -40,27 +41,24 @@ const networks = [
   {
     name: 'LinkedIn',
     href: `https://www.linkedin.com/sharing/share-offsite/?url=${link}`,
-    path: 'M2 9h4v13H2zm2-7a2.3 2.3 0 1 1 0 4.6A2.3 2.3 0 0 1 4 2m5 7h3.8v1.8C14 9 15.4 8.6 17 8.6c3.6 0 5 2.3 5 6V22h-4v-7c0-2-.7-3-2.3-3-1.8 0-2.7 1.2-2.7 3.2V22H9z',
   },
   {
     name: 'Facebook',
     href: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
-    path: 'M14 22v-9h3l.6-3.5H14V7c0-1.1.4-1.7 1.9-1.7H18V2.2C17.5 2.1 16.3 2 15 2c-3.3 0-5.2 1.9-5.2 5.2v2.3H6V13h3.8v9z',
   },
   {
     name: 'X',
     href: `https://twitter.com/intent/tweet?url=${link}&text=${encodeURIComponent(title)}`,
-    path: 'M2 2h6.3l5.2 7 6.1-7H22l-7.4 8.5L22.5 22h-6.3l-5.7-7.9L3.6 22H1.2l8.2-9.4zm3.3 1.8 11.8 16.4h2.9L7.4 3.8z',
   },
-];
+] as const;
 ---
 
 <div class="actions" data-post-actions data-copied={t.copied}>
   <div class="share" role="group" aria-label={t.share}>
     <span>{t.share}</span>
-    {networks.map(({ name, href, path }) => (
+    {networks.map(({ name, href }) => (
       <a class="icon" {href} target="_blank" rel="noopener noreferrer" aria-label={`${t.share} · ${name}`} title={name}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+        <SocialIcon {name} />
       </a>
     ))}
     <button class="icon" type="button" aria-label={t.copy} title={t.copy} data-copy={url} hidden>
