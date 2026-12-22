@@ -9,6 +9,7 @@ import { Footer } from "@shared/footer";
 import Breadcrumbs from "@ui/Breadcrumbs.astro";
 import { translations } from "@static/translations";
 import { breadcrumbTrail } from "@funcs/nav-context";
+import Analytics from "@vercel/analytics/astro";
 
 interface Props {
   title: string;
@@ -96,6 +97,7 @@ const breadcrumbLd = trail.length
       name="google-site-verification"
       content="teUxF4GoWvz8pKBQtWSPemc6SEfXPzOy3N4-NUP_8Hs"
     />
+    <Analytics />
   </head>
   <body>
     <Navigation locale={locale} alternates={alternates} />
