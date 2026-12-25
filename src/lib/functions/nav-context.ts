@@ -1,6 +1,6 @@
 import { LOCALES, LOCALE_LABELS, type Locale } from '@configs/i18n';
 import { columnLinks, navigation, type NavColumn, type NavGroup, type NavItem } from '@static/navigation';
-import { citiesOf } from '@static/locations';
+import { regionsOf } from '@static/locations';
 
 /* ── Ścieżki i aktywna pozycja ── */
 
@@ -82,6 +82,7 @@ export interface Crumb {
 const pageLabels = (locale: Locale, contactLabel: string) => {
   const nav = navigation[locale];
   const map = new Map<string, string>();
+  const regions = new Map<string, Crumb>();
   const add = (href: string | undefined, label: string) => {
     if (href && label && !map.has(normalizePath(href))) map.set(normalizePath(href), label);
   };
@@ -94,13 +95,20 @@ const pageLabels = (locale: Locale, contactLabel: string) => {
         add(c.href, c.title);
         columnLinks(c).forEach((l) => {
           add(l.href, l.label);
-          // Miasta spoza menu – poziom nad dzielnicą.
-          if (l.flag) citiesOf(l.flag, locale).forEach((city) => add(`${normalizePath(l.href)}/${city.slug}`, city.label));
+          if (!l.flag) return;
+          // Miasta spoza menu (poziom nad dzielnicą) i ich regiony: region nie jest częścią adresu miasta.
+          const country = normalizePath(l.href);
+          regionsOf(l.flag, locale).forEach((region) =>
+            region.cities.forEach((city) => {
+              add(`${country}/${city.slug}`, city.label);
+              regions.set(`${country}/${city.slug}`, { label: region.label, href: `${country}/${region.slug}` });
+            }),
+          );
         });
       });
   });
   add(nav.contact, contactLabel);
-  return map;
+  return { labels: map, regions };
 };
 
 /** „moja-strona” → „Moja strona” – gdy adresu nie ma w menu. */
@@ -123,7 +131,7 @@ export const breadcrumbTrail = (
   const path = normalizePath(pathname);
   if (path === home) return [];
 
-  const labels = pageLabels(locale, contactLabel);
+  const { labels, regions } = pageLabels(locale, contactLabel);
   const homeLabel = nav.items.find((i) => i.id === 'home')?.label ?? labels.get(home) ?? 'Home';
   const base = home === '/' ? '' : home;
   const segments = path.slice(base.length).split('/').filter(Boolean);
@@ -133,6 +141,8 @@ export const breadcrumbTrail = (
     const href = `${base}/${segments.slice(0, i + 1).join('/')}`;
     const isLast = i === segments.length - 1;
     const label = isLast ? (current ?? labels.get(href) ?? humanize(segment)) : labels.get(href);
+    const region = regions.get(href);
+    if (region) trail.push(region);
     if (label) trail.push({ label, href });
   });
   return trail;

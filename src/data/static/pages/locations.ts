@@ -36,6 +36,22 @@ export interface LocationsText {
         /** Akapity artykułu miasta: [nagłówek, akapity][] */
         article: [string, string[]][];
     };
+    /** Strony regionów. Znaczniki: {name}, {inRegion} – „w województwie…”, {country}, {cities} – lista miast. */
+    region: {
+        eyebrow: string;
+        title: string;
+        lede: string;
+        metaTitle: string;
+        metaDescription: string;
+        facts: { cities: string; largest: string };
+        citiesTitle: string;
+        citiesLede: string;
+        population: string;
+        otherTitle: string;
+        listTitle: string;
+        article: [string, string[]][];
+        faq: [question: string, answer: string][];
+    };
     /** Strony dzielnic. Znaczniki: {name} – dzielnica, {city} – miasto. */
     district: { eyebrow: string; title: string; lede: string; metaTitle: string; metaDescription: string; listTitle: string; siblingsTitle: string };
     cases: { country: string; city: string; nearby: string; general: string };
@@ -105,6 +121,40 @@ const pl: LocationsText = {
                     'Zanim zaproponuję kolejne podstrony, sprawdzam, skąd przychodzą zapytania i które z nich kończą się zleceniem. Jeśli o opłacalności decyduje koszt dojazdu, warto już w ofercie podać stawki dla poszczególnych stref.',
                 ],
             ],
+        ],
+    },
+    region: {
+        eyebrow: 'Region · {country}',
+        title: 'Pozycjonowanie lokalne {inRegion}',
+        lede: 'Pomagam firmom docierać do klientów {inRegion}: od wizytówki w Mapach Google po strony usług dla miast, które naprawdę obsługujesz.',
+        metaTitle: 'Pozycjonowanie {inRegion} | Adamczyk.TOP',
+        metaDescription: 'Pozycjonowanie lokalne {inRegion}. Mapy Google, Profil Firmy i strony usług dla firm działających w jednym lub kilku miastach.',
+        facts: { cities: 'Miasta w ofercie', largest: 'Największe miasto' },
+        citiesTitle: 'Miasta w regionie',
+        citiesLede: 'Wybierz miasto, w którym działasz, i zobacz, jak podchodzę do lokalnego SEO.',
+        population: 'Mieszkańcy: {n}',
+        otherTitle: 'Inne regiony',
+        listTitle: 'Regiony',
+        article: [
+            [
+                'Jedno miasto czy cały region?',
+                [
+                    'Firma z jednym punktem i firma, która dojeżdża do klientów {inRegion}, potrzebują innego planu. Pierwsza walczy głównie o widoczność na mapie w swojej okolicy. Druga musi jasno pokazać, dokąd dojeżdża, ile to kosztuje i jak szybko może się pojawić.',
+                    'Dlatego zaczynam od listy miejsc, z których już masz zlecenia. Dopiero potem ustalam, dla których miast warto przygotować osobne strony. W tym regionie opisuję: {cities}.',
+                ],
+            ],
+            [
+                'Jak układam strony dla kilku miast',
+                [
+                    'Strona regionu zbiera najważniejsze informacje i prowadzi do stron miast. Strona miasta odpowiada na pytania klientów z tego miejsca: adres lub obszar dojazdu, godziny, realizacje i opinie.',
+                    'Nie powielam jednego tekstu z podmienioną nazwą. Jeśli o danym mieście nie ma nic konkretnego do powiedzenia, lepiej wymienić je na stronie regionu, niż tworzyć pustą podstronę.',
+                ],
+            ],
+        ],
+        faq: [
+            ['Czy mogę być widoczny w całym regionie z jedną siedzibą?', 'W zwykłych wynikach wyszukiwania tak, jeśli strona dobrze opisuje usługi i obsługiwane miejsca. W Mapach Google duże znaczenie ma odległość klienta od firmy, więc daleko od siedziby widoczność będzie mniejsza.'],
+            ['Od ilu miast zacząć?', 'Zwykle od tych, z których już przychodzą zapytania. Sprawdzamy, czy strony przynoszą telefony i formularze, a potem decydujemy o kolejnych.'],
+            ['Czy każdy oddział powinien mieć osobną wizytówkę?', 'Tak, jeśli pod danym adresem rzeczywiście przyjmujesz klientów lub pracuje tam Twój zespół. Każda wizytówka powinna prowadzić do strony właściwego oddziału.'],
         ],
     },
     district: {
@@ -184,6 +234,40 @@ const en: LocationsText = {
             ],
         ],
     },
+    region: {
+        eyebrow: 'Region · {country}',
+        title: 'Local SEO {inRegion}',
+        lede: 'I help businesses reach customers {inRegion}: from Google Maps to service pages for the cities you actually serve.',
+        metaTitle: 'Local SEO {inRegion} | Adamczyk.TOP',
+        metaDescription: 'Local SEO {inRegion}: Google Maps, Business Profile and service pages for companies working in one or several cities.',
+        facts: { cities: 'Cities covered', largest: 'Largest city' },
+        citiesTitle: 'Cities in the region',
+        citiesLede: 'Pick the city you work in and see how I approach local SEO there.',
+        population: 'Population: {n}',
+        otherTitle: 'Other regions',
+        listTitle: 'Regions',
+        article: [
+            [
+                'One city or the whole region?',
+                [
+                    'A business with one location and a business that travels to customers {inRegion} need different plans. The first mostly competes on the map around its address. The second has to show clearly where it travels, what that costs and how soon it can be there.',
+                    'So I start with the places that already bring you work, and only then decide which cities deserve their own pages. In this region I cover: {cities}.',
+                ],
+            ],
+            [
+                'How I structure pages for several cities',
+                [
+                    'The region page gathers the essentials and links to the city pages. A city page answers questions from customers in that place: address or service area, opening hours, projects and reviews.',
+                    'I do not repeat one text with the name swapped. If there is nothing specific to say about a city, it is better to list it on the region page than to publish an empty one.',
+                ],
+            ],
+        ],
+        faq: [
+            ['Can I be visible across the region with a single location?', 'In regular search results, yes, if your site describes your services and service area well. On Google Maps the distance between the customer and your business matters a lot, so visibility drops further from your address.'],
+            ['How many cities should I start with?', 'Usually the ones that already send you enquiries. We check whether those pages bring calls and form submissions, then decide on the next ones.'],
+            ['Should every branch have its own Business Profile?', 'Yes, if you really serve customers at that address or your team works there. Each profile should link to the page of that branch.'],
+        ],
+    },
     district: {
         eyebrow: 'District · {city}',
         title: 'Local SEO in {name}',
@@ -259,6 +343,40 @@ const es: LocationsText = {
                     'Muchos negocios de {city} atienden también localidades cercanas: {near}. Cada una merece su propia página con información útil de verdad: zona de servicio, trabajos realizados y reseñas de clientes de allí.',
                 ],
             ],
+        ],
+    },
+    region: {
+        eyebrow: 'Región · {country}',
+        title: 'SEO local {inRegion}',
+        lede: 'Ayudo a los negocios a llegar a clientes {inRegion}: desde Google Maps hasta páginas de servicios para las ciudades que de verdad atiendes.',
+        metaTitle: 'SEO local {inRegion} | Adamczyk.TOP',
+        metaDescription: 'SEO local {inRegion}: Google Maps, Perfil de Empresa y páginas de servicios para negocios que trabajan en una o varias ciudades.',
+        facts: { cities: 'Ciudades', largest: 'Ciudad más grande' },
+        citiesTitle: 'Ciudades de la región',
+        citiesLede: 'Elige la ciudad en la que trabajas y descubre cómo planteo allí el SEO local.',
+        population: 'Habitantes: {n}',
+        otherTitle: 'Otras regiones',
+        listTitle: 'Regiones',
+        article: [
+            [
+                '¿Una ciudad o toda la región?',
+                [
+                    'Un negocio con un solo local y otro que se desplaza a casa de sus clientes {inRegion} necesitan planes distintos. El primero compite sobre todo en el mapa, cerca de su dirección. El segundo tiene que explicar con claridad hasta dónde llega, cuánto cuesta el desplazamiento y en qué plazo puede acudir.',
+                    'Por eso empiezo por los lugares de los que ya recibes encargos y después decido qué ciudades merecen una página propia. En esta región trato: {cities}.',
+                ],
+            ],
+            [
+                'Cómo organizo las páginas de varias ciudades',
+                [
+                    'La página de la región reúne lo esencial y enlaza con las ciudades. La página de una ciudad responde a las preguntas de sus clientes: dirección o zona de servicio, horario, trabajos realizados y reseñas.',
+                    'No repito un mismo texto cambiando el nombre. Si no hay nada concreto que contar sobre una ciudad, es mejor mencionarla en la página de la región que publicar una página vacía.',
+                ],
+            ],
+        ],
+        faq: [
+            ['¿Puedo ser visible en toda la región con un solo local?', 'En los resultados normales de búsqueda, sí, siempre que la web describa bien los servicios y la zona que atiendes. En Google Maps pesa mucho la distancia entre el cliente y el negocio, así que la visibilidad baja al alejarse de tu dirección.'],
+            ['¿Con cuántas ciudades conviene empezar?', 'Normalmente con las que ya te envían consultas. Comprobamos si esas páginas generan llamadas y formularios y luego decidimos las siguientes.'],
+            ['¿Cada sucursal debe tener su propio Perfil de Empresa?', 'Sí, si de verdad atiendes a clientes en esa dirección o tu equipo trabaja allí. Cada perfil debe enlazar con la página de su sucursal.'],
         ],
     },
     district: {

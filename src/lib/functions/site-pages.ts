@@ -5,7 +5,7 @@ import type { ClientType, CountryKey, ActionKey } from '@static/case-studies';
 import type { GroupKind, TopicKind } from '@static/pages/landing';
 import { BLOG_CATEGORIES, type BlogCategory } from '@static/pages/blog';
 import { megaItem, normalizePath } from '@funcs/nav-context';
-import { citiesOf } from '@static/locations';
+import { citiesOf, regionsOf } from '@static/locations';
 
 /*
  * Rejestr stron generowanych z danych (trasa [...path] w każdym języku):
@@ -40,6 +40,7 @@ export type SitePage = Base &
     | { kind: 'expertise' }
     | { kind: 'group'; group: GroupKind }
     | { kind: 'topic'; topic: TopicKind; flag?: FlagCode; match?: CaseMatch; cityId?: string; country?: FlagCode; slug?: string }
+    | { kind: 'region'; regionId: string; country: FlagCode; countryPath: string }
     | { kind: 'district'; cityId: string; cityLabel: string; cityPath: string }
     | { kind: 'blog'; category?: BlogCategory }
     | { kind: 'post'; entry: CollectionEntry<'blog'> }
@@ -177,6 +178,23 @@ export async function sitePages(locale: Locale): Promise<SitePage[]> {
         cityId: city.id,
         country: country.flag,
         match: { by: 'city', cityId: city.id },
+      }),
+    );
+  });
+
+  /* Regiony: obok miast, pod adresem kraju (np. /specjalizacje/lokalizacje/polska/wojewodztwo-mazowieckie). */
+  countries?.links.forEach(({ flag, href }) => {
+    if (!flag) return;
+    const countryPath = normalizePath(href);
+    regionsOf(flag, locale).forEach((region) =>
+      pages.push({
+        kind: 'region',
+        key: `region:${flag}:${region.id}`,
+        path: `${countryPath}/${region.slug}`,
+        title: region.label,
+        regionId: region.id,
+        country: flag,
+        countryPath,
       }),
     );
   });

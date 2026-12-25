@@ -25,6 +25,7 @@ function sectionFor(page: SitePage): Section {
       return page.group === 'locations' ? 'locations' : 'expertise';
     case 'topic':
       return page.topic === 'country' || page.topic === 'city' ? 'locations' : 'expertise';
+    case 'region':
     case 'district':
       return 'locations';
     case 'about':

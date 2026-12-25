@@ -17,6 +17,8 @@ import { landing, fillTemplate } from '@static/pages/landing';
 import { servicesCopy } from '@static/pages/services';
 import { PLATFORM_INFO, platformSections } from '@static/pages/platforms';
 import { navigation, platformsFor } from '@static/navigation';
+import { regionsOf } from '@static/locations';
+import { locationsText } from '@static/pages/locations';
 import type { ClientType } from '@static/case-studies';
 import PageHero from '@common/headings/PageHero.astro';
 import CTAButton from '@buttons/CTAButton.astro';
@@ -268,6 +270,17 @@ const isServicePage = page.kind === 'services' || page.kind === 'service' || pag
       )}
 
       {countryCode && <LocationExplorer locale={locale} country={countryCode} base={normalizePath(page.path)} />}
+
+      {countryCode && (
+        <LinkTiles
+          id="regions-title"
+          eyebrow={page.title}
+          title={locationsText[locale].region.listTitle}
+          items={regionsOf(countryCode, locale).map((r) => ({ label: r.label, href: `${normalizePath(page.path)}/${r.slug}` }))}
+          size="compact"
+          tone="lavender"
+        />
+      )}
 
       {platformInfo && <PlatformInfo locale={locale} info={platformInfo} />}
 

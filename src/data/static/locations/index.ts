@@ -1,6 +1,7 @@
 import type { Locale } from '@configs/i18n';
 import type { FlagCode } from '@static/navigation';
 import { LOCATIONS } from './generated';
+import { REGION_IN, REGION_NAMES } from './regions';
 import type { CityRecord, CountryMap } from './types';
 
 /*
@@ -42,6 +43,29 @@ const withLocale = (country: FlagCode, locale: Locale) => (c: CityRecord): City 
 
 /** Miasta kraju (od największego) z nazwą i slugiem w danym języku. */
 export const citiesOf = (country: FlagCode, locale: Locale): City[] => countryMap(country).cities.map(withLocale(country, locale));
+
+export interface Region {
+    /** Nazwa z danych (generated.ts) – stały klucz regionu. */
+    id: string;
+    label: string;
+    slug: string;
+    /** Nazwa z przyimkiem, np. „w województwie mazowieckim”. */
+    inRegion: string;
+    /** Od największego. */
+    cities: City[];
+}
+
+/** Regiony kraju, w których jest co najmniej jedno miasto – alfabetycznie. */
+export const regionsOf = (country: FlagCode, locale: Locale): Region[] => {
+    const groups = new Map<string, City[]>();
+    citiesOf(country, locale).forEach((c) => groups.set(c.region, [...(groups.get(c.region) ?? []), c]));
+    return [...groups]
+        .map(([id, cities]) => {
+            const label = REGION_NAMES[id]?.[locale] ?? id;
+            return { id, label, slug: slugify(label), inRegion: REGION_IN[id]?.[locale] ?? label, cities };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label, locale));
+};
 
 export const cityById = (id: string, locale: Locale): City | undefined => {
     for (const country of COUNTRY_CODES) {

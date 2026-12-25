@@ -6,7 +6,7 @@
 import type { Locale } from '@configs/i18n';
 import { pageEntry, type SitePage } from '@funcs/site-pages';
 import { landing, fillTemplate } from '@static/pages/landing';
-import { cityById } from '@static/locations';
+import { cityById, regionsOf } from '@static/locations';
 import { cityPhrases } from '@static/locations/pl-city-forms';
 import { locationsText } from '@static/pages/locations';
 import { blogPage } from '@static/pages/blog';
@@ -17,6 +17,7 @@ import { servicesCopy } from '@static/pages/services';
 import { translations } from '@static/translations';
 import { BaseLayout } from '@shared/layouts';
 import LandingPage from '@views/landing-page/LandingPage.astro';
+import RegionPage from '@views/landing-page/RegionPage.astro';
 import DistrictPage from '@views/landing-page/DistrictPage.astro';
 import AboutPage from '@views/about-page/AboutPage.astro';
 import BlogPage from '@views/blog-page/BlogPage.astro';
@@ -60,6 +61,11 @@ const meta = ((): { title: string; description: string } => {
       const vars = { name, ...(city && cityPhrases(city)) };
       return { title: fillTemplate(t.topics[page.topic].metaTitle, vars), description: fillTemplate(t.topics[page.topic].metaDescription, vars) };
     }
+    case 'region': {
+      const vars = { name, inRegion: regionsOf(page.country, locale).find((r) => r.id === page.regionId)!.inRegion };
+      const text = locationsText[locale].region;
+      return { title: fillTemplate(text.metaTitle, vars), description: fillTemplate(text.metaDescription, vars) };
+    }
     case 'district': {
       const vars = { name, city: page.cityLabel };
       const text = locationsText[locale].district;
@@ -87,6 +93,7 @@ const crumb = page.kind === 'contact' ? translations[locale].breadcrumbs.contact
 
 <BaseLayout title={meta.title} description={description} alternates={alternates} crumb={crumb}>
   {page.kind === 'about' && <AboutPage locale={locale} />}
+  {page.kind === 'region' && <RegionPage locale={locale} page={page} />}
   {page.kind === 'district' && <DistrictPage locale={locale} page={page} />}
   {page.kind === 'blog' && <BlogPage locale={locale} category={page.category} />}
   {page.kind === 'post' && <PostPage locale={locale} entry={page.entry} />}

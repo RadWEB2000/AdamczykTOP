@@ -1,0 +1,223 @@
+---
+/**
+ * Strona regionu (województwo, wspólnota autonomiczna, stan): mapa z miastami, lista miast,
+ * artykuł (szablon albo treść z kolekcji `pages`), usługi, pozostałe regiony, case studies, wpisy, FAQ.
+ */
+import type { Locale } from '@configs/i18n';
+import { pageEntry, type SitePage } from '@funcs/site-pages';
+import { megaItem } from '@funcs/nav-context';
+import { landing, fillTemplate } from '@static/pages/landing';
+import { locationsText } from '@static/pages/locations';
+import { servicesCopy } from '@static/pages/services';
+import { countryMap, regionsOf, slugify } from '@static/locations';
+import { navigation } from '@static/navigation';
+import PageHero from '@common/headings/PageHero.astro';
+import Article from '@common/article/Article.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import LinkTiles from './LinkTiles.astro';
+import PageBody from './PageBody.astro';
+import FaqList from './FaqList.astro';
+import RelatedCases from './RelatedCases.astro';
+import RelatedPosts from './RelatedPosts.astro';
+
+interface Props {
+  locale: Locale;
+  page: Extract<SitePage, { kind: 'region' }>;
+}
+
+const { locale, page } = Astro.props;
+const t = locationsText[locale];
+const r = t.region;
+const l = landing[locale];
+const regions = regionsOf(page.country, locale);
+const region = regions.find((x) => x.id === page.regionId)!;
+const map = countryMap(page.country);
+const country = t.countryName[page.country];
+const numberLocale = { pl: 'pl-PL', en: 'en-US', es: 'es-ES' }[locale];
+const fmt = new Intl.NumberFormat(numberLocale);
+const href = (slug: string) => `${page.countryPath}/${slug}`;
+
+const vars = {
+  name: region.label,
+  inRegion: region.inRegion,
+  country,
+  cities: new Intl.ListFormat(numberLocale, { type: 'conjunction' }).format(region.cities.map((c) => c.label)),
+};
+const fill = (text: string) => fillTemplate(text, vars);
+
+const facts = [
+  { label: t.city.facts.country, value: country },
+  { label: r.facts.cities, value: String(region.cities.length) },
+  { label: r.facts.largest, value: region.cities[0].label },
+];
+
+/* Sam lead lub FAQ w pliku nie wyłącza artykułu z szablonu. */
+const entry = await pageEntry(locale, page.path);
+const hasArticle = !!entry?.body?.trim();
+const sections = r.article.map(([heading, paragraphs]) => ({ text: fill(heading), slug: slugify(fill(heading)), paragraphs: paragraphs.map(fill) }));
+
+const services = megaItem(locale, 'services')
+  .columns.filter((c) => c.href)
+  .map((c) => ({ label: c.title, href: c.href!, description: c.description }));
+
+const ld = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  serviceType: 'Local SEO',
+  name: fill(r.title),
+  areaServed: { '@type': 'AdministrativeArea', name: region.label, containedInPlace: { '@type': 'Country', name: country } },
+  provider: { '@type': 'Person', name: 'Adamczyk.TOP', url: new URL(navigation[locale].home, Astro.site).href },
+});
+---
+
+<PageHero eyebrow={fill(r.eyebrow)} title={fill(r.title)} class="region-hero" lede={entry?.data.lede ?? fill(r.lede)}>
+  <CTAButton href={navigation[locale].contact} label={l.cta} variant="accent" size="lg" />
+  <ArrowLink href={page.countryPath} label={country} />
+  <figure slot="aside" class="region-map">
+    <svg viewBox={`-10 -10 ${map.width + 20} ${map.height + 20}`} role="img" aria-label={`${region.label}, ${country}`}>
+      {map.regions.map((x) => <path d={x.d} class:list={{ 'is-home': x.name === region.id }} />)}
+      {region.cities.map((c) => <circle cx={c.x} cy={c.y} r="7" />)}
+    </svg>
+  </figure>
+</PageHero>
+
+<section class="region-facts" aria-label={region.label}>
+  <div class="container">
+    <dl data-reveal>
+      {
+        facts.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd>{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<LinkTiles
+  id="cities-title"
+  eyebrow={region.label}
+  title={r.citiesTitle}
+  lede={r.citiesLede}
+  items={region.cities.map((c) => ({ label: c.label, href: href(c.slug), description: fillTemplate(r.population, { n: fmt.format(c.pop) }) }))}
+  size="compact"
+  descriptions
+/>
+
+{
+  hasArticle ? (
+    <PageBody locale={locale} path={page.path} />
+  ) : (
+    <section class="region-article">
+      <div class="container">
+        <Article headings={sections.map((x) => ({ depth: 2, slug: x.slug, text: x.text }))} tocLabel={servicesCopy[locale].toc}>
+          {sections.map((x) => (
+            <>
+              <h2 id={x.slug}>{x.text}</h2>
+              {x.paragraphs.map((p) => (
+                <p>{p}</p>
+              ))}
+            </>
+          ))}
+        </Article>
+      </div>
+    </section>
+  )
+}
+
+<LinkTiles id="hubs-title" eyebrow={region.label} title={l.sections.services} lede={l.sections.servicesLede} items={services} tone="lavender" />
+
+<RelatedCases locale={locale} match={{ by: 'country', value: page.country }} title={l.sections.cases} />
+
+<RelatedPosts locale={locale} topics={[`country:${page.country}`]} services={['local']} />
+
+<FaqList eyebrow={region.label} title={l.sections.faq} items={entry?.data.faq ?? r.faq.map(([q, a]) => ({ q: fill(q), a: fill(a) }))} />
+
+<LinkTiles
+  id="regions-title"
+  eyebrow={country}
+  title={r.otherTitle}
+  items={regions.filter((x) => x.id !== region.id).map((x) => ({ label: x.label, href: href(x.slug) }))}
+  size="compact"
+  tone="lavender"
+/>
+
+<FinalCta locale={locale} />
+
+<script type="application/ld+json" set:html={ld} />
+
+<style>
+  :global(.region-hero .phero__title) {
+    max-inline-size: 100%;
+    font-size: clamp(3rem, 6.4vw, 9rem);
+    line-height: 1;
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .region-map {
+    margin: 0;
+    padding: clamp(2rem, 3vw, 4rem);
+    border-radius: 2.4rem;
+    background: color-mix(in srgb, var(--color-lavender-200) 60%, var(--color-paper-100));
+
+    svg {
+      display: block;
+      inline-size: 100%;
+      block-size: auto;
+      max-block-size: 42rem;
+    }
+
+    path {
+      fill: var(--color-paper-100);
+      stroke: var(--color-lavender-500);
+      stroke-width: 1.5;
+
+      &.is-home {
+        fill: var(--color-lavender-400);
+      }
+    }
+
+    circle {
+      fill: var(--color-electric-700);
+      stroke: var(--color-paper-100);
+      stroke-width: 2;
+    }
+  }
+
+  .region-facts dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 3.2rem;
+
+    div {
+      display: grid;
+      align-content: start;
+      gap: 1rem;
+      padding-block-start: 2.4rem;
+      border-block-start: 1px solid var(--color-paper-700);
+    }
+
+    dt {
+      color: var(--color-paper-1200);
+      font: 600 1.1rem/1.2 var(--font-heading);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    dd {
+      color: var(--color-midnight-1100);
+      font: 700 clamp(1.8rem, 1.25rem + 0.65vw, 2.2rem) / 1.2 var(--font-display);
+      letter-spacing: -0.03em;
+    }
+  }
+
+  .region-article {
+    padding-block: clamp(8rem, 10vw, 14.4rem);
+  }
+</style>
