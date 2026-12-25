@@ -1,0 +1,43 @@
+---
+/**
+ * Strona dzielnicy: <adres miasta>/<dzielnica>. Powstaje z pliku Markdown w kolekcji `pages`
+ * (pole `title` = nazwa), więc istnieją tylko dzielnice z własną treścią.
+ */
+import type { Locale } from '@configs/i18n';
+import { districtTiles, pageEntry, type SitePage } from '@funcs/site-pages';
+import { landing, fillTemplate } from '@static/pages/landing';
+import { locationsText } from '@static/pages/locations';
+import { navigation } from '@static/navigation';
+import PageHero from '@common/headings/PageHero.astro';
+import CTAButton from '@buttons/CTAButton.astro';
+import ArrowLink from '@buttons/ArrowLink.astro';
+import FinalCta from '@views/home-page/FinalCta.astro';
+import PageBody from './PageBody.astro';
+import LinkTiles from './LinkTiles.astro';
+import FaqList from './FaqList.astro';
+
+interface Props {
+  locale: Locale;
+  page: Extract<SitePage, { kind: 'district' }>;
+}
+
+const { locale, page } = Astro.props;
+const l = landing[locale];
+const t = locationsText[locale].district;
+const vars = { name: page.title, city: page.cityLabel };
+const entry = await pageEntry(locale, page.path);
+const siblings = (await districtTiles(locale, page.cityPath)).filter((d) => d.href !== page.path);
+---
+
+<PageHero eyebrow={fillTemplate(t.eyebrow, vars)} title={fillTemplate(t.title, vars)} lede={entry?.data.lede ?? fillTemplate(t.lede, vars)}>
+  <CTAButton href={navigation[locale].contact} label={l.cta} variant="accent" size="lg" />
+  <ArrowLink href={page.cityPath} label={page.cityLabel} />
+</PageHero>
+
+<PageBody locale={locale} path={page.path} />
+
+{siblings.length > 0 && <LinkTiles id="districts-title" eyebrow={page.cityLabel} title={t.siblingsTitle} items={siblings} size="compact" tone="lavender" />}
+
+<FaqList eyebrow={page.title} title={l.sections.faq} items={entry?.data.faq ?? []} />
+
+<FinalCta locale={locale} />

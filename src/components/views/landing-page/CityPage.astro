@@ -9,7 +9,7 @@ import type { ImageMetadata } from 'astro';
 import { render } from 'astro:content';
 import type { Locale } from '@configs/i18n';
 import type { SitePage } from '@funcs/site-pages';
-import { pageEntry } from '@funcs/site-pages';
+import { districtTiles, pageEntry } from '@funcs/site-pages';
 import { megaItem, normalizePath } from '@funcs/nav-context';
 import { landing, fillTemplate } from '@static/pages/landing';
 import { locationsText } from '@static/pages/locations';
@@ -75,6 +75,7 @@ const nearTiles: Tile[] = near.map(({ city: c, km }) => ({
 /* artykuł: plik z kolekcji `pages` albo szablon z danymi miasta */
 const entry = await pageEntry(locale, page.path);
 const custom = entry ? await render(entry) : null;
+const districts = await districtTiles(locale, page.path);
 const vars: Record<string, string> = {
   ...(locale === 'pl' ? { ...cityPhrases(city), ...localExamples(city, near) } : {}),
   name: city.label,
@@ -179,6 +180,8 @@ const ld = JSON.stringify({
     </Article>
   </div>
 </section>
+
+{districts.length > 0 && <LinkTiles id="districts-title" eyebrow={page.title} title={t.district.listTitle} items={districts} size="compact" />}
 
 <LinkTiles id="near-title" eyebrow={page.title} title={t.city.nearTitle} lede={t.city.nearLede} items={nearTiles} size="compact" tone="lavender" descriptions columns={4} />
 

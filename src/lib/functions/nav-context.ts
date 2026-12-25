@@ -1,5 +1,6 @@
 import { LOCALES, LOCALE_LABELS, type Locale } from '@configs/i18n';
 import { columnLinks, navigation, type NavColumn, type NavGroup, type NavItem } from '@static/navigation';
+import { citiesOf } from '@static/locations';
 
 /* ── Ścieżki i aktywna pozycja ── */
 
@@ -91,7 +92,11 @@ const pageLabels = (locale: Locale, contactLabel: string) => {
     if (item.type === 'mega')
       item.columns.forEach((c) => {
         add(c.href, c.title);
-        columnLinks(c).forEach((l) => add(l.href, l.label));
+        columnLinks(c).forEach((l) => {
+          add(l.href, l.label);
+          // Miasta spoza menu – poziom nad dzielnicą.
+          if (l.flag) citiesOf(l.flag, locale).forEach((city) => add(`${normalizePath(l.href)}/${city.slug}`, city.label));
+        });
       });
   });
   add(nav.contact, contactLabel);

@@ -40,6 +40,7 @@ export type SitePage = Base &
     | { kind: 'expertise' }
     | { kind: 'group'; group: GroupKind }
     | { kind: 'topic'; topic: TopicKind; flag?: FlagCode; match?: CaseMatch; cityId?: string; country?: FlagCode; slug?: string }
+    | { kind: 'district'; cityId: string; cityLabel: string; cityPath: string }
     | { kind: 'blog'; category?: BlogCategory }
     | { kind: 'post'; entry: CollectionEntry<'blog'> }
     | { kind: 'contact' }
@@ -180,6 +181,27 @@ export async function sitePages(locale: Locale): Promise<SitePage[]> {
     );
   });
 
+  /* Dzielnice: pliki z polem `title` w katalogu miasta (np. pages/pl/specjalizacje/lokalizacje/polska/warszawa/mokotow.md). */
+  const home = normalizePath(nav.home);
+  const cityPages = new Map(pages.flatMap((p) => (p.kind === 'topic' && p.cityId ? [[p.path, { id: p.cityId, label: p.title }] as const] : [])));
+  const districts = await getCollection('pages', (e) => e.id.startsWith(`${locale}/`) && !!e.data.title);
+  districts.forEach((entry) => {
+    const path = `${home === '/' ? '' : home}/${entry.id.slice(locale.length + 1)}`;
+    const cut = path.lastIndexOf('/');
+    const cityPath = path.slice(0, cut);
+    const city = cityPages.get(cityPath);
+    if (!city) return;
+    pages.push({
+      kind: 'district',
+      key: `district:${city.id}:${path.slice(cut + 1)}`,
+      path,
+      title: entry.data.title!,
+      cityId: city.id,
+      cityLabel: city.label,
+      cityPath,
+    });
+  });
+
   if (techCol.href) {
     pages.push({ kind: 'group', group: 'technologies', key: 'group:technologies', path: techCol.href, title: techCol.title });
     platformsFor(locale).forEach((p) =>
@@ -237,6 +259,16 @@ export async function pageEntry(locale: Locale, path: string) {
   const home = normalizePath(navigation[locale].home);
   const rest = normalizePath(path).slice(home === '/' ? 1 : home.length + 1);
   return getEntry('pages', `${locale}/${rest}`);
+}
+
+/** Dzielnice miasta, które mają stronę – alfabetycznie. */
+export async function districtTiles(locale: Locale, cityPath: string) {
+  const home = normalizePath(navigation[locale].home);
+  const dir = `${locale}${home === '/' ? cityPath : cityPath.slice(home.length)}/`;
+  const entries = await getCollection('pages', (e) => e.id.startsWith(dir) && !e.id.slice(dir.length).includes('/') && !!e.data.title);
+  return entries
+    .map((e) => ({ label: e.data.title!, href: `${cityPath}/${e.id.slice(dir.length)}` }))
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
 }
 
 /** Wpisy bloga danego języka – od najnowszego. */

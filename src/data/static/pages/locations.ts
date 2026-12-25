@@ -36,6 +36,8 @@ export interface LocationsText {
         /** Akapity artykułu miasta: [nagłówek, akapity][] */
         article: [string, string[]][];
     };
+    /** Strony dzielnic. Znaczniki: {name} – dzielnica, {city} – miasto. */
+    district: { eyebrow: string; title: string; lede: string; metaTitle: string; metaDescription: string; listTitle: string; siblingsTitle: string };
     cases: { country: string; city: string; nearby: string; general: string };
     countryName: Record<FlagCode, string>;
 }
@@ -105,6 +107,15 @@ const pl: LocationsText = {
             ],
         ],
     },
+    district: {
+        eyebrow: 'Dzielnica · {city}',
+        title: 'Pozycjonowanie lokalne: {name}',
+        lede: 'SEO lokalne dla firm, które obsługują klientów w okolicy: {name}, {city}.',
+        metaTitle: 'Pozycjonowanie {name}, {city} | Adamczyk.TOP',
+        metaDescription: 'Pozycjonowanie lokalne firm: {name}, {city}. Mapy Google, Profil Firmy i strony usług dla klientów z okolicy.',
+        listTitle: 'Dzielnice',
+        siblingsTitle: 'Inne dzielnice',
+    },
     cases: { country: 'Realizacje w tym kraju', city: 'Realizacje w tym mieście', nearby: 'Realizacje w okolicy', general: 'Wybrane realizacje' },
     countryName: { pl: 'Polska', es: 'Hiszpania', us: 'USA' },
 };
@@ -173,6 +184,15 @@ const en: LocationsText = {
             ],
         ],
     },
+    district: {
+        eyebrow: 'District · {city}',
+        title: 'Local SEO in {name}',
+        lede: 'Local SEO for businesses serving customers in {name}, {city}.',
+        metaTitle: 'Local SEO in {name}, {city} | Adamczyk.TOP',
+        metaDescription: 'Local SEO for businesses in {name}, {city}: Google Maps, Business Profile and service pages for nearby customers.',
+        listTitle: 'Districts',
+        siblingsTitle: 'Other districts',
+    },
     cases: { country: 'Projects in this country', city: 'Projects in this city', nearby: 'Projects nearby', general: 'Selected projects' },
     countryName: { pl: 'Poland', es: 'Spain', us: 'United States' },
 };
@@ -240,6 +260,15 @@ const es: LocationsText = {
                 ],
             ],
         ],
+    },
+    district: {
+        eyebrow: 'Distrito · {city}',
+        title: 'SEO local en {name}',
+        lede: 'SEO local para negocios que atienden a clientes en {name}, {city}.',
+        metaTitle: 'SEO local en {name}, {city} | Adamczyk.TOP',
+        metaDescription: 'SEO local para negocios en {name}, {city}: Google Maps, Perfil de Empresa y páginas de servicios para clientes de la zona.',
+        listTitle: 'Distritos',
+        siblingsTitle: 'Otros distritos',
     },
     cases: { country: 'Proyectos en este país', city: 'Proyectos en esta ciudad', nearby: 'Proyectos cercanos', general: 'Proyectos destacados' },
     countryName: { pl: 'Polonia', es: 'España', us: 'Estados Unidos' },

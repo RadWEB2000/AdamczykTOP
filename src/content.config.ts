@@ -56,6 +56,8 @@ const blog = defineCollection({
 const pages = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/pages' }),
   schema: z.object({
+    /** Tylko dzielnice (<adres miasta>/<dzielnica>.md): nazwa. Taki plik tworzy nową stronę pod miastem. */
+    title: z.string().trim().min(1).optional(),
     /** Lead – zastępuje domyślny z szablonu. */
     lede: z.string().optional(),
     /** Opis do meta description. */
