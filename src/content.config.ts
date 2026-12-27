@@ -36,6 +36,7 @@ const blog = defineCollection({
       tags: z.array(z.string().trim().min(1)).default([]).transform((tags) => [...new Set(tags)]),
       translationKey: z.string(),
       cover: image().optional(),
+      ogImage: image().optional(),
       /** Bez nadpisania korzystamy z profilu właściciela strony. */
       author: z.string().trim().min(1).optional(),
       authorBio: z.string().optional(),

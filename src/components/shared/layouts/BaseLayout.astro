@@ -1,5 +1,7 @@
 ---
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import pageImages from "../../../data/social-images.json";
 import "@css/global.css";
 import "vanilla-cookieconsent/dist/cookieconsent.css";
 import "@css/cookie-consent.css";
@@ -12,6 +14,8 @@ import { breadcrumbTrail } from "@funcs/nav-context";
 import Analytics from "@vercel/analytics/astro";
 
 interface Props {
+  post?: boolean;
+  socialImage?: ImageMetadata;
   title: string;
   description?: string;
   /**
@@ -33,6 +37,13 @@ const {
 
 const locale = (Astro.currentLocale ?? DEFAULT_LOCALE) as Locale;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const images = import.meta.glob<ImageMetadata>("/src/assets/images/cms/*.webp", { import: "default" });
+const key = canonical.pathname.replace(/\/$/, "") || "/";
+const file = (pageImages as Record<string, string>)[key];
+const source = Astro.props.post ? Astro.props.socialImage : file && await images["/src/" + file]?.();
+const social = source && await getImage({
+  src: source, width: 1200, height: 630, fit: "cover", format: "jpg", quality: 90,
+});
 const hreflangs = Object.entries(alternates) as [Locale, string][];
 const xDefault = alternates[DEFAULT_LOCALE];
 
@@ -71,6 +82,20 @@ const breadcrumbLd = trail.length
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1s"
     />
     <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:type" content={Astro.props.post ? "article" : "website"} />
+    <meta property="og:site_name" content="Adamczyk.TOP" />
+    {social && <>
+      <meta property="og:image" content={new URL(social.src, Astro.site).href} />
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={title} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={new URL(social.src, Astro.site).href} />
+    </>}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="canonical" href={canonical} />
     {hreflangs.map(([code, href]) => (

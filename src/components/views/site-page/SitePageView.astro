@@ -91,7 +91,9 @@ const description = entry?.data.description ?? meta.description;
 const crumb = page.kind === 'contact' ? translations[locale].breadcrumbs.contact : page.title;
 ---
 
-<BaseLayout title={meta.title} description={description} alternates={alternates} crumb={crumb}>
+<BaseLayout title={meta.title} description={description} alternates={alternates} crumb={crumb}
+  post={page.kind === 'post'}
+  socialImage={page.kind === 'post' ? page.entry.data.ogImage ?? page.entry.data.cover : undefined}>
   {page.kind === 'about' && <AboutPage locale={locale} />}
   {page.kind === 'region' && <RegionPage locale={locale} page={page} />}
   {page.kind === 'district' && <DistrictPage locale={locale} page={page} />}
