@@ -53,6 +53,8 @@ const id = `toc-${Math.random().toString(36).slice(2, 8)}`;
 </div>
 
 <script>
+  import '@funcs/embeds';
+
   /* Spis treści: podświetla sekcję, którą właśnie czytasz. */
   document.querySelectorAll<HTMLElement>('[data-toc]').forEach((toc) => {
     const links = [...toc.querySelectorAll<HTMLAnchorElement>('a')];

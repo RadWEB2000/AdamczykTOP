@@ -34,6 +34,39 @@ W nagłówku wpisu udostępnianie i narzędzia AI korzystają z publicznego adre
 | Wolna interakcja | Zmierz INP. |
 ```
 
+## Galeria
+
+Każde zdjęcie wpisz w osobnej linii. Liczbę kolumn ustawia klasa `columns-2`, `columns-3` albo `columns-4`. Na telefonie galeria ma dwie kolumny. Miniatury są kadrowane do proporcji 4:3.
+
+```md
+<div class="photo-gallery columns-3">
+
+![Panel sklepu](../../../assets/images/others/worker.webp)
+![Zespół przy pracy](../../../assets/images/me/suit-03.webp)
+
+</div>
+```
+
+## Film lub iframe
+
+Najwygodniej dodać go w Nexusie, który zamieni adres filmu na adres odtwarzacza. W `data-src` jest adres iframe, a w linku publiczna strona. Do kliknięcia czytelnik widzi kartę z tytułem i nic nie jest pobierane z zewnętrznego serwisu. Klasa `embed square` daje format 1:1, a `embed vertical` 9:16.
+
+```md
+<figure class="embed" data-src="https://www.youtube-nocookie.com/embed/ID_FILMU">
+<a href="https://www.youtube.com/watch?v=ID_FILMU">Tytuł filmu</a>
+</figure>
+```
+
+## Kod
+
+Po trzech grawisach podaj język, np. `html`, `css`, `js`, `ts`, `php`, `json` lub `bash`. Kolory dodaje Astro podczas budowania strony.
+
+````md
+```css
+.menu { display: grid; }
+```
+````
+
 ## Wyróżniony link PMA
 
 Wpleć fragment frazy w opis tego, co czytelnik znajdzie po kliknięciu.
