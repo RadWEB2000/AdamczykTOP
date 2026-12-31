@@ -16,6 +16,7 @@ import SectionHeading from '@common/headings/SectionHeading.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import Article from '@common/article/Article.astro';
 import PostTags from '@cards/PostTags.astro';
+import { faqItems } from '@funcs/faq';
 import FaqList from '@views/landing-page/FaqList.astro';
 import { landing } from '@static/pages/landing';
 import { authorName, authorPhoto, findAuthor } from '@funcs/authors';
@@ -36,7 +37,8 @@ const card = postCard(locale, entry);
 const { data } = entry;
 const url = new URL(card.href, Astro.site).href;
 const faqTitle = landing[locale].sections.faq;
-const toc = data.faq.length ? [...headings, { depth: 2, slug: 'faq-title', text: faqTitle }] : headings;
+const faq = faqItems(data.faq, locale);
+const toc = faq.length ? [...headings, { depth: 2, slug: 'faq-title', text: faqTitle }] : headings;
 /* Profil z Nexusa; autor spoza listy ma tylko podpis i bio wpisane we wpisie. */
 const person = findAuthor(data.author);
 const author = person ? authorName(person) : data.author!;
@@ -117,7 +119,7 @@ const ld = JSON.stringify({
     <Article headings={toc} tocLabel={t.toc}>
       <Content />
       <footer slot="after" class="article__end">
-        <FaqList compact eyebrow="FAQ" title={faqTitle} items={data.faq} />
+        <FaqList compact eyebrow="FAQ" title={faqTitle} items={faq} />
         <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
       </footer>
       <div slot="sidebar" class:list={['author', { 'author--owner': isOwner && portrait }]}>

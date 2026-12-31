@@ -24,6 +24,7 @@ import CTAButton from '@buttons/CTAButton.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import LinkTiles, { type Tile } from './LinkTiles.astro';
+import { faqItems } from '@funcs/faq';
 import FaqList from './FaqList.astro';
 import RelatedCases from './RelatedCases.astro';
 import RelatedPosts from './RelatedPosts.astro';
@@ -91,7 +92,7 @@ const headings = custom?.headings ?? sections.map((x) => ({ depth: 2, slug: x.sl
 const Content = custom?.Content;
 
 const title = fillTemplate(l.topics.city.title, vars);
-const faq = entry?.data.faq ?? t.city.faq.map(([q, a]) => ({ q: fillTemplate(q, vars), a: fillTemplate(a, vars) }));
+const faq = entry?.data.faq ? faqItems(entry.data.faq, locale) : t.city.faq.map(([q, a]) => ({ q: fillTemplate(q, vars), a: fillTemplate(a, vars) }));
 
 const [audit, seo, technical, content, links] = megaItem(locale, 'services').columns;
 const destinations = [seo.links[1], audit.links[0], audit.links[2], content.links[1], technical, links];

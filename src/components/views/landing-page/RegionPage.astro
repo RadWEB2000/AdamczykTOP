@@ -18,6 +18,7 @@ import ArrowLink from '@buttons/ArrowLink.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import LinkTiles from './LinkTiles.astro';
 import PageBody from './PageBody.astro';
+import { faqItems } from '@funcs/faq';
 import FaqList from './FaqList.astro';
 import RelatedCases from './RelatedCases.astro';
 import RelatedPosts from './RelatedPosts.astro';
@@ -135,7 +136,7 @@ const ld = JSON.stringify({
 
 <RelatedPosts locale={locale} topics={[`country:${page.country}`]} services={['local']} />
 
-<FaqList eyebrow={region.label} title={l.sections.faq} items={entry?.data.faq ?? r.faq.map(([q, a]) => ({ q: fill(q), a: fill(a) }))} />
+<FaqList eyebrow={region.label} title={l.sections.faq} items={entry?.data.faq ? faqItems(entry.data.faq, locale) : r.faq.map(([q, a]) => ({ q: fill(q), a: fill(a) }))} />
 
 <LinkTiles
   id="regions-title"

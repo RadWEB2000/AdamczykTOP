@@ -14,6 +14,7 @@ import ArrowLink from '@buttons/ArrowLink.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import PageBody from './PageBody.astro';
 import LinkTiles from './LinkTiles.astro';
+import { faqItems } from '@funcs/faq';
 import FaqList from './FaqList.astro';
 
 interface Props {
@@ -38,6 +39,6 @@ const siblings = (await districtTiles(locale, page.cityPath)).filter((d) => d.hr
 
 {siblings.length > 0 && <LinkTiles id="districts-title" eyebrow={page.cityLabel} title={t.siblingsTitle} items={siblings} size="compact" tone="lavender" />}
 
-<FaqList eyebrow={page.title} title={l.sections.faq} items={entry?.data.faq ?? []} />
+<FaqList eyebrow={page.title} title={l.sections.faq} items={faqItems(entry?.data.faq ?? [], locale)} />
 
 <FinalCta locale={locale} />

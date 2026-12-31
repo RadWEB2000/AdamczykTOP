@@ -2,7 +2,10 @@ import { defineCollection } from 'astro:content';
 import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-const faq = z.array(z.object({ q: z.string().trim().min(1), a: z.string().trim().min(1) }));
+/** Pytanie tylko tej strony (`q`, `a`) albo pytanie ze wspólnej bazy src/data/faq.json (`id`); tekst zwraca @funcs/faq. */
+const faq = z.array(
+  z.union([z.object({ id: z.string().trim().min(1) }), z.object({ q: z.string().trim().min(1), a: z.string().trim().min(1) })]),
+);
 
 /**
  * Opisy case studies (Markdown), osobno dla każdego języka:
@@ -74,4 +77,10 @@ const authors = defineCollection({
   schema: ({ image }) => z.object({ photo: image().optional() }),
 });
 
-export const collections = { caseStudies, blog, pages, authors };
+/** Opinie – pełne dane i opis pól w @funcs/testimonials. Kolekcja przygotowuje zdjęcia. */
+const testimonials = defineCollection({
+  loader: file('src/data/testimonials.json', { parser: (text) => JSON.parse(text).list }),
+  schema: ({ image }) => z.object({ photo: image().optional() }),
+});
+
+export const collections = { caseStudies, blog, pages, authors, testimonials };

@@ -6,20 +6,15 @@
  * Na stronie „O mnie” karuzela pokazuje po jednej pełnej rekomendacji.
  */
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
 import { aboutPage, profile } from '@static/pages/about';
-import { anonymousReview, recommendations, relationshipLabels, type PortraitImage } from '@static/testimonials';
+import { anonymousReview, relationshipLabels, testimonialPhoto, testimonialsFor } from '@funcs/testimonials';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
 import CTAButton from '@buttons/CTAButton.astro';
 import ReviewControls from '@views/home-page/ReviewControls.astro';
-import aleksandra from '@img/testimonials/aleksandra-sniezek-portrait.webp';
-import damian from '@img/testimonials/damian-galan-portrait.webp';
-import irena from '@img/testimonials/irena-politowska-portrait.webp';
-import client from '@img/testimonials/client.svg';
-import pawel from '@img/testimonials/pawel-barton-portrait.webp';
+import placeholder from '@img/testimonials/client.svg';
 
 interface Props {
   locale: Locale;
@@ -30,25 +25,28 @@ const { locale, featured = false } = Astro.props;
 const { testimonials, about } = home[locale];
 const { reviews } = aboutPage[locale];
 const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' });
-const people = recommendations.map((item) => {
-  const { relationship, photo, excerptIndex } = item;
-  const { name, company } = item.relationship === 'client' ? anonymousReview[locale] : item;
-  const date = item.relationship === 'client' ? undefined : item.date;
-  const sentences = item[locale];
-  const quote = featured ? sentences.join(' ') : sentences[excerptIndex];
-  const label = relationshipLabels[locale][relationship];
-  return { name, company, relationship, label, photo, date, paragraphs: quote.split('\n') };
-});
-
-const photos: Record<PortraitImage, ImageMetadata> = {
-  'aleksandra-sniezek': aleksandra,
-  'damian-galan': damian,
-  'irena-politowska': irena,
-  client,
-  'pawel-barton': pawel,
-};
+const people = await Promise.all(
+  testimonialsFor(Astro.url.pathname, locale).map(async (item) => {
+    const { relationship, anonymous, date } = item;
+    const { name, company } = anonymous ? anonymousReview[locale] : item;
+    const quote = featured ? item.text[locale] : item.excerpt[locale] || item.text[locale];
+    const photo = await testimonialPhoto(item);
+    return {
+      name,
+      company,
+      relationship,
+      anonymous,
+      date: anonymous ? undefined : date,
+      label: relationshipLabels[locale][relationship],
+      photo: photo ?? placeholder,
+      drawing: !photo || anonymous,
+      paragraphs: quote.split('\n').filter((paragraph) => paragraph.trim()),
+    };
+  }),
+);
 ---
 
+{people.length > 0 && (
 <section
   class:list={['reviews', { 'reviews--featured': featured }]}
   id="recommendations"
@@ -93,15 +91,15 @@ const photos: Record<PortraitImage, ImageMetadata> = {
           <li class="review">
             <figure class="review__card">
               <Image
-                class:list={['review__photo', { 'review__photo--anonymous': person.relationship === 'client' }]}
-                src={photos[person.photo]}
+                class:list={['review__photo', { 'review__photo--anonymous': person.drawing }]}
+                src={person.photo}
                 alt=""
                 widths={[400, 640]}
                 sizes={featured ? '(min-width: 720px) 22vw, 96px' : '(min-width: 900px) 30vw, 80vw'}
                 loading="lazy"
               />
               <figcaption class="review__body">
-                {person.relationship === 'client' ? (
+                {person.anonymous ? (
                   <div class="review__quote">
                     {person.paragraphs.map((paragraph) => <p>{paragraph.trim()}</p>)}
                   </div>
@@ -110,7 +108,7 @@ const photos: Record<PortraitImage, ImageMetadata> = {
                     <svg class="review__mark" viewBox="0 0 32 26" aria-hidden="true">
                       <path d="M0 26 15 0h8L8 26zM10 26 25 0h7L17 26z" />
                     </svg>
-                    <blockquote class="review__quote" cite={featured ? profile.linkedin : undefined}>
+                    <blockquote class="review__quote" cite={featured && person.relationship === 'colleague' ? profile.linkedin : undefined}>
                       {person.paragraphs.map((paragraph) => <p>{paragraph.trim()}</p>)}
                     </blockquote>
                   </Fragment>
@@ -154,6 +152,7 @@ const photos: Record<PortraitImage, ImageMetadata> = {
     )}
   </div>
 </section>
+)}
 
 <script>
   import { initHorizontalScroll } from '@funcs/horizontal-scroll';

@@ -15,7 +15,7 @@ faq:
 tags: [Audyt SEO, SEO techniczne]
 ```
 
-Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie.
+Szablon dodaje pytania do spisu treści jako jedną sekcję, generuje dane FAQPage i wyświetla tagi pod akordeonem. Jeśli pominiesz `faq`, sekcja zniknie. Zamiast `q` i `a` możesz podać `id` pytania ze wspólnej bazy `src/data/faq.json` (w Nexusie: Treści → Pytania FAQ). Pytanie bez wersji w języku strony się nie wyświetli.
 
 Bio autora znajduje się pod spisem treści w lewej kolumnie. W układzie jednokolumnowym trafia pod tagi na końcu wpisu. Bio, funkcję, zdjęcie i linki autorów edytujesz w Nexusie (**System → Użytkownicy**), a zapisuje je [plik autorów](../src/data/authors.json). We wpisie `author` to identyfikator z tego pliku, a jego brak oznacza właściciela strony. `authorBio` zastępuje bio tylko w danym wpisie. Autorowi bez profilu wpisz w `author` imię i nazwisko.
 
