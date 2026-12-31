@@ -1,0 +1,26 @@
+[
+  {
+    "id": "radoslaw-adamczyk",
+    "owner": true,
+    "firstName": "Radosław",
+    "lastName": "Adamczyk",
+    "photo": "../assets/images/me/suit-05.webp",
+    "role": {
+      "pl": "Konsultant SEO",
+      "en": "SEO consultant",
+      "es": "Consultor SEO"
+    },
+    "bio": {
+      "pl": "Łączę SEO z programowaniem. Dla firm z Polski, Hiszpanii i USA analizuję ruch z wyszukiwarek, planuję treści i sam wdrażam poprawki w kodzie.",
+      "en": "I combine SEO and web development. I analyse search traffic, plan content and implement technical fixes for businesses in the US, Spain and Poland.",
+      "es": "Combino SEO y programación. Analizo el tráfico orgánico, planifico contenidos e implemento mejoras en el código para empresas de España, Polonia y EE. UU."
+    },
+    "links": {
+      "website": "",
+      "facebook": "https://www.facebook.com/profile.php?id=61563233255885",
+      "youtube": "https://www.youtube.com/@adamczyk-top",
+      "instagram": "https://www.instagram.com/adamczyk.top_pl/",
+      "linkedin": "https://www.linkedin.com/in/rados%C5%82aw-adamczyk-853948195/"
+    }
+  }
+]

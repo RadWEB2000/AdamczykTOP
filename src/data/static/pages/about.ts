@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '@configs/i18n';
+import { owner } from '@funcs/authors';
 import sunrise from '@img/companies/sunrise-system.svg';
 import fourReal from '@img/companies/4real.svg';
 import lumo from '@img/companies/lumo.svg';
@@ -8,14 +9,15 @@ import trafficTrends from '@img/companies/traffictrends.svg';
 import takeGroup from '@img/companies/take-group.png';
 import lokomotywa from '@img/companies/studio-lokomotywa.svg';
 
+/** Imię, nazwisko i profile społecznościowe właściciela pochodzą z src/data/authors.json. */
 export const profile = {
-  givenName: 'Radosław',
-  familyName: 'Adamczyk',
+  givenName: owner.firstName,
+  familyName: owner.lastName,
   useme: 'https://useme.com/pl/roles/contractor/radoslaw-adamczyk%2C159563/',
-  facebook: 'https://www.facebook.com/profile.php?id=61563233255885',
-  youtube: 'https://www.youtube.com/@adamczyk-top',
-  instagram: 'https://www.instagram.com/adamczyk.top_pl/',
-  linkedin: 'https://www.linkedin.com/in/rados%C5%82aw-adamczyk-853948195/',
+  facebook: owner.links.facebook,
+  youtube: owner.links.youtube,
+  instagram: owner.links.instagram,
+  linkedin: owner.links.linkedin,
 };
 export const featuredCases = ['p-001', 'p-002', 'p-003'];
 export const featuredPosts = ['seo-audit-checklist', 'hreflang-guide', 'schema-ai-search'];

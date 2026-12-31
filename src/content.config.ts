@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const faq = z.array(z.object({ q: z.string().trim().min(1), a: z.string().trim().min(1) }));
@@ -37,7 +37,7 @@ const blog = defineCollection({
       translationKey: z.string(),
       cover: image().optional(),
       ogImage: image().optional(),
-      /** Bez nadpisania korzystamy z profilu właściciela strony. */
+      /** Identyfikator z src/data/authors.json. Bez nadpisania korzystamy z profilu właściciela strony. */
       author: z.string().trim().min(1).optional(),
       authorBio: z.string().optional(),
       faq: faq.default([]),
@@ -68,4 +68,10 @@ const pages = defineCollection({
   }),
 });
 
-export const collections = { caseStudies, blog, pages };
+/** Autorzy wpisów – pełne dane i opis pól w @funcs/authors. Kolekcja przygotowuje zdjęcia. */
+const authors = defineCollection({
+  loader: file('src/data/authors.json'),
+  schema: ({ image }) => z.object({ photo: image().optional() }),
+});
+
+export const collections = { caseStudies, blog, pages, authors };

@@ -18,9 +18,8 @@ import Article from '@common/article/Article.astro';
 import PostTags from '@cards/PostTags.astro';
 import FaqList from '@views/landing-page/FaqList.astro';
 import { landing } from '@static/pages/landing';
-import { aboutPage, profile } from '@static/pages/about';
+import { authorName, authorPhoto, findAuthor } from '@funcs/authors';
 import { navigation } from '@static/navigation';
-import portrait from '@img/me/suit-05.webp';
 import PostActions from './PostActions.astro';
 import SocialIcon from '@ui/SocialIcon.astro';
 
@@ -38,17 +37,23 @@ const { data } = entry;
 const url = new URL(card.href, Astro.site).href;
 const faqTitle = landing[locale].sections.faq;
 const toc = data.faq.length ? [...headings, { depth: 2, slug: 'faq-title', text: faqTitle }] : headings;
-const owner = `${profile.givenName} ${profile.familyName}`;
-const author = data.author ?? owner;
-const isOwner = author === owner;
+/* Profil z Nexusa; autor spoza listy ma tylko podpis i bio wpisane we wpisie. */
+const person = findAuthor(data.author);
+const author = person ? authorName(person) : data.author!;
+const isOwner = !!person?.owner;
+const portrait = person && (await authorPhoto(person));
+const role = person?.role[locale];
 const about = navigation[locale].items.find((item) => item.id === 'about');
-const bio = data.authorBio ?? (isOwner ? t.authorBio : undefined);
-const socials = [
-  { name: 'Facebook', href: profile.facebook },
-  { name: 'YouTube', href: profile.youtube },
-  { name: 'Instagram', href: profile.instagram },
-  { name: 'LinkedIn', href: profile.linkedin },
-] as const;
+const bio = data.authorBio?.trim() || person?.bio[locale];
+const socials = (
+  [
+    { name: 'Facebook', href: person?.links.facebook },
+    { name: 'YouTube', href: person?.links.youtube },
+    { name: 'Instagram', href: person?.links.instagram },
+    { name: 'LinkedIn', href: person?.links.linkedin },
+  ] as const
+).filter(({ href }) => href);
+const website = person?.links.website;
 
 /* Najpierw wspólne tagi, usługi i specjalizacje, potem kategoria i data. */
 const all = await blogPosts(locale);
@@ -65,7 +70,13 @@ const ld = JSON.stringify({
   description: data.description,
   datePublished: data.date.toISOString(),
   dateModified: (data.updated ?? data.date).toISOString(),
-  author: { '@type': 'Person', name: author, url: isOwner && about ? new URL(about.href, Astro.site) : undefined },
+  author: {
+    '@type': 'Person',
+    name: author,
+    jobTitle: role || undefined,
+    url: isOwner && about ? new URL(about.href, Astro.site) : website || undefined,
+    sameAs: socials.length ? socials.map(({ href }) => href) : undefined,
+  },
   inLanguage: locale,
   mainEntityOfPage: url,
 });
@@ -109,8 +120,8 @@ const ld = JSON.stringify({
         <FaqList compact eyebrow="FAQ" title={faqTitle} items={data.faq} />
         <PostTags tags={card.tags} href={nav.href} label={t.tags} showLabel />
       </footer>
-      <div slot="sidebar" class:list={['author', { 'author--owner': isOwner }]}>
-        {isOwner && (
+      <div slot="sidebar" class:list={['author', { 'author--owner': isOwner && portrait }]}>
+        {isOwner && portrait && (
           <div class="author__portrait">
             <svg viewBox="0 0 32 26" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 26 15 0h8L8 26z" fill="var(--color-lavender-400)" />
@@ -126,14 +137,16 @@ const ld = JSON.stringify({
             />
           </div>
         )}
+        {!isOwner && portrait && <Image class="author__avatar" src={portrait} width={176} height={176} fit="cover" alt="" loading="lazy" />}
         <div class="author__identity">
           <p class="author__name">{author}</p>
-          {isOwner && <p class="author__role">{aboutPage[locale].role}</p>}
+          {role && <p class="author__role">{role}</p>}
         </div>
         {bio && <p class="author__bio">{bio}</p>}
-        {isOwner && (
+        {(isOwner || website || socials.length > 0) && (
           <div class="author__links">
-            {about && <ArrowLink href={about.href} label={about.label} rel="author" />}
+            {isOwner && about && <ArrowLink href={about.href} label={about.label} rel="author" />}
+            {!isOwner && website && <ArrowLink href={website} label={new URL(website).hostname.replace(/^www\./, '')} external />}
             <div class="author__socials">
               {socials.map(({ name, href }) => (
                 <a {href} target="_blank" rel="noopener noreferrer" aria-label={`${author} · ${name}`} title={name}>
@@ -267,6 +280,13 @@ const ld = JSON.stringify({
       object-position: center bottom;
       filter: drop-shadow(0 .8rem 1rem #12152720);
     }
+  }
+
+  .author__avatar {
+    inline-size: 8.8rem;
+    block-size: 8.8rem;
+    object-fit: cover;
+    border-radius: 1.6rem;
   }
 
   .author__name {
