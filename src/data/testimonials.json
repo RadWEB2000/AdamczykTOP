@@ -1,24 +1,6 @@
 {
   "list": [
     {
-      "id": "klient",
-      "relationship": "client",
-      "anonymous": true,
-      "name": "",
-      "company": "",
-      "photo": "../assets/images/testimonials/client.svg",
-      "text": {
-        "pl": "Klient docenił szybki kontakt i pomoc w rozwiązywaniu problemów technicznych. Zwrócił też uwagę na dotrzymywanie terminów i przydatne wskazówki dotyczące rozwoju strony.",
-        "en": "The client appreciated the quick responses and help resolving technical issues. They also valued having deadlines met and receiving practical advice on improving the site.",
-        "es": "El cliente valoró la rapidez de las respuestas y la ayuda para resolver problemas técnicos. También destacó el cumplimiento de los plazos y los consejos prácticos para mejorar la web."
-      },
-      "excerpt": {
-        "pl": "Klient docenił szybki kontakt i pomoc w rozwiązywaniu problemów technicznych.",
-        "en": "The client appreciated the quick responses and help resolving technical issues.",
-        "es": "El cliente valoró la rapidez de las respuestas y la ayuda para resolver problemas técnicos."
-      }
-    },
-    {
       "id": "irena-politowska",
       "relationship": "colleague",
       "name": "Irena Politowska",

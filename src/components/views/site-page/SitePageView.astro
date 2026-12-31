@@ -77,7 +77,7 @@ const meta = ((): { title: string; description: string } => {
         description: blogPage[locale].metaDescription,
       };
     case 'post':
-      return { title: `${page.entry.data.title} | Adamczyk.TOP`, description: page.entry.data.description };
+      return { title: page.entry.data.metaTitle ?? `${page.entry.data.title} | Adamczyk.TOP`, description: page.entry.data.description };
     case 'contact':
       return { title: contactPage[locale].metaTitle, description: contactPage[locale].metaDescription };
     case 'calculator':
