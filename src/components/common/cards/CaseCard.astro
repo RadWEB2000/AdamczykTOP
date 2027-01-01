@@ -5,7 +5,7 @@
  * Hover: karta lekko się unosi, zrzut się przybliża, nazwa dostaje podkreślenie.
  * Używana na stronie głównej i na liście /case-studies.
  */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { CaseCardData } from '@static/case-studies';
 
 interface Props {
@@ -24,7 +24,7 @@ const Heading = `h${level}` as 'h2' | 'h3';
 <a class:list={['ccard', { 'ccard--compact': !item.expanded }]} href={item.href} title={!item.expanded ? permalink : undefined}>
   {item.expanded ? <div class="ccard__frame">
     <span class="ccard__chrome" aria-hidden="true"><i></i><i></i><i></i></span>
-    <Image
+    <Photo
       class="ccard__shot"
       src={item.image}
       alt=""

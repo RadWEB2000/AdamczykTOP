@@ -1,7 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
+import { profile } from '@static/pages/about';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
 import { siteImage } from '@funcs/images';
@@ -18,10 +19,10 @@ const { about } = home[locale];
 <section class="about" aria-labelledby="about-title">
   <div class="about__inner container">
     <figure class="about__media" data-reveal>
-      <Image
+      <Photo
         class="about__photo"
         src={photo}
-        alt={about.photoAlt}
+        alt={`${profile.givenName} ${profile.familyName}`}
         widths={[560, 840, 1200]}
         sizes="(min-width: 1024px) 50vw, 100vw"
         loading="lazy"

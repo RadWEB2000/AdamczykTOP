@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { aboutPage, career, profile } from '@static/pages/about';
 import ArrowLink from '@buttons/ArrowLink.astro';
@@ -32,7 +32,7 @@ const label = (value: string) => month.format(new Date(value));
             </p>
             <h3>{step.company}</h3>
             <p class="details">{step[locale]}</p>
-            <Image
+            <Photo
               class:list={['agency', { 'agency--square': step.logo.width === step.logo.height }]}
               src={step.logo}
               alt=""

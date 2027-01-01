@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { aboutPage, featuredCases, featuredPosts } from '@static/pages/about';
 import { home } from '@static/pages/home';
@@ -39,7 +39,7 @@ const posts = featuredPosts.flatMap((key) => {
 <section class="interests" aria-labelledby="interests-title">
   <div class="interests__inner container">
     <div class="photo" data-reveal>
-      <Image src={outside} alt="" widths={[400, 640, 960]} sizes="(max-width: 800px) 85vw, 36vw" loading="lazy" />
+      <Photo src={outside} alt="" widths={[400, 640, 960]} sizes="(max-width: 800px) 85vw, 36vw" loading="lazy" />
     </div>
     <div class="interests__copy">
       <SectionHeading id="interests-title" eyebrow={t.interests} title={t.personal} tone="light" />

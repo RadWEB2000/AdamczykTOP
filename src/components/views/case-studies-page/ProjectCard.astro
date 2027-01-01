@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { CaseCardData } from '@static/case-studies';
 
 interface Props {
@@ -17,7 +17,7 @@ const { item, permalink } = Astro.props;
 >
   {item.expanded && (
     <div class="art">
-      <Image src={item.image} alt="" loading="eager" />
+      <Photo src={item.image} alt="" loading="eager" />
     </div>
   )}
   <div class="body">

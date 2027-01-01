@@ -1,7 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
+import { profile } from '@static/pages/about';
 import { navigation } from '@static/navigation';
 import CTAButton from '@buttons/CTAButton.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
@@ -62,10 +63,10 @@ const longest = Math.max(...hero.title.map((line) => line.length));
     </div>
 
     <div class="hero__visual">
-      <Image
+      <Photo
         class="hero__portrait"
         src={portrait}
-        alt={hero.portraitAlt}
+        alt={`${profile.givenName} ${profile.familyName}`}
         widths={[480, 720, 960, 1122]}
         sizes="(min-width: 1024px) 40vw, 86vw"
         loading="eager"

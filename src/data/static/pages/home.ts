@@ -23,7 +23,6 @@ export interface HomeContent {
         primary: string;
         secondary: Link;
         markets: { label: string; items: { flag: FlagCode; label: string }[] };
-        portraitAlt: string;
     };
     clients: { title: string };
     services: { eyebrow: string; title: string; lede: string; more: string };
@@ -34,7 +33,6 @@ export interface HomeContent {
         text: string;
         points: { title: string; text: string }[];
         link: Link;
-        photoAlt: string;
     };
     expertise: { eyebrow: string; title: string; lede: string; more: string };
     cases: {
@@ -86,7 +84,6 @@ const pl: HomeContent = {
                 { flag: 'us', label: 'USA' },
             ],
         },
-        portraitAlt: 'Adamczyk — konsultant SEO',
     },
     clients: { title: 'Agencje, z którymi współpracowałem' },
     services: {
@@ -127,7 +124,6 @@ const pl: HomeContent = {
             { title: 'SEO od strony kodu', text: 'Migracje, wydajność i rozwój serwisu robię z myślą o wyszukiwarce.' },
         ],
         link: { label: 'Więcej o mnie', href: '/o-mnie' },
-        photoAlt: 'Adamczyk podczas pracy nad strategią SEO',
     },
     expertise: {
         eyebrow: 'Specjalizacje',
@@ -187,7 +183,6 @@ const en: HomeContent = {
                 { flag: 'pl', label: 'Poland' },
             ],
         },
-        portraitAlt: 'Adamczyk — SEO consultant',
     },
     clients: { title: 'Agencies I’ve worked with' },
     services: {
@@ -216,7 +211,6 @@ const en: HomeContent = {
             { title: 'SEO down to the code', text: 'Migrations, performance and site development, all built for search.' },
         ],
         link: { label: 'More about me', href: '/en/about' },
-        photoAlt: 'Adamczyk working on an SEO strategy',
     },
     expertise: {
         eyebrow: 'Expertise',
@@ -276,7 +270,6 @@ const es: HomeContent = {
                 { flag: 'pl', label: 'Polonia' },
             ],
         },
-        portraitAlt: 'Adamczyk, consultor SEO',
     },
     clients: { title: 'Agencias con las que he colaborado' },
     services: {
@@ -305,7 +298,6 @@ const es: HomeContent = {
             { title: 'SEO desde el código', text: 'Migraciones, rendimiento y desarrollo web pensados para el buscador.' },
         ],
         link: { label: 'Más sobre mí', href: '/es/sobre-mi' },
-        photoAlt: 'Adamczyk trabajando en una estrategia SEO',
     },
     expertise: {
         eyebrow: 'Especialidades',

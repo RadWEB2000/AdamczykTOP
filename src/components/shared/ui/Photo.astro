@@ -1,0 +1,26 @@
+---
+/**
+ * Obraz z altem i title z biblioteki mediów w panelu Nexus.
+ * `alt` to opis domyślny, gdy w panelu nic nie wpisano.
+ */
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+import type { ImageMetadata } from 'astro';
+import { imageText } from '@funcs/image-texts';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> {
+  src: ImageMetadata;
+  alt: string;
+  width?: number;
+  height?: number;
+  widths?: number[];
+  fit?: 'cover' | 'contain';
+  /** Powtórzony obraz, który czytniki ekranu mają pominąć. */
+  repeated?: boolean;
+}
+
+const { src, alt, repeated = false, ...rest } = Astro.props;
+const text = repeated ? {} : imageText(src, Astro.currentLocale);
+---
+
+<Image {...rest} src={src} alt={text.alt || alt} title={text.title || rest.title} />

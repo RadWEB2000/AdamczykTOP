@@ -4,7 +4,7 @@
  * Hover: zrzut kolejnej strony wysuwa się z prawej, nazwa przesuwa się, strzałka obraca.
  * Obok link do listy wszystkich projektów.
  */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { caseStudiesPage } from '@static/pages/case-studies';
 import { casesHref, type CaseCardData } from '@static/case-studies';
@@ -36,7 +36,7 @@ const t = caseStudiesPage[locale].detail;
         <svg viewBox="0 0 16 16"><path d="M4 12 12 4M5.5 4H12v6.5"></path></svg>
       </span>
       <span class="next__thumb" aria-hidden="true">
-        <Image src={next.image} alt="" widths={[480, 720]} sizes="36rem" loading="lazy" />
+        <Photo src={next.image} alt="" widths={[480, 720]} sizes="36rem" loading="lazy" />
       </span>
     </a>
   </div>

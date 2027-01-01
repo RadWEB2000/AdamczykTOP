@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
 import { imageFile, siteImage } from '@funcs/images';
@@ -38,10 +38,11 @@ const logos = [
           <ul class="clients__list" aria-hidden={copy === 1 ? 'true' : undefined}>
             {logos.map((logo) => (
               <li class="clients__item">
-                <Image
+                <Photo
                   class:list={['clients__logo', { 'clients__logo--tall': logo.tall }]}
                   src={logo.src}
                   alt={copy === 0 ? logo.name : ''}
+                  repeated={copy === 1}
                   height={logo.tall ? 128 : 64}
                   loading="lazy"
                 />

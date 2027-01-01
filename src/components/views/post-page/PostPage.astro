@@ -5,7 +5,7 @@
  * treść (.prose), powiązane wpisy i dane strukturalne BlogPosting.
  */
 import { render, type CollectionEntry } from 'astro:content';
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { blogPage } from '@static/pages/blog';
 import { blogPosts } from '@funcs/site-pages';
@@ -110,7 +110,7 @@ const ld = JSON.stringify({
     <PostActions {locale} {url} title={data.title} />
     {
       data.cover && (
-        <Image class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />
+        <Photo class="article__cover" src={data.cover} alt="" widths={[800, 1280, 1920]} sizes="(min-width: 1500px) 1440px, 100vw" loading="eager" />
       )
     }
   </header>
@@ -130,7 +130,7 @@ const ld = JSON.stringify({
               <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
               <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
             </svg>
-            <Image
+            <Photo
               src={portrait}
               widths={[100, 220, 440]}
               sizes="(min-width: 1480px) 172px, (min-width: 1001px) 88px, (max-width: 600px) 88px, 210px"
@@ -139,7 +139,7 @@ const ld = JSON.stringify({
             />
           </div>
         )}
-        {!isOwner && portrait && <Image class="author__avatar" src={portrait} width={176} height={176} fit="cover" alt="" loading="lazy" />}
+        {!isOwner && portrait && <Photo class="author__avatar" src={portrait} width={176} height={176} fit="cover" alt="" loading="lazy" />}
         <div class="author__identity">
           <p class="author__name">{author}</p>
           {role && <p class="author__role">{role}</p>}

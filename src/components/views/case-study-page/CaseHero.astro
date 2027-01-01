@@ -1,6 +1,6 @@
 ---
 /** Indywidualny projekt bez danych identyfikujących klienta. */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { caseStudiesPage } from '@static/pages/case-studies';
 import { caseFacts, type CaseCardData } from '@static/case-studies';
@@ -50,7 +50,7 @@ const rows = caseFacts(locale, item)
   <div class="cs-shot container">
     <div class="cs-shot__frame">
       <span class="cs-shot__chrome" aria-hidden="true"><i></i><i></i><i></i></span>
-      <Image
+      <Photo
         class="cs-shot__img"
         src={item.image}
         alt=""

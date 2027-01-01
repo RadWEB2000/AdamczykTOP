@@ -1,0 +1,12 @@
+{
+  "assets/images/me/suit-05.webp": {
+    "pl": { "alt": "Adamczyk — konsultant SEO" },
+    "en": { "alt": "Adamczyk — SEO consultant" },
+    "es": { "alt": "Adamczyk, consultor SEO" }
+  },
+  "assets/images/me/adamczyk-planowanie-marynarka.webp": {
+    "pl": { "alt": "Adamczyk podczas pracy nad strategią SEO" },
+    "en": { "alt": "Adamczyk working on an SEO strategy" },
+    "es": { "alt": "Adamczyk trabajando en una estrategia SEO" }
+  }
+}

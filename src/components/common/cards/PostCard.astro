@@ -4,7 +4,7 @@
  * kategoria · data · czas czytania, tytuł, zajawka i tagi.
  * featured – szeroka karta (okładka obok treści) dla najnowszego wpisu.
  */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { PostCardData } from '@funcs/blog';
 import PostTags from './PostTags.astro';
 
@@ -24,7 +24,7 @@ const Heading = `h${level}` as 'h2' | 'h3';
   <a class="post__cover" href={post.href} tabindex="-1" aria-hidden="true">
     {
       post.cover ? (
-        <Image src={post.cover} alt="" widths={[480, 800, 1200]} sizes={featured ? '(min-width: 900px) 55vw, 100vw' : '(min-width: 900px) 33vw, 100vw'} loading={eager ? 'eager' : 'lazy'} />
+        <Photo src={post.cover} alt="" widths={[480, 800, 1200]} sizes={featured ? '(min-width: 900px) 55vw, 100vw' : '(min-width: 900px) 33vw, 100vw'} loading={eager ? 'eager' : 'lazy'} />
       ) : (
         <span class="post__art">
           <span class="post__art-label">{post.categoryLabel}</span>

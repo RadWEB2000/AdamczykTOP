@@ -4,7 +4,7 @@
  * albo – gdy zdjęcia brak – z mapką kraju i zaznaczonym miastem; podział administracyjny;
  * artykuł ze spisem treści (szablon + dane miasta albo plik z kolekcji `pages`); najbliższe miasta; usługi; case studies; wpisy; FAQ.
  */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { ImageMetadata } from 'astro';
 import { render } from 'astro:content';
 import type { Locale } from '@configs/i18n';
@@ -127,7 +127,7 @@ const ld = JSON.stringify({
     {
       photo ? (
         <>
-          <Image src={photo} alt={city.label} widths={[480, 800, 1200]} sizes="(min-width: 900px) 40vw, 92vw" loading="eager" fetchpriority="high" />
+          <Photo src={photo} alt={city.label} widths={[480, 800, 1200]} sizes="(min-width: 900px) 40vw, 92vw" loading="eager" fetchpriority="high" />
           {credit && (
             <figcaption>
               <a href={credit.source} rel="noopener" target="_blank">

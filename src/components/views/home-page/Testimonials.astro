@@ -5,7 +5,7 @@
  * Bez JS lub przy ograniczeniu ruchu: zwykły poziomy scroll ze snapem.
  * Na stronie „O mnie” karuzela pokazuje po jednej pełnej rekomendacji.
  */
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
 import { aboutPage, profile } from '@static/pages/about';
@@ -90,7 +90,7 @@ const people = await Promise.all(
         people.map((person) => (
           <li class="review">
             <figure class="review__card">
-              <Image
+              <Photo
                 class:list={['review__photo', { 'review__photo--anonymous': person.drawing }]}
                 src={person.photo}
                 alt=""

@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import Photo from '@ui/Photo.astro';
 import type { Locale } from '@configs/i18n';
 import { aboutPage, profile } from '@static/pages/about';
 import CTAButton from '@buttons/CTAButton.astro';
@@ -50,7 +50,7 @@ const ld = JSON.stringify({
       <path d="M10 26 25 0h7L17 26z" fill="var(--color-electric-700)" />
       <path d="M20 26 32 6v20z" fill="var(--color-electric-900)" />
     </svg>
-    <Image src={portrait} alt={name} widths={[360, 540, 800, 1122]} sizes="(max-width: 800px) 85vw, 40vw" loading="eager" fetchpriority="high" />
+    <Photo src={portrait} alt={name} widths={[360, 540, 800, 1122]} sizes="(max-width: 800px) 85vw, 40vw" loading="eager" fetchpriority="high" />
   </div>
 </header>
 <script type="application/ld+json" set:html={ld} />
