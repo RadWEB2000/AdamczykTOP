@@ -11,6 +11,7 @@ import type { Locale } from '@configs/i18n';
 import type { SitePage } from '@funcs/site-pages';
 import { districtTiles, pageEntry } from '@funcs/site-pages';
 import { megaItem, normalizePath } from '@funcs/nav-context';
+import { findImage } from '@funcs/images';
 import { landing, fillTemplate } from '@static/pages/landing';
 import { locationsText } from '@static/pages/locations';
 import { servicesCopy } from '@static/pages/services';
@@ -51,8 +52,10 @@ const fmt = new Intl.NumberFormat(numberLocale);
 
 /* zdjęcie albo mapka */
 const photos = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/cities/*.webp', { eager: true });
-const photo = photos[`/src/assets/images/cities/${city.id}.webp`]?.default;
-const credit = CITY_PHOTOS[city.id];
+const chosen = findImage(`city.${city.id}`);
+const photo = chosen ?? photos[`/src/assets/images/cities/${city.id}.webp`]?.default;
+// Podpis autora dotyczy tylko zdjęcia z Wikimedia Commons.
+const credit = chosen ? undefined : CITY_PHOTOS[city.id];
 const map = countryMap(country);
 
 /* fakty */

@@ -7,13 +7,14 @@ import CTAButton from '@buttons/CTAButton.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
 import Flag from '@ui/Flag.astro';
 import Waves from '@ui/Waves.astro';
-import portrait from '@img/me/suit-05.webp';
+import { siteImage } from '@funcs/images';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const portrait = siteImage('home.hero');
 const { hero } = home[locale];
 const contact = navigation[locale].contact;
 // Najdłuższy wiersz nagłówka – rozmiar fontu dopasowuje się, by zmieścić go w kolumnie (każdy język).

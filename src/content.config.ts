@@ -84,4 +84,10 @@ const testimonials = defineCollection({
   schema: ({ image }) => z.object({ photo: image().optional() }),
 });
 
-export const collections = { caseStudies, blog, pages, authors, testimonials };
+/** Zdjęcia stron, logotypy i grafiki projektów – klucze opisuje @funcs/images. */
+const images = defineCollection({
+  loader: file('src/data/site-images.json'),
+  schema: ({ image }) => z.object({ image: image() }),
+});
+
+export const collections = { caseStudies, blog, pages, authors, testimonials, images };

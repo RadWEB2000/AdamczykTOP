@@ -1,13 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import type { Locale } from '@configs/i18n';
 import { owner } from '@funcs/authors';
-import sunrise from '@img/companies/sunrise-system.svg';
-import fourReal from '@img/companies/4real.svg';
-import lumo from '@img/companies/lumo.svg';
-import creative from '@img/companies/g-creative.svg';
-import trafficTrends from '@img/companies/traffictrends.svg';
-import takeGroup from '@img/companies/take-group.png';
-import lokomotywa from '@img/companies/studio-lokomotywa.svg';
+import { siteImage } from '@funcs/images';
 
 /** Imię, nazwisko i profile społecznościowe właściciela pochodzą z src/data/authors.json. */
 export const profile = {
@@ -31,43 +25,43 @@ type CareerStep = {
 
 export const career: CareerStep[] = [
   {
-    company: 'Sunrise System / WeNET', logo: sunrise, from: '2021-10', to: '2022-01',
+    company: 'Sunrise System / WeNET', logo: siteImage('logo.sunrise'), from: '2021-10', to: '2022-01',
     pl: 'Tu poznawałem podstawy technicznego SEO. W Search Console sprawdzałem, po jakich zapytaniach ludzie trafiali na strony klientów. Porównywałem te dane z ofertą konkurencji i poprawiałem treści.',
     en: 'This is where I learned the basics of technical SEO. I used Search Console to see which queries brought people to client sites, compared their pages with competitors’ offers and edited the content.',
     es: 'Aquí aprendí las bases del SEO técnico. En Search Console analizaba qué búsquedas llevaban a los usuarios a las webs de mis clientes. Comparaba sus páginas con las de la competencia y mejoraba los contenidos.',
   },
   {
-    company: '4Real', logo: fourReal, from: '2022-08', to: '2023-03',
+    company: '4Real', logo: siteImage('logo.4real'), from: '2022-08', to: '2023-03',
     pl: 'Łączyłem SEO z płatnymi kampaniami w wyszukiwarkach. Analizowałem konkurencję, dobierałem słowa kluczowe i wprowadzałem poprawki techniczne, w tym ułatwienia dostępu na stronach w WordPressie i Joomli.',
     en: 'I combined SEO with paid search campaigns. I researched competitors and keywords and made technical fixes, including accessibility improvements on WordPress and Joomla sites.',
     es: 'Combiné el SEO con campañas de pago en buscadores. Analizaba la competencia, seleccionaba palabras clave y aplicaba mejoras técnicas y de accesibilidad en webs de WordPress y Joomla.',
   },
   {
-    company: 'Lumo by Performance Media', logo: lumo, from: '2023-03', to: '2024-09',
+    company: 'Lumo by Performance Media', logo: siteImage('logo.lumo'), from: '2023-03', to: '2024-09',
     pl: 'Prowadziłem projekty dla firm z Polski i zagranicy, w tym z USA. Na podstawie danych ustalałem priorytety z klientami, planowałem treści z copywriterami i wdrażałem zmiany w kodzie samodzielnie lub z programistami.',
     en: 'I managed SEO projects for businesses in Poland and abroad, including the US. I used analytics to set priorities with clients, planned content with writers and made code changes myself or alongside developers.',
     es: 'Gestioné proyectos para empresas de Polonia y de otros países, entre ellos Estados Unidos. Usaba los datos para acordar prioridades con los clientes, planificaba contenidos con los redactores e implementaba cambios en el código por mi cuenta o con los desarrolladores.',
   },
   {
-    company: 'G-Creative', logo: creative, from: '2024-09', to: '2024-11',
+    company: 'G-Creative', logo: siteImage('logo.g-creative'), from: '2024-09', to: '2024-11',
     pl: 'Byłem jedynym specjalistą SEO w firmie. Odpowiadałem za cały projekt, od audytu i wyboru strategii po pracę nad treściami, pozyskiwanie linków i wdrożenia techniczne.',
     en: 'As the agency’s sole SEO specialist, I managed each project from the initial audit and strategy through content, link building and technical implementation.',
     es: 'Como único especialista SEO de la agencia, me encargaba de cada proyecto desde la auditoría y la estrategia hasta los contenidos, la captación de enlaces y la implementación técnica.',
   },
   {
-    company: 'Traffic Trends', logo: trafficTrends, from: '2025-01', to: '2025-03',
+    company: 'Traffic Trends', logo: siteImage('logo.traffictrends'), from: '2025-01', to: '2025-03',
     pl: 'Skupiłem się na sklepach internetowych. Sprawdzałem, na które zapytania konkurencja była lepiej widoczna. Na tej podstawie przygotowywałem zalecenia dla sklepów i wdrażałem zmiany w treściach oraz w kodzie.',
     en: 'I focused on online stores. I looked for queries where competitors ranked higher and used those findings to recommend and implement changes to page content and code.',
     es: 'Me centré en las tiendas online. Identificaba las búsquedas en las que la competencia aparecía mejor posicionada. A partir de esos datos proponía y aplicaba cambios en los contenidos y el código.',
   },
   {
-    company: 'Take Group', logo: takeGroup, from: '2025-11',
+    company: 'Take Group', logo: siteImage('logo.take-group'), from: '2025-11',
     pl: 'W Take Group zajmowałem się pozycjonowaniem portali publikujących artykuły sponsorowane.',
     en: 'At Take Group, I worked on SEO for websites that publish sponsored articles.',
     es: 'En Take Group me encargué del posicionamiento de portales que publican artículos patrocinados.',
   },
   {
-    company: 'Studio Lokomotywa', logo: lokomotywa, from: '2025-11', to: '2026-02',
+    company: 'Studio Lokomotywa', logo: siteImage('logo.lokomotywa'), from: '2025-11', to: '2026-02',
     pl: 'Prowadziłem SEO dla serwisów i sklepów opartych na różnych systemach CMS. Bezpośrednio z klientami ustalałem, co zmienić na stronie, a część poprawek wdrażałem sam. Automatyzowałem też powtarzalne zadania w agencji.',
     en: 'I managed SEO for websites and online stores across several content management systems. I worked directly with clients to decide what to change, implemented some of the fixes myself and automated recurring tasks at the agency.',
     es: 'Gestioné el SEO de webs y tiendas online con distintos CMS. Acordaba los cambios directamente con los clientes e implementaba parte de las mejoras. También automaticé tareas repetitivas de la agencia.',

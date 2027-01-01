@@ -4,13 +4,14 @@ import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
 import SectionHeading from '@common/headings/SectionHeading.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
-import photo from '@img/me/adamczyk-planowanie-marynarka.webp';
+import { siteImage } from '@funcs/images';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const photo = siteImage('home.about');
 const { about } = home[locale];
 ---
 

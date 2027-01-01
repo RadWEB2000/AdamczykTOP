@@ -2,13 +2,7 @@
 import { Image } from 'astro:assets';
 import type { Locale } from '@configs/i18n';
 import { home } from '@static/pages/home';
-import fourReal from '@img/companies/4real.svg';
-import gCreative from '@img/companies/g-creative.svg';
-import lumo from '@img/companies/lumo.svg';
-import lokomotywa from '@img/companies/studio-lokomotywa.svg';
-import sunrise from '@img/companies/sunrise-system.svg';
-import takeGroup from '@img/companies/take-group.png';
-import trafficTrends from '@img/companies/traffictrends.svg';
+import { imageFile, siteImage } from '@funcs/images';
 
 interface Props {
   locale: Locale;
@@ -20,14 +14,18 @@ const { clients } = home[locale];
 /* Część plików to białe logotypy (na ciemne tło), więc wszystkie renderujemy jako ciemne sylwetki.
    `tall` – logo z dużym pustym marginesem w pliku. */
 const logos = [
-  { src: lumo, name: 'Lumo by Performance Media' },
-  { src: trafficTrends, name: 'TrafficTrends' },
-  { src: sunrise, name: 'Sunrise System' },
-  { src: lokomotywa, name: 'Studio Lokomotywa' },
-  { src: gCreative, name: 'G-Creative' },
-  { src: takeGroup, name: 'Take Group', tall: true },
-  { src: fourReal, name: '4Real' },
-];
+  { id: 'lumo', name: 'Lumo by Performance Media' },
+  { id: 'traffictrends', name: 'TrafficTrends' },
+  { id: 'sunrise', name: 'Sunrise System' },
+  { id: 'lokomotywa', name: 'Studio Lokomotywa' },
+  { id: 'g-creative', name: 'G-Creative' },
+  { id: 'take-group', name: 'Take Group' },
+  { id: '4real', name: '4Real' },
+].map(({ id, name }) => ({
+  src: siteImage(`logo.${id}`),
+  name,
+  tall: imageFile(`logo.${id}`) === 'take-group.png',
+}));
 ---
 
 <section class="clients" aria-labelledby="clients-title">

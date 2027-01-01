@@ -3,10 +3,7 @@ import type { Locale } from '@configs/i18n';
 import { projects, activities, industries, projectLocations, type ProjectId } from '@static/projects';
 import { cityById } from '@static/locations';
 import { navigation } from '@static/navigation';
-import catalog from '@img/projects/catalog.svg';
-import storefront from '@img/projects/storefront.svg';
-import local from '@img/projects/local.svg';
-import services from '@img/projects/services.svg';
+import { findImage, siteImage } from '@funcs/images';
 
 type Labels<K extends string> = Record<K, Record<Locale, string>>;
 /* ───────────── Słowniki filtrów (kolejność = kolejność opcji) ───────────── */
@@ -72,7 +69,6 @@ export const ACTION_LABELS: Labels<ActionKey> = {
 // Materiał edukacyjny przypisany do wybranych kart. Opisuje podejście,
 // nie stanowi raportu z wykonanych działań ani osiągniętych wyników.
 interface Walkthrough {
-    image: ImageMetadata;
     question: Record<Locale, string>;
     approach: Record<Locale, string>;
     actions: ActionKey[];
@@ -80,7 +76,6 @@ interface Walkthrough {
 
 const walkthroughs: Partial<Record<ProjectId, Walkthrough>> = {
     '001': {
-        image: catalog,
         actions: ['technical', 'content'],
         question: { pl: 'Jak pomóc kupującemu, który zna zastosowanie produktu, ale nie zna jego oznaczenia?', en: 'How can buyers find the right product if they know its purpose but not its model number?', es: '¿Cómo puede encontrar un producto quien conoce su uso, pero no la referencia?' },
         approach: {
@@ -90,7 +85,6 @@ const walkthroughs: Partial<Record<ProjectId, Walkthrough>> = {
         },
     },
     '002': {
-        image: storefront,
         actions: ['ecommerce', 'technical'],
         question: { pl: 'Które kombinacje filtrów warto udostępnić w wynikach wyszukiwania?', en: 'Which combinations of filters deserve their own place in search results?', es: '¿Qué combinaciones de filtros merecen aparecer en los resultados de búsqueda?' },
         approach: {
@@ -100,7 +94,6 @@ const walkthroughs: Partial<Record<ProjectId, Walkthrough>> = {
         },
     },
     '003': {
-        image: local,
         actions: ['local', 'content'],
         question: { pl: 'Czy osoba szukająca konkretnej usługi może od razu sprawdzić, czy oferta odpowiada jej potrzebom?', en: 'Can visitors searching for a specific service quickly tell if it meets their needs?', es: '¿Puede una persona que busca un servicio concreto saber enseguida si encaja con sus necesidades?' },
         approach: {
@@ -110,7 +103,6 @@ const walkthroughs: Partial<Record<ProjectId, Walkthrough>> = {
         },
     },
     '004': {
-        image: services,
         actions: ['content', 'local'],
         question: { pl: 'Kiedy dwie podobne usługi potrzebują osobnych podstron?', en: 'When do two similar services need separate pages?', es: '¿Cuándo conviene dedicar páginas distintas a dos servicios parecidos?' },
         approach: {
@@ -181,7 +173,7 @@ export const caseStudies = (locale: Locale): CaseCardData[] => {
             name: city ? `${label[locale]} – ${city.label}` : label[locale],
             href: article ? `${base}/${slug}` : `${base}#${slug}`,
             expanded: !!article,
-            image: article?.image ?? services,
+            image: findImage(`project.${id}`) ?? siteImage('project.default'),
             activity: industries[industry][locale],
             focus: `${projectLabel[locale]} ${id}`,
             question: article?.question[locale] ?? '',

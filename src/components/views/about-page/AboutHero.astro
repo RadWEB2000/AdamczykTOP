@@ -4,13 +4,14 @@ import type { Locale } from '@configs/i18n';
 import { aboutPage, profile } from '@static/pages/about';
 import CTAButton from '@buttons/CTAButton.astro';
 import ArrowLink from '@buttons/ArrowLink.astro';
-import portrait from '@img/me/suit-03.webp';
+import { siteImage } from '@funcs/images';
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
+const portrait = siteImage('about.hero');
 const t = aboutPage[locale];
 const name = `${profile.givenName} ${profile.familyName}`;
 const ld = JSON.stringify({

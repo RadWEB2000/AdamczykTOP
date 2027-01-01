@@ -1,0 +1,50 @@
+{
+  "home.hero": {
+    "image": "../assets/images/me/suit-05.webp"
+  },
+  "home.about": {
+    "image": "../assets/images/me/adamczyk-planowanie-marynarka.webp"
+  },
+  "about.hero": {
+    "image": "../assets/images/me/suit-03.webp"
+  },
+  "about.interests": {
+    "image": "../assets/images/me/krak-1.webp"
+  },
+  "logo.lumo": {
+    "image": "../assets/images/companies/lumo.svg"
+  },
+  "logo.traffictrends": {
+    "image": "../assets/images/companies/traffictrends.svg"
+  },
+  "logo.sunrise": {
+    "image": "../assets/images/companies/sunrise-system.svg"
+  },
+  "logo.lokomotywa": {
+    "image": "../assets/images/companies/studio-lokomotywa.svg"
+  },
+  "logo.g-creative": {
+    "image": "../assets/images/companies/g-creative.svg"
+  },
+  "logo.take-group": {
+    "image": "../assets/images/companies/take-group.png"
+  },
+  "logo.4real": {
+    "image": "../assets/images/companies/4real.svg"
+  },
+  "project.default": {
+    "image": "../assets/images/projects/services.svg"
+  },
+  "project.001": {
+    "image": "../assets/images/projects/catalog.svg"
+  },
+  "project.002": {
+    "image": "../assets/images/projects/storefront.svg"
+  },
+  "project.003": {
+    "image": "../assets/images/projects/local.svg"
+  },
+  "project.004": {
+    "image": "../assets/images/projects/services.svg"
+  }
+}

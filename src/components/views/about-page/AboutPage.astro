@@ -13,7 +13,7 @@ import CaseCard from '@cards/CaseCard.astro';
 import PostCard from '@cards/PostCard.astro';
 import FinalCta from '@views/home-page/FinalCta.astro';
 import Testimonials from '@views/home-page/Testimonials.astro';
-import outside from '@img/me/krak-1.webp';
+import { siteImage } from '@funcs/images';
 import AboutHero from './AboutHero.astro';
 import CareerTimeline from './CareerTimeline.astro';
 
@@ -22,6 +22,7 @@ interface Props {
 }
 
 const { locale } = Astro.props;
+const outside = siteImage('about.interests');
 const t = aboutPage[locale];
 const { cases } = home[locale];
 const projects = featuredCases.map((slug) => caseStudy(locale, slug).item);
