@@ -115,7 +115,7 @@ const pl: HomeContent = {
         ],
     },
     about: {
-        eyebrow: 'O mnie',
+        eyebrow: "Poznaj mnie",
         title: 'Jedna osoba. Pełna odpowiedzialność.',
         text: 'Prowadzę SEO dla firm z Polski, Hiszpanii i USA. Nie przekazuję projektów handlowcom ani juniorom: z kim rozmawiasz, ten wykonuje pracę.',
         points: [
