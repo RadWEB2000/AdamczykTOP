@@ -17,8 +17,6 @@ export default {
         contact: 'Escríbeme',
         services: 'Servicios',
         expertise: 'Especialidades',
-        site: 'Accesos rápidos',
-        markets: 'Mercados',
         localTime: 'hora local',
         rights: 'Todos los derechos reservados.',
         privacy: { label: 'Política de privacidad', href: '/es/politica-de-privacidad' },

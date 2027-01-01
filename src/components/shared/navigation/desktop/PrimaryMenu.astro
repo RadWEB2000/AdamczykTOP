@@ -3,6 +3,7 @@ import type { Locale } from '@configs/i18n';
 import { navigation } from '@static/navigation';
 import { translations } from '@static/translations';
 import { ariaCurrent, isItemActive } from '@funcs/nav-context';
+import { menuItems } from '@funcs/menus';
 import DropdownMenu from './DropdownMenu.astro';
 import MegaMenu from './MegaMenu.astro';
 
@@ -12,6 +13,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const nav = navigation[locale];
+const items = menuItems(locale);
 const t = translations[locale].nav;
 const { pathname } = Astro.url;
 ---
@@ -21,7 +23,7 @@ const { pathname } = Astro.url;
     <span class="indicator" aria-hidden="true" x-bind:style="indicatorStyle()"></span>
     <ul class="menu" role="list">
       {
-        nav.items.map((item) => {
+        items.map((item) => {
           const active = isItemActive(pathname, nav.home, item);
 
           if (item.type === 'link') {

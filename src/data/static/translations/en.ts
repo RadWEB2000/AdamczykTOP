@@ -17,8 +17,6 @@ export default {
         contact: 'Get in touch',
         services: 'Services',
         expertise: 'Expertise',
-        site: 'Quick links',
-        markets: 'Markets',
         localTime: 'local time',
         rights: 'All rights reserved.',
         privacy: { label: 'Privacy policy', href: '/en/privacy-policy' },

@@ -17,8 +17,8 @@ const { item } = Astro.props;
   x-bind:class={`{ 'is-open': open === '${item.id}' }`}
   x-on:mouseenter="cancelClose()"
 >
-  <div class="mega__inner">
-    <MegaAside aside={item.aside} />
+  <div class:list={['mega__inner', { 'mega__inner--plain': !item.aside }]}>
+    {item.aside && <MegaAside aside={item.aside} />}
     {item.variant === 'services' && <ServicesColumns columns={item.columns} />}
     {item.variant === 'expertise' && <ExpertiseColumns columns={item.columns} />}
   </div>
@@ -70,6 +70,10 @@ const { item } = Astro.props;
     background: var(--surface);
     box-shadow: 0 48px 90px -48px rgb(18 21 39 / 0.5);
     overscroll-behavior: contain;
+  }
+
+  .mega__inner.mega__inner--plain {
+    grid-template-columns: 1fr;
   }
 
   /* ═══ Wspólne prymitywy kolumn (ServicesColumns, ExpertiseColumns) ═══ */

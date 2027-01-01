@@ -93,7 +93,7 @@ const { pathname } = Astro.url;
   }
 
   {
-    item.type === 'mega' && (
+    item.type === 'mega' && item.aside && (
       <a class="m-more" href={item.aside.link.href}>
         {item.aside.link.label} →
       </a>

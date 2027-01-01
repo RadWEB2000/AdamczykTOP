@@ -4,6 +4,7 @@ import { navigation } from '@static/navigation';
 import { translations } from '@static/translations';
 import CTAButton from '@buttons/CTAButton.astro';
 import { ariaCurrent, isItemActive, pad, type LanguageLink } from '@funcs/nav-context';
+import { menuItems } from '@funcs/menus';
 import MobileSubmenu from './MobileSubmenu.astro';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 const { locale, languages } = Astro.props;
 const nav = navigation[locale];
+const items = menuItems(locale);
 const t = translations[locale].nav;
 const { pathname } = Astro.url;
 ---
@@ -21,7 +23,7 @@ const { pathname } = Astro.url;
   <nav aria-label={t.primary}>
     <ul class="m-list" role="list">
       {
-        nav.items.map((item, i) => {
+        items.map((item, i) => {
           const row = (
             <a
               class:list={['m-row', { 'is-active': isItemActive(pathname, nav.home, item) }]}

@@ -48,7 +48,7 @@ export type MegaVariant = 'services' | 'expertise';
 
 export type NavItem =
     | { type: 'link'; id: string; label: string; href: string }
-    | { type: 'mega'; id: string; label: string; href: string; variant: MegaVariant; aside: NavAside; columns: NavColumn[] }
+    | { type: 'mega'; id: string; label: string; href: string; variant: MegaVariant; aside?: NavAside; columns: NavColumn[] }
     | { type: 'dropdown'; id: string; label: string; href: string; links: NavLink[] };
 
 export interface NavigationData {

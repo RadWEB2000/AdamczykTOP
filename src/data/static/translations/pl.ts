@@ -15,8 +15,6 @@ export default {
         contact: 'Napisz do mnie',
         services: 'Usługi',
         expertise: 'Specjalizacje',
-        site: 'Na skróty',
-        markets: 'Rynki',
         localTime: 'czas lokalny',
         rights: 'Wszelkie prawa zastrzeżone.',
         privacy: { label: 'Polityka prywatności', href: '/polityka-prywatnosci' },

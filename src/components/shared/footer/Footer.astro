@@ -4,13 +4,14 @@
  * Górą: znak, tagline, kontakt + kolumny linków (usługi, specjalizacje, na skróty, rynki z zegarami).
  * Środek: ogromny wordmark, który „wyrasta” przy przewijaniu (scroll-driven animation).
  * Dół: ©, przełącznik języka, polityka prywatności, „do góry”.
- * Linki pochodzą z danych nawigacji – stopka nie wymaga osobnej konfiguracji.
+ * Kolumny linków pochodzą z data/menus.json (panel Nexus).
  */
 import type { Locale } from '@configs/i18n';
 import { translations } from '@static/translations';
 import { contactPage, CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_HOURS, CONTACT_PHONE } from '@static/pages/contact';
-import { navigation, type NavLink } from '@static/navigation';
-import { languageLinks, megaItem } from '@funcs/nav-context';
+import { navigation } from '@static/navigation';
+import { languageLinks } from '@funcs/nav-context';
+import { footerColumns } from '@funcs/menus';
 import { MARKET_TIME_ZONES } from '@funcs/market-clocks';
 import Logo from '@ui/Logo.astro';
 import Flag from '@ui/Flag.astro';
@@ -27,24 +28,8 @@ const t = translations[locale].footer;
 const contact = contactPage[locale];
 const nav = navigation[locale];
 
-const services = megaItem(locale, 'services');
-const expertise = megaItem(locale, 'expertise');
-
-const serviceLinks: NavLink[] = services.columns.flatMap((c) => (c.href ? [{ label: c.title, href: c.href }] : []));
-
-/** Huby specjalizacji: kolumny + podgrupy z własnym adresem (Branże, Typy biznesu, Lokalizacje, Technologie). */
-const expertiseLinks: NavLink[] = expertise.columns.flatMap((c) => [
-  ...(c.href ? [{ label: c.title, href: c.href }] : []),
-  ...(c.groups ?? []).flatMap((g) => (g.href && g.title ? [{ label: g.title, href: g.href }] : [])),
-]);
-
-const siteLinks: NavLink[] = [
-  ...nav.items.flatMap((i) => (i.type !== 'mega' && i.id !== 'home' ? [{ label: i.label, href: i.href }] : [])),
-  { label: translations[locale].nav.cta, href: nav.contact },
-];
-
+const columns = footerColumns(locale);
 const TIME_ZONES = MARKET_TIME_ZONES;
-const markets = expertise.columns.flatMap((c) => c.groups ?? []).find((g) => g.display === 'flags')?.links ?? [];
 
 const languages = languageLinks(locale, alternates);
 const year = new Date().getFullYear();
@@ -59,29 +44,29 @@ const year = new Date().getFullYear();
         <CTAButton href={nav.contact} label={t.contact} variant="accent" />
       </div>
 
-      <nav class="footer__nav" aria-label={t.label}>
-        <FooterColumn title={services.label} href={services.href} links={serviceLinks} />
-        <FooterColumn title={expertise.label} href={expertise.href} links={expertiseLinks} />
-        <FooterColumn title={t.site} links={siteLinks} />
-
-        <div class="footer__markets">
-          <p class="footer__heading">{t.markets}</p>
-          <ul role="list">
-            {
-              markets.map((m) => (
-                <li>
-                  <a class="market" href={m.href}>
-                    {m.flag && <Flag code={m.flag} />}
-                    <span class="market__name">{m.label}</span>
-                    {m.flag && (
-                      <time class="market__time" data-clock={TIME_ZONES[m.flag]} title={t.localTime} />
-                    )}
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+      <nav class="footer__nav" aria-label={t.label} style={`--cols:${Math.min(columns.length, 4)}`}>
+        {
+          columns.map(({ title, href, links }) =>
+            links.length && links.every((l) => l.flag) ? (
+              <div class="footer__markets">
+                <p class="footer__heading">{href ? <a href={href}>{title}</a> : title}</p>
+                <ul role="list">
+                  {links.map((m) => (
+                    <li>
+                      <a class="market" href={m.href}>
+                        {m.flag && <Flag code={m.flag} />}
+                        <span class="market__name">{m.label}</span>
+                        {m.flag && <time class="market__time" data-clock={TIME_ZONES[m.flag]} title={t.localTime} />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <FooterColumn title={title} href={href} links={links} />
+            ),
+          )
+        }
       </nav>
     </div>
 
@@ -227,7 +212,7 @@ const year = new Date().getFullYear();
 
   .footer__nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: 3.2rem;
   }
 

@@ -9,6 +9,7 @@ import LangSwitcher from './actions/LangSwitcher.astro';
 import PrimaryMenu from './desktop/PrimaryMenu.astro';
 import MobileMenu from './mobile/MobileMenu.astro';
 import SeasonalBar from './SeasonalBar.astro';
+import { menuItems } from '@funcs/menus';
 import { ariaCurrent, languageLinks } from '@funcs/nav-context';
 
 interface Props {
@@ -23,7 +24,7 @@ const t = translations[locale].nav;
 const languages = languageLinks(locale, alternates);
 
 /* Tło pod menu pokazujemy tylko przy mega menu (nie przy małych dropdownach). */
-const megaIds = nav.items.filter((i) => i.type === 'mega').map((i) => i.id);
+const megaIds = menuItems(locale).filter((i) => i.type === 'mega').map((i) => i.id);
 ---
 
 <SeasonalBar locale={locale} />

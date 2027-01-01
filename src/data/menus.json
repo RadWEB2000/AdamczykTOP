@@ -1,0 +1,1026 @@
+{
+  "menu": {
+    "pl": [
+      {
+        "href": "/"
+      },
+      {
+        "href": "/o-mnie"
+      },
+      {
+        "href": "/uslugi",
+        "children": [
+          {
+            "href": "/uslugi/audyt",
+            "children": [
+              {
+                "href": "/uslugi/audyt/seo"
+              },
+              {
+                "href": "/uslugi/audyt/techniczny"
+              },
+              {
+                "href": "/uslugi/audyt/analiza-konkurencji"
+              },
+              {
+                "href": "/uslugi/audyt/dostepnosci"
+              },
+              {
+                "href": "/uslugi/audyt/konsultacje"
+              }
+            ]
+          },
+          {
+            "href": "/uslugi/pozycjonowanie",
+            "children": [
+              {
+                "href": "/uslugi/pozycjonowanie/sklepow"
+              },
+              {
+                "href": "/uslugi/pozycjonowanie/lokalne"
+              },
+              {
+                "href": "/uslugi/pozycjonowanie/miedzynarodowe"
+              },
+              {
+                "href": "/uslugi/pozycjonowanie/ai"
+              }
+            ]
+          },
+          {
+            "href": "/uslugi/seo-techniczne",
+            "children": [
+              {
+                "href": "/uslugi/seo-techniczne/migracje"
+              },
+              {
+                "href": "/uslugi/seo-techniczne/core-web-vitals"
+              },
+              {
+                "href": "/uslugi/seo-techniczne/dane-strukturalne"
+              },
+              {
+                "href": "/uslugi/seo-techniczne/opieka"
+              }
+            ]
+          },
+          {
+            "href": "/uslugi/content-marketing",
+            "children": [
+              {
+                "href": "/uslugi/content-marketing/strategia"
+              },
+              {
+                "href": "/uslugi/content-marketing/copywriting"
+              },
+              {
+                "href": "/uslugi/content-marketing/opisy-produktow"
+              },
+              {
+                "href": "/uslugi/content-marketing/odswiezanie"
+              }
+            ]
+          },
+          {
+            "href": "/uslugi/link-building",
+            "children": [
+              {
+                "href": "/uslugi/link-building/artykuly-sponsorowane"
+              },
+              {
+                "href": "/uslugi/link-building/odzyskiwanie-linkow"
+              },
+              {
+                "href": "/uslugi/link-building/usuwanie-toksycznych-linkow"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/specjalizacje",
+        "children": [
+          {
+            "href": "/specjalizacje/branze",
+            "children": [
+              {
+                "href": "/specjalizacje/branze/medycyna"
+              },
+              {
+                "href": "/specjalizacje/branze/prawo"
+              },
+              {
+                "href": "/specjalizacje/branze/nieruchomosci"
+              },
+              {
+                "href": "/specjalizacje/branze/przemysl"
+              },
+              {
+                "href": "/specjalizacje/branze/turystyka"
+              },
+              {
+                "href": "/specjalizacje/typy-biznesu",
+                "children": [
+                  {
+                    "href": "/specjalizacje/typy-biznesu/e-commerce"
+                  },
+                  {
+                    "href": "/specjalizacje/typy-biznesu/firmy-lokalne"
+                  },
+                  {
+                    "href": "/specjalizacje/typy-biznesu/b2b-saas"
+                  },
+                  {
+                    "href": "/specjalizacje/typy-biznesu/marka-osobista"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/specjalizacje/lokalizacje",
+            "children": [
+              {
+                "label": "Państwa",
+                "display": "flags",
+                "children": [
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/hiszpania"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/usa"
+                  }
+                ]
+              },
+              {
+                "label": "Miasta",
+                "display": "pills",
+                "children": [
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/warszawa",
+                    "label": "Warszawa"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/krakow",
+                    "label": "Kraków"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/wroclaw",
+                    "label": "Wrocław"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/poznan",
+                    "label": "Poznań"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/gdansk",
+                    "label": "Gdańsk"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/lodz",
+                    "label": "Łódź"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/katowice",
+                    "label": "Katowice"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje/polska/szczecin",
+                    "label": "Szczecin"
+                  },
+                  {
+                    "href": "/specjalizacje/lokalizacje",
+                    "label": "Wszystkie miasta",
+                    "more": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/specjalizacje/technologie",
+            "display": "pills",
+            "children": [
+              {
+                "href": "/specjalizacje/technologie/wordpress"
+              },
+              {
+                "href": "/specjalizacje/technologie/woocommerce"
+              },
+              {
+                "href": "/specjalizacje/technologie/shopify"
+              },
+              {
+                "href": "/specjalizacje/technologie/prestashop"
+              },
+              {
+                "href": "/specjalizacje/technologie/shoper"
+              },
+              {
+                "href": "/specjalizacje/technologie/idosell"
+              },
+              {
+                "href": "/specjalizacje/technologie/nextjs"
+              },
+              {
+                "href": "/specjalizacje/technologie/astro"
+              },
+              {
+                "href": "/specjalizacje/technologie",
+                "label": "Wszystkie technologie",
+                "more": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/case-studies"
+      },
+      {
+        "href": "/kalkulator",
+        "children": [
+          {
+            "href": "/kalkulator#seo"
+          },
+          {
+            "href": "/kalkulator#link-building"
+          }
+        ]
+      },
+      {
+        "href": "/blog",
+        "children": [
+          {
+            "href": "/blog/wiedza"
+          },
+          {
+            "href": "/blog/newsy"
+          },
+          {
+            "href": "/blog/aktualnosci"
+          }
+        ]
+      }
+    ],
+    "en": [
+      {
+        "href": "/en"
+      },
+      {
+        "href": "/en/about"
+      },
+      {
+        "href": "/en/services",
+        "children": [
+          {
+            "href": "/en/services/audits",
+            "children": [
+              {
+                "href": "/en/services/audits/seo"
+              },
+              {
+                "href": "/en/services/audits/technical"
+              },
+              {
+                "href": "/en/services/audits/competitor-analysis"
+              },
+              {
+                "href": "/en/services/audits/accessibility"
+              },
+              {
+                "href": "/en/services/audits/consulting"
+              }
+            ]
+          },
+          {
+            "href": "/en/services/seo",
+            "children": [
+              {
+                "href": "/en/services/seo/ecommerce"
+              },
+              {
+                "href": "/en/services/seo/local"
+              },
+              {
+                "href": "/en/services/seo/international"
+              },
+              {
+                "href": "/en/services/seo/ai"
+              }
+            ]
+          },
+          {
+            "href": "/en/services/technical-seo",
+            "children": [
+              {
+                "href": "/en/services/technical-seo/migrations"
+              },
+              {
+                "href": "/en/services/technical-seo/core-web-vitals"
+              },
+              {
+                "href": "/en/services/technical-seo/structured-data"
+              },
+              {
+                "href": "/en/services/technical-seo/maintenance"
+              }
+            ]
+          },
+          {
+            "href": "/en/services/content-marketing",
+            "children": [
+              {
+                "href": "/en/services/content-marketing/strategy"
+              },
+              {
+                "href": "/en/services/content-marketing/copywriting"
+              },
+              {
+                "href": "/en/services/content-marketing/product-descriptions"
+              },
+              {
+                "href": "/en/services/content-marketing/refresh"
+              }
+            ]
+          },
+          {
+            "href": "/en/services/link-building",
+            "children": [
+              {
+                "href": "/en/services/link-building/sponsored-articles"
+              },
+              {
+                "href": "/en/services/link-building/link-reclamation"
+              },
+              {
+                "href": "/en/services/link-building/toxic-link-removal"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/en/expertise",
+        "children": [
+          {
+            "href": "/en/expertise/industries",
+            "children": [
+              {
+                "href": "/en/expertise/industries/healthcare"
+              },
+              {
+                "href": "/en/expertise/industries/law-firms"
+              },
+              {
+                "href": "/en/expertise/industries/real-estate"
+              },
+              {
+                "href": "/en/expertise/industries/manufacturing"
+              },
+              {
+                "href": "/en/expertise/industries/hospitality"
+              },
+              {
+                "href": "/en/expertise/business-types",
+                "children": [
+                  {
+                    "href": "/en/expertise/business-types/ecommerce"
+                  },
+                  {
+                    "href": "/en/expertise/business-types/local-businesses"
+                  },
+                  {
+                    "href": "/en/expertise/business-types/b2b-saas"
+                  },
+                  {
+                    "href": "/en/expertise/business-types/personal-brands"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/en/expertise/locations",
+            "children": [
+              {
+                "label": "Countries",
+                "display": "flags",
+                "children": [
+                  {
+                    "href": "/en/expertise/locations/usa"
+                  },
+                  {
+                    "href": "/en/expertise/locations/spain"
+                  },
+                  {
+                    "href": "/en/expertise/locations/poland"
+                  }
+                ]
+              },
+              {
+                "label": "Cities",
+                "display": "pills",
+                "children": [
+                  {
+                    "href": "/en/expertise/locations/usa/new-york-city",
+                    "label": "New York City"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/los-angeles",
+                    "label": "Los Angeles"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/chicago",
+                    "label": "Chicago"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/houston",
+                    "label": "Houston"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/miami",
+                    "label": "Miami"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/austin",
+                    "label": "Austin"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/san-francisco",
+                    "label": "San Francisco"
+                  },
+                  {
+                    "href": "/en/expertise/locations/usa/boston",
+                    "label": "Boston"
+                  },
+                  {
+                    "href": "/en/expertise/locations",
+                    "label": "All cities",
+                    "more": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/en/expertise/technologies",
+            "display": "pills",
+            "children": [
+              {
+                "href": "/en/expertise/technologies/wordpress"
+              },
+              {
+                "href": "/en/expertise/technologies/woocommerce"
+              },
+              {
+                "href": "/en/expertise/technologies/shopify"
+              },
+              {
+                "href": "/en/expertise/technologies/webflow"
+              },
+              {
+                "href": "/en/expertise/technologies/strapi"
+              },
+              {
+                "href": "/en/expertise/technologies/nextjs"
+              },
+              {
+                "href": "/en/expertise/technologies/astro"
+              },
+              {
+                "href": "/en/expertise/technologies/laravel"
+              },
+              {
+                "href": "/en/expertise/technologies",
+                "label": "All technologies",
+                "more": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/en/case-studies"
+      },
+      {
+        "href": "/en/calculator",
+        "children": [
+          {
+            "href": "/en/calculator#seo"
+          },
+          {
+            "href": "/en/calculator#link-building"
+          }
+        ]
+      },
+      {
+        "href": "/en/blog",
+        "children": [
+          {
+            "href": "/en/blog/knowledge"
+          },
+          {
+            "href": "/en/blog/news"
+          },
+          {
+            "href": "/en/blog/updates"
+          }
+        ]
+      }
+    ],
+    "es": [
+      {
+        "href": "/es"
+      },
+      {
+        "href": "/es/sobre-mi"
+      },
+      {
+        "href": "/es/servicios",
+        "children": [
+          {
+            "href": "/es/servicios/auditorias",
+            "children": [
+              {
+                "href": "/es/servicios/auditorias/seo"
+              },
+              {
+                "href": "/es/servicios/auditorias/tecnica"
+              },
+              {
+                "href": "/es/servicios/auditorias/competencia"
+              },
+              {
+                "href": "/es/servicios/auditorias/accesibilidad"
+              },
+              {
+                "href": "/es/servicios/auditorias/consultoria"
+              }
+            ]
+          },
+          {
+            "href": "/es/servicios/posicionamiento",
+            "children": [
+              {
+                "href": "/es/servicios/posicionamiento/ecommerce"
+              },
+              {
+                "href": "/es/servicios/posicionamiento/local"
+              },
+              {
+                "href": "/es/servicios/posicionamiento/internacional"
+              },
+              {
+                "href": "/es/servicios/posicionamiento/ia"
+              }
+            ]
+          },
+          {
+            "href": "/es/servicios/seo-tecnico",
+            "children": [
+              {
+                "href": "/es/servicios/seo-tecnico/migraciones"
+              },
+              {
+                "href": "/es/servicios/seo-tecnico/core-web-vitals"
+              },
+              {
+                "href": "/es/servicios/seo-tecnico/datos-estructurados"
+              },
+              {
+                "href": "/es/servicios/seo-tecnico/mantenimiento"
+              }
+            ]
+          },
+          {
+            "href": "/es/servicios/marketing-de-contenidos",
+            "children": [
+              {
+                "href": "/es/servicios/marketing-de-contenidos/estrategia"
+              },
+              {
+                "href": "/es/servicios/marketing-de-contenidos/redaccion-seo"
+              },
+              {
+                "href": "/es/servicios/marketing-de-contenidos/descripciones-productos"
+              },
+              {
+                "href": "/es/servicios/marketing-de-contenidos/actualizacion"
+              }
+            ]
+          },
+          {
+            "href": "/es/servicios/link-building",
+            "children": [
+              {
+                "href": "/es/servicios/link-building/articulos-patrocinados"
+              },
+              {
+                "href": "/es/servicios/link-building/recuperacion-enlaces"
+              },
+              {
+                "href": "/es/servicios/link-building/eliminacion-enlaces-toxicos"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/es/especialidades",
+        "children": [
+          {
+            "href": "/es/especialidades/sectores",
+            "children": [
+              {
+                "href": "/es/especialidades/sectores/salud"
+              },
+              {
+                "href": "/es/especialidades/sectores/abogados"
+              },
+              {
+                "href": "/es/especialidades/sectores/inmobiliario"
+              },
+              {
+                "href": "/es/especialidades/sectores/industria"
+              },
+              {
+                "href": "/es/especialidades/sectores/turismo"
+              },
+              {
+                "href": "/es/especialidades/tipos-de-negocio",
+                "children": [
+                  {
+                    "href": "/es/especialidades/tipos-de-negocio/tiendas-online"
+                  },
+                  {
+                    "href": "/es/especialidades/tipos-de-negocio/negocios-locales"
+                  },
+                  {
+                    "href": "/es/especialidades/tipos-de-negocio/b2b-saas"
+                  },
+                  {
+                    "href": "/es/especialidades/tipos-de-negocio/marca-personal"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/es/especialidades/ubicaciones",
+            "children": [
+              {
+                "label": "Países",
+                "display": "flags",
+                "children": [
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/estados-unidos"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/polonia"
+                  }
+                ]
+              },
+              {
+                "label": "Ciudades",
+                "display": "pills",
+                "children": [
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/madrid",
+                    "label": "Madrid"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/barcelona",
+                    "label": "Barcelona"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/valencia",
+                    "label": "Valencia"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/sevilla",
+                    "label": "Sevilla"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/malaga",
+                    "label": "Málaga"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/bilbao",
+                    "label": "Bilbao"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/zaragoza",
+                    "label": "Zaragoza"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones/espana/alicante",
+                    "label": "Alicante"
+                  },
+                  {
+                    "href": "/es/especialidades/ubicaciones",
+                    "label": "Todas las ciudades",
+                    "more": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "href": "/es/especialidades/tecnologias",
+            "display": "pills",
+            "children": [
+              {
+                "href": "/es/especialidades/tecnologias/wordpress"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/woocommerce"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/prestashop"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/shopify"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/webflow"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/strapi"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/nextjs"
+              },
+              {
+                "href": "/es/especialidades/tecnologias/astro"
+              },
+              {
+                "href": "/es/especialidades/tecnologias",
+                "label": "Todas las tecnologías",
+                "more": true
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "href": "/es/casos-de-exito"
+      },
+      {
+        "href": "/es/calculadora",
+        "children": [
+          {
+            "href": "/es/calculadora#seo"
+          },
+          {
+            "href": "/es/calculadora#link-building"
+          }
+        ]
+      },
+      {
+        "href": "/es/blog",
+        "children": [
+          {
+            "href": "/es/blog/conocimiento"
+          },
+          {
+            "href": "/es/blog/noticias"
+          },
+          {
+            "href": "/es/blog/actualidad"
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "pl": [
+      {
+        "href": "/uslugi",
+        "children": [
+          {
+            "href": "/uslugi/audyt"
+          },
+          {
+            "href": "/uslugi/pozycjonowanie"
+          },
+          {
+            "href": "/uslugi/seo-techniczne"
+          },
+          {
+            "href": "/uslugi/content-marketing"
+          },
+          {
+            "href": "/uslugi/link-building"
+          }
+        ]
+      },
+      {
+        "href": "/specjalizacje",
+        "children": [
+          {
+            "href": "/specjalizacje/branze"
+          },
+          {
+            "href": "/specjalizacje/typy-biznesu"
+          },
+          {
+            "href": "/specjalizacje/lokalizacje"
+          },
+          {
+            "href": "/specjalizacje/technologie"
+          }
+        ]
+      },
+      {
+        "label": "Na skróty",
+        "children": [
+          {
+            "href": "/o-mnie"
+          },
+          {
+            "href": "/case-studies"
+          },
+          {
+            "href": "/kalkulator"
+          },
+          {
+            "href": "/blog"
+          },
+          {
+            "href": "/kontakt",
+            "label": "Porozmawiajmy"
+          }
+        ]
+      },
+      {
+        "label": "Rynki",
+        "children": [
+          {
+            "href": "/specjalizacje/lokalizacje/polska"
+          },
+          {
+            "href": "/specjalizacje/lokalizacje/hiszpania"
+          },
+          {
+            "href": "/specjalizacje/lokalizacje/usa"
+          }
+        ]
+      }
+    ],
+    "en": [
+      {
+        "href": "/en/services",
+        "children": [
+          {
+            "href": "/en/services/audits"
+          },
+          {
+            "href": "/en/services/seo"
+          },
+          {
+            "href": "/en/services/technical-seo"
+          },
+          {
+            "href": "/en/services/content-marketing"
+          },
+          {
+            "href": "/en/services/link-building"
+          }
+        ]
+      },
+      {
+        "href": "/en/expertise",
+        "children": [
+          {
+            "href": "/en/expertise/industries"
+          },
+          {
+            "href": "/en/expertise/business-types"
+          },
+          {
+            "href": "/en/expertise/locations"
+          },
+          {
+            "href": "/en/expertise/technologies"
+          }
+        ]
+      },
+      {
+        "label": "Quick links",
+        "children": [
+          {
+            "href": "/en/about"
+          },
+          {
+            "href": "/en/case-studies"
+          },
+          {
+            "href": "/en/calculator"
+          },
+          {
+            "href": "/en/blog"
+          },
+          {
+            "href": "/en/contact",
+            "label": "Let's talk"
+          }
+        ]
+      },
+      {
+        "label": "Markets",
+        "children": [
+          {
+            "href": "/en/expertise/locations/usa"
+          },
+          {
+            "href": "/en/expertise/locations/spain"
+          },
+          {
+            "href": "/en/expertise/locations/poland"
+          }
+        ]
+      }
+    ],
+    "es": [
+      {
+        "href": "/es/servicios",
+        "children": [
+          {
+            "href": "/es/servicios/auditorias"
+          },
+          {
+            "href": "/es/servicios/posicionamiento"
+          },
+          {
+            "href": "/es/servicios/seo-tecnico"
+          },
+          {
+            "href": "/es/servicios/marketing-de-contenidos"
+          },
+          {
+            "href": "/es/servicios/link-building"
+          }
+        ]
+      },
+      {
+        "href": "/es/especialidades",
+        "children": [
+          {
+            "href": "/es/especialidades/sectores"
+          },
+          {
+            "href": "/es/especialidades/tipos-de-negocio"
+          },
+          {
+            "href": "/es/especialidades/ubicaciones"
+          },
+          {
+            "href": "/es/especialidades/tecnologias"
+          }
+        ]
+      },
+      {
+        "label": "Accesos rápidos",
+        "children": [
+          {
+            "href": "/es/sobre-mi"
+          },
+          {
+            "href": "/es/casos-de-exito"
+          },
+          {
+            "href": "/es/calculadora"
+          },
+          {
+            "href": "/es/blog"
+          },
+          {
+            "href": "/es/contacto",
+            "label": "Hablemos"
+          }
+        ]
+      },
+      {
+        "label": "Mercados",
+        "children": [
+          {
+            "href": "/es/especialidades/ubicaciones/espana"
+          },
+          {
+            "href": "/es/especialidades/ubicaciones/estados-unidos"
+          },
+          {
+            "href": "/es/especialidades/ubicaciones/polonia"
+          }
+        ]
+      }
+    ]
+  }
+}
