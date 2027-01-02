@@ -76,5 +76,19 @@
       "alt": "Studio Lokomotywa",
       "title": "Studio Lokomotywa"
     }
+  },
+  "assets/images/companies/g-creative.svg": {
+    "pl": {
+      "alt": "G-Creative by Global Groupe",
+      "title": "G-Creative by Global Groupe"
+    },
+    "en": {
+      "alt": "G-Creative by Global Groupe",
+      "title": "G-Creative by Global Groupe"
+    },
+    "es": {
+      "alt": "G-Creative by Global Groupe",
+      "title": "G-Creative by Global Groupe"
+    }
   }
 }
