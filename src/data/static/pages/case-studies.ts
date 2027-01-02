@@ -47,18 +47,18 @@ export interface CaseStudiesContent {
 
 const pl: CaseStudiesContent = {
     meta: {
-        title: 'Case studies SEO — Adamczyk.TOP',
+        title: "Case studies, realizacje i projekty SEO | AdamczykTOP",
         description: 'Projekty SEO z różnych branż. Przeglądaj poszczególne realizacje i sprawdź, jak podchodzę do analizy wybranych stron.',
     },
     eyebrow: 'Case studies',
     title: 'Case studies',
     lede: 'Wyszukaj projekt lub wybierz branżę. Przy wybranych realizacjach pokazuję, jak podchodzę do analizy SEO.',
-    loadMore: 'Pokaż więcej projektów',
+    loadMore: "Pokaż więcej case studies",
     permalink: 'Link do projektu',
     filters: {
         label: 'Filtry',
         search: 'Szukaj projektów',
-        results: 'Projekty',
+        results: "Współprace i realizacje",
         analysis: 'Tylko z analizą SEO',
         more: 'Pokaż więcej',
         less: 'Pokaż mniej',
