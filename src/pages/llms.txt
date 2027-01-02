@@ -1,0 +1,106 @@
+# adamczyk.top
+
+> Audyty SEO, pozycjonowanie, SEO techniczne, content i link building. Jedna osoba odpowiedzialna za wynik — po polsku, angielsku i hiszpańsku.
+
+## Main pages
+
+- [Adamczyk.TOP — konsultant SEO dla firm z Polski, Hiszpanii i USA](https://adamczyk.top): Audyty SEO, pozycjonowanie, SEO techniczne, content i link building. Jedna osoba odpowiedzialna za wynik — po polsku, angielsku i hiszpańsku.
+- [Radosław Adamczyk — konsultant SEO | O mnie](https://adamczyk.top/o-mnie): Poznaj moją drogę od pierwszych audytów SEO do samodzielnych wdrożeń w Adamczyk.TOP. Zobacz wybrane projekty i przeczytaj moje poradniki.
+- [Kontakt — porozmawiajmy o SEO | Adamczyk.TOP](https://adamczyk.top/kontakt): Napisz, czym się zajmujesz i na jakim rynku działasz. Odpowiem konkretnymi wnioskami.
+- [Kalkulator SEO i link buildingu | Adamczyk.TOP](https://adamczyk.top/kalkulator): Oszacuj miesięczny budżet SEO i policz koszt link buildingu (budżet na publikacje + 15%).
+- [Adamczyk.TOP — SEO consultant for businesses in the US, Spain and Poland](https://adamczyk.top/en): SEO audits, search strategy, technical SEO, content and link building. One person accountable for results — in English, Spanish and Polish.
+- [Adamczyk.TOP — consultor SEO para empresas de España, EE. UU. y Polonia](https://adamczyk.top/es): Auditorías SEO, posicionamiento, SEO técnico, contenidos y link building. Una sola persona responsable del resultado, en español, inglés y polaco.
+
+## Uslugi
+
+- [Usługi SEO: audyty, pozycjonowanie, SEO techniczne | Adamczyk.TOP](https://adamczyk.top/uslugi): Audyty SEO, pozycjonowanie, SEO techniczne, content marketing i link building — dla firm z Polski, Hiszpanii i USA.
+- [Audyty i analizy — usługi SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt): Audyty i analizy: Precyzyjna diagnostyka witryny i konkurencji, pokazująca co i jak poprawić.
+- [Audyt SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt/seo): Pełny przegląd strony: technika, treści, linki i widoczność — z listą priorytetów do wdrożenia.
+- [Audyt techniczny | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt/techniczny): Indeksacja, crawl budget, renderowanie, przekierowania i szybkość — wszystko, co widzą roboty.
+- [Analiza konkurencji | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt/analiza-konkurencji): Kto zabiera Twój ruch, na jakie frazy i dlaczego — oraz gdzie są luki do zagospodarowania.
+- [Audyt dostępności | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt/dostepnosci): Zgodność z WCAG i EAA: dostępność, która pomaga użytkownikom i porządkuje stronę pod SEO.
+- [Konsultacje SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/audyt/konsultacje): Godziny konsultacji dla firm i zespołów: odpowiedzi, przeglądy wdrożeń i decyzje strategiczne.
+- [Pozycjonowanie — usługi SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/pozycjonowanie): Pozycjonowanie: Dedykowane strategie SEO dopasowane do Twojej branży i celów biznesowych.
+- [SEO e-commerce | Adamczyk.TOP](https://adamczyk.top/uslugi/pozycjonowanie/sklepow): Kategorie, filtry, karty produktów i linkowanie wewnętrzne — SEO, które przekłada się na sprzedaż.
+- [SEO lokalne | Adamczyk.TOP](https://adamczyk.top/uslugi/pozycjonowanie/lokalne): Wizytówka Google, strony lokalne i opinie — widoczność tam, gdzie szukają klienci z okolicy.
+- [SEO międzynarodowe | Adamczyk.TOP](https://adamczyk.top/uslugi/pozycjonowanie/miedzynarodowe): Wersje językowe, hreflang i treści pisane pod lokalny rynek, a nie tłumaczone maszynowo.
+- [AI SEO / GEO | Adamczyk.TOP](https://adamczyk.top/uslugi/pozycjonowanie/ai): Optymalizacja pod wyszukiwarki AI: encje, dane strukturalne i treści, które modele chętnie cytują.
+- [SEO techniczne — usługi SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/seo-techniczne): SEO techniczne: Kod, migracje i optymalizacja szybkości dla pełnej stabilności strony.
+- [Migracje stron | Adamczyk.TOP](https://adamczyk.top/uslugi/seo-techniczne/migracje): Zmiana domeny, CMS-a lub struktury adresów bez utraty ruchu — mapa przekierowań i kontrola po starcie.
+- [Core Web Vitals | Adamczyk.TOP](https://adamczyk.top/uslugi/seo-techniczne/core-web-vitals): LCP, INP i CLS w normie: szybsza strona, lepsze doświadczenie i mocniejszy sygnał dla Google.
+- [Dane strukturalne | Adamczyk.TOP](https://adamczyk.top/uslugi/seo-techniczne/dane-strukturalne): Wdrożenie danych strukturalnych (schema.org, JSON-LD) — wyniki rozszerzone w Google, encje dla wyszukiwarek AI, audyt i walidacja. Polska, Hiszpania, USA.
+- [Opieka i rozwój strony | Adamczyk.TOP](https://adamczyk.top/uslugi/seo-techniczne/opieka): Stały monitoring, poprawki i rozwój strony — SEO techniczne w modelu abonamentowym.
+- [Content marketing — usługi SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/content-marketing): Content marketing: Wartościowe treści, które budują widoczność i przyciągają klientów.
+- [Strategia treści | Adamczyk.TOP](https://adamczyk.top/uslugi/content-marketing/strategia): Mapa tematów, klastry treści i kalendarz publikacji oparty na danych, a nie na intuicji.
+- [Copywriting SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/content-marketing/copywriting): Artykuły i strony usług pisane pod intencję wyszukiwania — z ekspertyzą i jasną strukturą.
+- [Opisy produktów i kategorii | Adamczyk.TOP](https://adamczyk.top/uslugi/content-marketing/opisy-produktow): Unikalne opisy kategorii i produktów, które sprzedają i pozycjonują się lepiej niż teksty producenta.
+- [Odświeżanie treści | Adamczyk.TOP](https://adamczyk.top/uslugi/content-marketing/odswiezanie): Aktualizacja starych treści, które tracą pozycje — szybki zwrot przy niewielkim nakładzie.
+- [Link building — usługi SEO | Adamczyk.TOP](https://adamczyk.top/uslugi/link-building): Link building: Skuteczne budowanie autorytetu domeny poprzez wartościowe odnośniki.
+- [Artykuły sponsorowane | Adamczyk.TOP](https://adamczyk.top/uslugi/link-building/artykuly-sponsorowane): Publikacje w serwisach branżowych i regionalnych — z treścią, która wnosi wartość, a nie tylko link.
+- [Odzyskiwanie linków | Adamczyk.TOP](https://adamczyk.top/uslugi/link-building/odzyskiwanie-linkow): Odzyskiwanie utraconych i niepodlinkowanych wzmianek o marce — najtańsze linki, jakie istnieją.
+- [Usuwanie toksycznych linków | Adamczyk.TOP](https://adamczyk.top/uslugi/link-building/usuwanie-toksycznych-linkow): Analiza profilu linków i zrzekanie się szkodliwych odnośników, które mogą obniżać zaufanie do domeny.
+
+## Specjalizacje
+
+- [Specjalizacje SEO: branże, lokalizacje, technologie | Adamczyk.TOP](https://adamczyk.top/specjalizacje): SEO dopasowane do branży, typu biznesu, rynku i platformy, na której działa Twoja strona.
+- [SEO dla branż | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze): Pozycjonowanie dopasowane do specyfiki branży: medycyna, prawo, nieruchomości, przemysł, turystyka.
+- [SEO dla branży Medycyna i zdrowie | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze/medycyna): Pozycjonowanie stron w branży Medycyna i zdrowie. Strategia, treści i SEO techniczne.
+- [SEO dla branży Kancelarie prawne | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze/prawo): Pozycjonowanie stron w branży Kancelarie prawne. Strategia, treści i SEO techniczne.
+- [SEO dla branży Nieruchomości | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze/nieruchomosci): Pozycjonowanie stron w branży Nieruchomości. Strategia, treści i SEO techniczne.
+- [SEO dla branży Budownictwo i przemysł | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze/przemysl): Pozycjonowanie stron w branży Budownictwo i przemysł. Strategia, treści i SEO techniczne.
+- [SEO dla branży Turystyka i hotelarstwo | Adamczyk.TOP](https://adamczyk.top/specjalizacje/branze/turystyka): Pozycjonowanie stron w branży Turystyka i hotelarstwo. Strategia, treści i SEO techniczne.
+- [SEO dla typów biznesu | Adamczyk.TOP](https://adamczyk.top/specjalizacje/typy-biznesu): SEO dla sklepów internetowych, firm lokalnych, B2B i SaaS oraz marek osobistych.
+- [SEO: Sklepy internetowe | Adamczyk.TOP](https://adamczyk.top/specjalizacje/typy-biznesu/e-commerce): Pozycjonowanie dla modelu biznesu: Sklepy internetowe. Strategia dopasowana do sposobu sprzedaży.
+- [SEO: Firmy usługowe i lokalne | Adamczyk.TOP](https://adamczyk.top/specjalizacje/typy-biznesu/firmy-lokalne): Pozycjonowanie dla modelu biznesu: Firmy usługowe i lokalne. Strategia dopasowana do sposobu sprzedaży.
+- [SEO: B2B i SaaS | Adamczyk.TOP](https://adamczyk.top/specjalizacje/typy-biznesu/b2b-saas): Pozycjonowanie dla modelu biznesu: B2B i SaaS. Strategia dopasowana do sposobu sprzedaży.
+- [SEO: Marka osobista | Adamczyk.TOP](https://adamczyk.top/specjalizacje/typy-biznesu/marka-osobista): Pozycjonowanie dla modelu biznesu: Marka osobista. Strategia dopasowana do sposobu sprzedaży.
+- [SEO w Polsce, Hiszpanii i USA — lokalizacje | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje): SEO lokalne i krajowe: Polska, Hiszpania, USA oraz największe miasta.
+- [SEO Polska — pozycjonowanie na rynku | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska): SEO w Polsce: pozycjonowanie lokalne w miastach i ogólnopolskie, sklepy na Shoperze, IdoSell i WooCommerce, link building na polskich portalach.
+- [SEO Hiszpania — pozycjonowanie na rynku | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/hiszpania): SEO w Hiszpanii: pozycjonowanie w Madrycie, Barcelonie i regionach, wersja hiszpańska strony, hreflang, linki z hiszpańskich domen.
+- [SEO USA — pozycjonowanie na rynku | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/usa): SEO w USA: pozycjonowanie w amerykańskich miastach i stanach, local SEO, Google Business Profile, treści w amerykańskim angielskim.
+- [Pozycjonowanie lokalne w Warszawie | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/warszawa): Pozycjonowanie stron firm z Warszawy i województwa mazowieckiego. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Krakowie | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/krakow): Pozycjonowanie stron firm z Krakowa i Małopolski. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne we Wrocławiu | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/wroclaw): Pozycjonowanie stron firm z Wrocławia i Dolnego Śląska. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Poznaniu | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/poznan): Pozycjonowanie stron firm z Poznania i Wielkopolski. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Gdańsku | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/gdansk): Pozycjonowanie stron firm z Gdańska i Pomorza. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Łodzi | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/lodz): Pozycjonowanie stron firm z Łodzi i województwa łódzkiego. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Katowicach | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/katowice): Pozycjonowanie stron firm z Katowic i województwa śląskiego. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [Pozycjonowanie lokalne w Szczecinie | Adamczyk.TOP](https://adamczyk.top/specjalizacje/lokalizacje/polska/szczecin): Pozycjonowanie stron firm ze Szczecina i Pomorza Zachodniego. Audyt lokalnego SEO, optymalizacja Profilu Firmy w Google i treści dla klientów z okolicy.
+- [SEO dla platform i technologii | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie): SEO dla WordPress, WooCommerce, Shopify, PrestaShop, Next.js, Astro i innych platform.
+- [SEO WordPress — pozycjonowanie stron na WordPress | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/wordpress): Pozycjonowanie stron i sklepów na WordPress. Audyt, optymalizacja techniczna i treści.
+- [SEO WooCommerce — pozycjonowanie stron na WooCommerce | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/woocommerce): Pozycjonowanie stron i sklepów na WooCommerce. Audyt, optymalizacja techniczna i treści.
+- [SEO Shopify — pozycjonowanie stron na Shopify | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/shopify): Pozycjonowanie stron i sklepów na Shopify. Audyt, optymalizacja techniczna i treści.
+- [SEO PrestaShop — pozycjonowanie stron na PrestaShop | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/prestashop): Pozycjonowanie stron i sklepów na PrestaShop. Audyt, optymalizacja techniczna i treści.
+- [SEO Shoper — pozycjonowanie stron na Shoper | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/shoper): Pozycjonowanie stron i sklepów na Shoper. Audyt, optymalizacja techniczna i treści.
+- [SEO IdoSell — pozycjonowanie stron na IdoSell | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/idosell): Pozycjonowanie stron i sklepów na IdoSell. Audyt, optymalizacja techniczna i treści.
+- [SEO Next.js — optymalizacja stron w Next.js | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/nextjs): SEO techniczne dla stron zbudowanych w Next.js: renderowanie, Core Web Vitals, dane strukturalne.
+- [SEO Astro — optymalizacja stron w Astro | Adamczyk.TOP](https://adamczyk.top/specjalizacje/technologie/astro): SEO techniczne dla stron zbudowanych w Astro: renderowanie, Core Web Vitals, dane strukturalne.
+
+## Case studies
+
+- [Case studies SEO — Adamczyk.TOP](https://adamczyk.top/case-studies): Projekty SEO z różnych branż. Przeglądaj poszczególne realizacje i sprawdź, jak podchodzę do analizy wybranych stron.
+- [Firma produkcyjna · Projekt 001 — SEO | Adamczyk.TOP](https://adamczyk.top/case-studies/p-001): Projekt 001 · Przemysł. Firma produkcyjna — od czego zaczynam analizę SEO i na co zwracam uwagę.
+- [Hurtownia internetowa · Projekt 002 — SEO | Adamczyk.TOP](https://adamczyk.top/case-studies/p-002): Projekt 002 · E-commerce. Hurtownia internetowa — od czego zaczynam analizę SEO i na co zwracam uwagę.
+- [Oklejanie aut · Projekt 003 — SEO | Adamczyk.TOP](https://adamczyk.top/case-studies/p-003): Projekt 003 · Motoryzacja. Oklejanie aut — od czego zaczynam analizę SEO i na co zwracam uwagę.
+- [Dźwigi i podnośniki · Projekt 004 — SEO | Adamczyk.TOP](https://adamczyk.top/case-studies/p-004): Projekt 004 · Budownictwo. Dźwigi i podnośniki — od czego zaczynam analizę SEO i na co zwracam uwagę.
+
+## Blog
+
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Wiedza — blog SEO | Adamczyk.TOP](https://adamczyk.top/blog/wiedza): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Newsy — blog SEO | Adamczyk.TOP](https://adamczyk.top/blog/newsy): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Aktualności — blog SEO | Adamczyk.TOP](https://adamczyk.top/blog/aktualnosci): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Nowa strona Adamczyk.TOP — po polsku, angielsku i hiszpańsku | Adamczyk.TOP](https://adamczyk.top/blog/nowa-strona-adamczyk-top): Startuje nowa wersja strony: case studies z filtrami, kalkulatory i blog w trzech językach.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Adamczyk.TOP): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Astro): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Wieloj%C4%99zyczno%C5%9B%C4%87): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Dane strukturalne a wyszukiwarki AI: co naprawdę pomaga, a co jest mitem | Adamczyk.TOP](https://adamczyk.top/blog/dane-strukturalne-a-wyszukiwarki-ai): Czy schema.org zwiększa szansę na cytowanie w AI Overviews i ChatGPT? Co mówią Google i Microsoft, które typy danych mają sens i jak je wdrożyć bez przesady.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=AI): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Dane%20strukturalne): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [llms.txt, roboty AI i robots.txt: co kontrolujesz, a czego nie | Adamczyk.TOP](https://adamczyk.top/blog/llms-txt-czy-warto): GPTBot, Google-Extended, ClaudeBot, PerplexityBot. Jak decydować, które roboty AI wpuszczać i czy plik llms.txt cokolwiek daje.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Indeksowanie): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=SEO%20techniczne): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Audyt SEO krok po kroku: checklista, od której zaczynam każdy projekt | Adamczyk.TOP](https://adamczyk.top/blog/audyt-seo-checklista): Indeksacja, struktura, treści i linki — kolejność, w jakiej sprawdzam stronę, i co z tego wynika dla priorytetów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Audyt%20SEO): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+- [Blog SEO — poradniki, newsy, aktualności | Adamczyk.TOP](https://adamczyk.top/blog?tag=Core%20Web%20Vitals): Poradniki SEO krok po kroku, zmiany w Google i AI oraz aktualności z projektów.
+
