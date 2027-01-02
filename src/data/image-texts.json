@@ -62,5 +62,19 @@
       "alt": "Sunrise System by Wenet",
       "title": "Sunrise System by Wenet"
     }
+  },
+  "assets/images/companies/studio-lokomotywa.svg": {
+    "pl": {
+      "alt": "Studio Lokomotywa",
+      "title": "Studio Lokomotywa"
+    },
+    "en": {
+      "alt": "Studio Lokomotywa",
+      "title": "Studio Lokomotywa"
+    },
+    "es": {
+      "alt": "Studio Lokomotywa",
+      "title": "Studio Lokomotywa"
+    }
   }
 }
