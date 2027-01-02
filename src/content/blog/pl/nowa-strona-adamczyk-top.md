@@ -10,12 +10,15 @@ faq:
     a: "W case studies wybierz branżę i rynek. Możesz też zawęzić listę do konkretnych działań, na przykład SEO technicznego."
   - q: "Który kalkulator wybrać?"
     a: "Kalkulator SEO pomaga oszacować miesięczny budżet. Jeśli planujesz publikację artykułów sponsorowanych, skorzystaj z kalkulatora link buildingu."
-tags: [Adamczyk.TOP, Astro, Wielojęzyczność]
-services: []
-topics: [platform:astro]
+tags: [ Adamczyk.TOP, Astro, Wielojęzyczność ]
+topics:
+  - platform:astro
+  - platform:idosell
+  - platform:prestashop
+  - platform:shoper
 ---
 
-Nowa strona jest już online. Najważniejsze zmiany w skrócie.
+ NagłówekNowa strona jest już online. Najważniejsze zmiany w skrócie.
 
 ## Trzy rynki, trzy języki
 

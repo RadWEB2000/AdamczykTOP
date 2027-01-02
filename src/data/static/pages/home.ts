@@ -65,12 +65,12 @@ export interface HomeContent {
 
 const pl: HomeContent = {
     meta: {
-        title: 'Adamczyk.TOP — konsultant SEO dla firm z Polski, Hiszpanii i USA',
+        title: "AdamczykTOP | Freelancer SEO, Ekspert SEO dla firm i e-commerce",
         description:
-            'Audyty SEO, pozycjonowanie, SEO techniczne, content i link building. Jedna osoba odpowiedzialna za wynik — po polsku, angielsku i hiszpańsku.',
+            "Specjalista SEO z 5-letnim doświadczeniem. Zwiększam widoczność, ruch i sprzedaż firm usługowych oraz e-commerce w Google i AI. Współpraca bez pośredników.",
     },
     hero: {
-        eyebrow: 'Konsultant SEO',
+        eyebrow: "Specjalista SEO",
         title: ['SEO, które', 'robi wynik,', 'nie raporty.'],
         accent: 1,
         lede: 'Audyty, strategia, SEO techniczne, treści i link building — prowadzone przez jedną osobę, która odpowiada za efekt.',
@@ -132,14 +132,14 @@ const pl: HomeContent = {
         more: 'Wszystkie specjalizacje',
     },
     cases: {
-        eyebrow: 'Case studies',
+        eyebrow: "Case studies, realizacje i projekty",
         title: 'Moje doświadczenie w SEO.',
         lede: 'Współpracowałem z ponad 100 klientami. Oto wybrane projekty i pytania, od których zaczynam analizę SEO. Dane klientów pozostają poufne.',
         more: { label: 'Wszystkie case studies', href: '/case-studies' },
     },
     calculator: {
-        eyebrow: 'Kalkulator link buildingu',
-        title: 'Policz budżet na linki w 10 sekund.',
+        eyebrow: "Kalkulator SEO",
+        title: "Policz budżet na linki w 5 sekund.",
         text: 'Ustaw kwotę na publikacje. Doliczam do niej 15% za napisanie i opublikowanie artykułów.',
         budget: 'Budżet na publikacje',
         fee: 'Prowizja 15%',
