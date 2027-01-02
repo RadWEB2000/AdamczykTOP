@@ -34,5 +34,19 @@
       "alt": "Lumo By Performance Media",
       "title": "Lumo By Performance Media"
     }
+  },
+  "assets/images/companies/traffictrends.svg": {
+    "pl": {
+      "alt": "Traffic Trends",
+      "title": "Traffic Trends"
+    },
+    "en": {
+      "alt": "Traffic Trends",
+      "title": "Traffic Trends"
+    },
+    "es": {
+      "alt": "Traffic Trends",
+      "title": "Traffic Trends"
+    }
   }
 }
