@@ -101,7 +101,7 @@ export const aboutPage: Record<Locale, AboutCopy> = {
       title: 'Radosław Adamczyk — konsultant SEO | O mnie',
       description: 'Poznaj moją drogę od pierwszych audytów SEO do samodzielnych wdrożeń w Adamczyk.TOP. Zobacz wybrane projekty i przeczytaj moje poradniki.',
     },
-    role: 'Konsultant SEO',
+    role: "Freelancer SEO",
     intro: 'Pomagam firmom z Polski, Hiszpanii i USA docierać do klientów przez wyszukiwarki. Łączę SEO z programowaniem. Kiedy znajduję problem w kodzie, mogę go od razu naprawić.',
     experience: 'Moje doświadczenie',
     projects: 'Zobacz projekty',
