@@ -104,5 +104,19 @@
       "alt": "Take Group",
       "title": "Take Group"
     }
+  },
+  "assets/images/companies/4real.svg": {
+    "pl": {
+      "alt": "4Real",
+      "title": "4Real"
+    },
+    "en": {
+      "alt": "4Real",
+      "title": "4Real"
+    },
+    "es": {
+      "alt": "4Real",
+      "title": "4Real"
+    }
   }
 }
