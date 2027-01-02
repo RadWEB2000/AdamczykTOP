@@ -48,5 +48,19 @@
       "alt": "Traffic Trends",
       "title": "Traffic Trends"
     }
+  },
+  "assets/images/companies/sunrise-system.svg": {
+    "pl": {
+      "alt": "Sunrise System by Wenet",
+      "title": "Sunrise System by Wenet"
+    },
+    "en": {
+      "alt": "Sunrise System by Wenet",
+      "title": "Sunrise System by Wenet"
+    },
+    "es": {
+      "alt": "Sunrise System by Wenet",
+      "title": "Sunrise System by Wenet"
+    }
   }
 }
